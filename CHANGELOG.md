@@ -5,6 +5,8 @@ Every release of GaiaCP, newest first. The version number is in the `VERSION` fi
 
 ## [Unreleased]
 
+- An order that comes to 0 no longer has its own **Activate** button: **Complete order** records the 0 payments too,
+  and its window lets you pick each hosting account's server and each domain's registrar, which Activate skipped.
 - Fixed: a cPanel account's Database space in the usage showed a million times too big (698 MB as 698.4 TB).
 - **WordPress** on a client's hosting page (cPanel and Plesk, through WP Toolkit): their WordPress sites with **Log in
   to WordPress**, which opens the site's dashboard already signed in, and **Install WordPress** on the account's domain
