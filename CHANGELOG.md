@@ -13,6 +13,8 @@ Every release of GaiaCP, newest first. The version number is in the `VERSION` fi
   the account is still created and the failure is logged. Not yet tried on a real server.
 - Plugin API: new optional `App\Provisioning\LinksClientArea` for server panels (the client area's links inside the
   client's panel).
+- An order that comes to 0 no longer has its own **Activate** button: **Complete order** records the 0 payments too,
+  and its window lets you pick each hosting account's server and each domain's registrar, which Activate skipped.
 - Fixed: Log in to WordPress was refused by WP Toolkit (HTTP 415) because the request had no body.
 - Fixed: a cPanel account's Database space in the usage showed a million times too big (698 MB as 698.4 TB).
 - **WordPress** on a client's hosting page (cPanel and Plesk, through WP Toolkit): their WordPress sites with **Log in
