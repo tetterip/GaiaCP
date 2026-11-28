@@ -2,6 +2,13 @@
 
 Every version of this plugin, newest first. The version is in `plugin.json`; it ships with GaiaCP.
 
+## [1.11.0] - 2026-11-28
+
+- Client area links inside the client's cPanel (`LinksClientArea`): a group named after the company with payment notices,
+  support tickets, profile, upgrade and a new domain, through WHM's `create_integration_group` / `create_integration_link`
+  (removed again with `remove_integration_link`); a reseller login needs the "cpanel-integration" privilege. Not yet
+  tried on a real server
+
 ## [1.10.0] - 2026-11-28
 
 - More Quick shortcuts in the client area: Email forwarders (`Email_Forwarders`), Autoresponders (`Email_AutoResponders`), Domains (`Domains_domains`) and Cron jobs (`Cron_Home`), as WHMCS's cPanel module opens them; not yet tried on a real server

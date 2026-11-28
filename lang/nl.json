@@ -4478,5 +4478,16 @@
     "The server asks Let's Encrypt for a certificate for :domain and its aliases (www), and for its mail, and uses it for the website. The domain must already point at this server. A certificate it already has is renewed.": "De server vraagt bij Let's Encrypt een certificaat aan voor :domain en zijn aliassen (www), en voor de e-mail, en gebruikt het voor de website. Het domein moet al naar deze server wijzen. Een bestaand certificaat wordt vernieuwd.",
     "Issue certificate": "Certificaat uitgeven",
     "Certificate issued": "Certificaat uitgegeven",
-    "For :names": "Voor :names"
+    "For :names": "Voor :names",
+    "Add client area links": "Links naar de klantomgeving toevoegen",
+    "Add links": "Links toevoegen",
+    "Links added": "Links toegevoegd",
+    "Client area links in the control panel": "Links naar de klantomgeving in het configuratiescherm",
+    "Panel links": "Links in het paneel",
+    "My profile": "Mijn profiel",
+    "its panel has no such links": "het paneel heeft zulke links niet",
+    ":count account got the links|:count accounts got the links": ":count account heeft de links gekregen|:count accounts hebben de links gekregen",
+    "Each account's cPanel gets the group of links to the client area (payment notices, support tickets, profile, upgrade, a new domain), replacing the ones added before.": "Het cPanel van elk account krijgt de groep links naar de klantomgeving (betalingsherinneringen, supporttickets, profiel, upgrade, een nieuw domein), in plaats van de eerder toegevoegde.",
+    "Each new account's cPanel gets a group of links with your company's name: payment notices, support tickets, profile, upgrade and a new domain, opening the client area. For older accounts: Account → Add client area links. On a reseller login, WHM must allow it to manage cPanel integration links.": "Het cPanel van elk nieuw account krijgt een groep links met de naam van uw bedrijf: betalingsherinneringen, supporttickets, profiel, upgrade en een nieuw domein, die de klantomgeving openen. Voor oudere accounts: Account → Links naar de klantomgeving toevoegen. Bij een reseller-login moet WHM het toestaan cPanel-integratielinks te beheren.",
+    "Puts a group of links named :group in the client's :panel: :links. They open the client area. Links added before are replaced.": "Zet in het :panel van de klant een groep links met de naam :group: :links. Ze openen de klantomgeving. Eerder toegevoegde links worden vervangen."
 }

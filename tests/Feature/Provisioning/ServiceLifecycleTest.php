@@ -55,7 +55,8 @@ class ServiceLifecycleTest extends TestCase
         $this->assertSame(ServiceStatus::Active, $service->status);
         $this->assertSame('acmeshop', $service->username);
         $this->assertSame(16, strlen($service->password));
-        $this->assertSame(['listaccts', 'createacct'], $this->whmFunctions());
+        // then the client area links (CpanelClientLinksTest)
+        $this->assertSame(['listaccts', 'createacct', 'create_integration_group'], array_slice($this->whmFunctions(), 0, 3));
 
         $params = $this->whmCalls[1][1];
         $this->assertSame(['acmeshop', 'acme-shop.gr', 'basic', $service->client->email], [$params['username'], $params['domain'], $params['plan'], $params['contactemail']]);
@@ -135,7 +136,8 @@ class ServiceLifecycleTest extends TestCase
 
         $this->lifecycle->create($service, sendWelcome: false);
 
-        $this->assertSame(['listaccts', 'createacct'], $this->whmFunctions());
+        // then the client area links (CpanelClientLinksTest)
+        $this->assertSame(['listaccts', 'createacct', 'create_integration_group'], array_slice($this->whmFunctions(), 0, 3));
         $this->assertSame(['acme', 'Kept-Pass-1'], [$this->whmCalls[1][1]['username'], $this->whmCalls[1][1]['password']]);
         $this->assertSame(ServiceStatus::Active, $service->fresh()->status);
         $this->assertTrue(ActivityLog::where('event', 'account.created')->exists());

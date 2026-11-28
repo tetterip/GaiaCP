@@ -37,6 +37,7 @@ class ServiceBulkActions
             self::endOfCycle(true),
             self::endOfCycle(false),
             self::syncDomains(),
+            self::clientLinks(),
         ]);
     }
 
@@ -76,6 +77,32 @@ class ServiceBulkActions
                 ),
                 fn (Service $service) => $service->label,
             )->notify(':count service suspended|:count services suspended'));
+    }
+
+    /** As Account → Add client area links on each active or suspended account whose panel can show them (cPanel). */
+    public static function clientLinks(): BulkAction
+    {
+        $skip = fn (Service $service) => match (true) {
+            ! in_array($service->status, [ServiceStatus::Active, ServiceStatus::Suspended], true) || blank($service->username) => __('not active'),
+            ! app(ServiceLifecycle::class)->linksClientArea($service) => __('its panel has no such links'),
+            default => null,
+        };
+
+        return BulkAction::make('clientLinks')
+            ->label('Add client area links')
+            ->icon(Heroicon::OutlinedLink)
+            ->requiresConfirmation()
+            ->modalHeading(__('Add client area links'))
+            ->modalDescription(fn (Collection $records) => BulkOutcome::preview($records, $skip).' '
+                .__('Each account\'s cPanel gets the group of links to the client area (payment notices, support tickets, profile, upgrade, a new domain), replacing the ones added before.'))
+            ->modalSubmitActionLabel(__('Add links'))
+            ->deselectRecordsAfterCompletion()
+            ->action(fn (Collection $records) => BulkOutcome::run(
+                $records->load(['server', 'client']),
+                $skip,
+                fn (Service $service) => app(ServiceLifecycle::class)->linkClientArea($service),
+                fn (Service $service) => $service->label,
+            )->notify(':count account got the links|:count accounts got the links'));
     }
 
     /** As Account → Unsuspend on each suspended one. */

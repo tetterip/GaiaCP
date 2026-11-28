@@ -13,6 +13,7 @@ use App\Plugins\PluginManager;
 use App\Provisioning\ControlsPower;
 use App\Provisioning\ProvisionerFactory;
 use App\Provisioning\ProvisioningException;
+use App\Support\PanelClientLinks;
 use Closure;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
@@ -38,6 +39,7 @@ class ServiceLifecycleActions
             self::changePackage(),
             self::changePassword(),
             self::freeCertificate(),
+            self::clientLinks(),
             ...array_map(self::power(...), ControlsPower::ACTIONS),
             self::suspend(),
             self::unsuspend(),
@@ -197,6 +199,25 @@ class ServiceLifecycleActions
 
                 Notification::make()->success()->title(__('Certificate issued'))->body(__('For :names', ['names' => implode(', ', $names)]))->send();
             });
+    }
+
+    /** "Add client area links": the client area's links inside the account's own panel (LinksClientArea: cPanel). */
+    private static function clientLinks(): Action
+    {
+        return Action::make('clientLinks')
+            ->label('Add client area links')
+            ->icon(Heroicon::OutlinedLink)
+            ->visible(fn (Service $record) => in_array($record->status, [ServiceStatus::Active, ServiceStatus::Suspended], true) && filled($record->username)
+                && app(ServiceLifecycle::class)->linksClientArea($record))
+            ->requiresConfirmation()
+            ->modalHeading(__('Add client area links'))
+            ->modalDescription(fn (Service $record) => __('Puts a group of links named :group in the client\'s :panel: :links. They open the client area. Links added before are replaced.', [
+                'group' => PanelClientLinks::group(),
+                'panel' => HostingSelfService::panelName($record),
+                'links' => implode(', ', array_column(PanelClientLinks::for($record), 'label')),
+            ]))
+            ->modalSubmitActionLabel(__('Add links'))
+            ->action(self::run(fn (Service $record, ServiceLifecycle $lifecycle) => $lifecycle->linkClientArea($record), __('Links added')));
     }
 
     /** Start, Shut down, Restart, Force stop: for a machine (ControlsPower: a Proxmox VPS), while active. */

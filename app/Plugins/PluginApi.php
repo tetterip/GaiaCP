@@ -94,6 +94,7 @@ use App\Provisioning\HostingProvisioner;
 use App\Provisioning\InstallsCertificates;
 use App\Provisioning\IssuesFreeCertificates;
 use App\Provisioning\LimitsUsernameLength;
+use App\Provisioning\LinksClientArea;
 use App\Provisioning\ListsAccounts;
 use App\Provisioning\ListsTldPrices;
 use App\Provisioning\MachineDetails;
@@ -163,6 +164,7 @@ final class PluginApi
         WordPressInstall::class,
         WpToolkit::class,
         SharesPanelLogin::class,
+        LinksClientArea::class,
         ListsAccounts::class,
         ControlsPower::class,
         DescribesMachine::class,

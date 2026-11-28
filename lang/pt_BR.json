@@ -4478,5 +4478,16 @@
     "The server asks Let's Encrypt for a certificate for :domain and its aliases (www), and for its mail, and uses it for the website. The domain must already point at this server. A certificate it already has is renewed.": "O servidor pede ao Let's Encrypt um certificado para :domain e seus aliases (www), e para o e-mail, e o usa no site. O domínio já deve apontar para este servidor. Um certificado existente é renovado.",
     "Issue certificate": "Emitir certificado",
     "Certificate issued": "Certificado emitido",
-    "For :names": "Para :names"
+    "For :names": "Para :names",
+    "Add client area links": "Adicionar links da área do cliente",
+    "Add links": "Adicionar links",
+    "Links added": "Links adicionados",
+    "Client area links in the control panel": "Links da área do cliente no painel de controle",
+    "Panel links": "Links no painel",
+    "My profile": "Meu perfil",
+    "its panel has no such links": "o painel dele não tem esses links",
+    ":count account got the links|:count accounts got the links": ":count conta recebeu os links|:count contas receberam os links",
+    "Each account's cPanel gets the group of links to the client area (payment notices, support tickets, profile, upgrade, a new domain), replacing the ones added before.": "O cPanel de cada conta recebe o grupo de links para a área do cliente (avisos de pagamento, tickets de suporte, perfil, upgrade, um novo domínio), no lugar dos adicionados antes.",
+    "Each new account's cPanel gets a group of links with your company's name: payment notices, support tickets, profile, upgrade and a new domain, opening the client area. For older accounts: Account → Add client area links. On a reseller login, WHM must allow it to manage cPanel integration links.": "O cPanel de cada nova conta recebe um grupo de links com o nome da sua empresa: avisos de pagamento, tickets de suporte, perfil, upgrade e um novo domínio, que abrem a área do cliente. Para contas mais antigas: Conta → Adicionar links da área do cliente. Com um login de revenda, o WHM precisa permitir que ele gerencie os links de integração do cPanel.",
+    "Puts a group of links named :group in the client's :panel: :links. They open the client area. Links added before are replaced.": "Coloca no :panel do cliente um grupo de links chamado :group: :links. Eles abrem a área do cliente. Os links adicionados antes são substituídos."
 }

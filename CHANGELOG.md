@@ -5,6 +5,14 @@ Every release of GaiaCP, newest first. The version number is in the `VERSION` fi
 
 ## [Unreleased]
 
+- **Client area links inside cPanel:** each new cPanel account gets a group of links named after your company, in the
+  client's language: Payment notices, Support tickets, My profile, Upgrade / downgrade (opens that window on the
+  service's page) and Register a domain, each opening the client area. Older accounts get them from Account → **Add
+  client area links**, or several at once from the Services list. Settings → Client area → Hosting → Client area links in
+  the control panel turns it off. A reseller login needs WHM's "Manage cPanel Integration Links" privilege; without it
+  the account is still created and the failure is logged. Not yet tried on a real server.
+- Plugin API: new optional `App\Provisioning\LinksClientArea` for server panels (the client area's links inside the
+  client's panel).
 - **WordPress** on a client's hosting page (cPanel and Plesk, through WP Toolkit): their WordPress sites with **Log in
   to WordPress**, which opens the site's dashboard already signed in, and **Install WordPress** on the account's domain
   or a folder of it, with the administrator they choose. Settings → Client area → Hosting → WordPress turns it off. Not

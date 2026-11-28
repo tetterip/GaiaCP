@@ -32,6 +32,12 @@ trait FakesWhm
     /** @var array<string, array{user: string, cert: string, key: string, cabundle: ?string}> domain => certificate installed with UAPI SSL::install_ssl */
     protected array $whmCertificates = [];
 
+    /** @var array<string, array<string, array<string, mixed>>> username => app => create_integration_link's parameters */
+    protected array $whmLinks = [];
+
+    /** @var array<string, array<string, string>> username => group_id => label (create_integration_group) */
+    protected array $whmLinkGroups = [];
+
     /** @var list<array{0: string, 1: array<string, mixed>}> */
     protected array $whmCalls = [];
 
@@ -139,6 +145,21 @@ trait FakesWhm
                     }
 
                     return $ok(['url' => "https://whm.test:2083/cpsess123/login/?session={$params['user']}:token", 'expires' => 1]);
+                case 'create_integration_group':
+                    $this->whmLinkGroups[$params['user']][$params['group_id']] = $params['label'];
+
+                    return $ok();
+                case 'create_integration_link':
+                    $this->whmLinks[$params['user']][$params['app']] = $params;
+
+                    return $ok();
+                case 'remove_integration_link':
+                    if (! isset($this->whmLinks[$params['user']][$params['app']])) {
+                        return Http::response(['metadata' => ['result' => 0, 'reason' => "No link {$params['app']}"]]);
+                    }
+                    unset($this->whmLinks[$params['user']][$params['app']]);
+
+                    return $ok();
                 case 'changepackage':
                 case 'passwd':
                     return $ok();
