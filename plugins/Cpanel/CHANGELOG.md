@@ -2,6 +2,13 @@
 
 Every version of this plugin, newest first. The version is in `plugin.json`; it ships with GaiaCP.
 
+## [1.11.0] - 2026-11-28
+
+- Client area links inside the client's cPanel (`LinksClientArea`): a group named after the company with payment notices,
+  support tickets, profile, upgrade and a new domain, through WHM's `create_integration_group` / `create_integration_link`
+  (removed again with `remove_integration_link`); a reseller login needs the "cpanel-integration" privilege. Not yet
+  tried on a real server
+
 ## [1.10.3] - 2026-11-28
 
 - Fixed: Log in to WordPress was refused with HTTP 415; WP Toolkit wants a JSON body on every POST, even an empty one, so one is always sent (`{}` when there is nothing to send)

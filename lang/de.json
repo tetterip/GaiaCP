@@ -4477,5 +4477,16 @@
     "The server asks Let's Encrypt for a certificate for :domain and its aliases (www), and for its mail, and uses it for the website. The domain must already point at this server. A certificate it already has is renewed.": "Der Server fordert bei Let's Encrypt ein Zertifikat für :domain und seine Aliase (www) sowie für die E-Mail an und verwendet es für die Website. Die Domain muss bereits auf diesen Server zeigen. Ein vorhandenes Zertifikat wird erneuert.",
     "Issue certificate": "Zertifikat ausstellen",
     "Certificate issued": "Zertifikat ausgestellt",
-    "For :names": "Für :names"
+    "For :names": "Für :names",
+    "Add client area links": "Kundenbereich-Links hinzufügen",
+    "Add links": "Links hinzufügen",
+    "Links added": "Links hinzugefügt",
+    "Client area links in the control panel": "Kundenbereich-Links im Control Panel",
+    "Panel links": "Panel-Links",
+    "My profile": "Mein Profil",
+    "its panel has no such links": "sein Panel hat keine solchen Links",
+    ":count account got the links|:count accounts got the links": ":count Konto hat die Links erhalten|:count Konten haben die Links erhalten",
+    "Each account's cPanel gets the group of links to the client area (payment notices, support tickets, profile, upgrade, a new domain), replacing the ones added before.": "Das cPanel jedes Kontos erhält die Gruppe der Links zum Kundenbereich (Zahlungshinweise, Support-Tickets, Profil, Upgrade, neue Domain) und ersetzt die zuvor hinzugefügten.",
+    "Each new account's cPanel gets a group of links with your company's name: payment notices, support tickets, profile, upgrade and a new domain, opening the client area. For older accounts: Account → Add client area links. On a reseller login, WHM must allow it to manage cPanel integration links.": "Das cPanel jedes neuen Kontos erhält eine Linkgruppe mit Ihrem Firmennamen: Zahlungshinweise, Support-Tickets, Profil, Upgrade und neue Domain, die den Kundenbereich öffnen. Für ältere Konten: Konto → Kundenbereich-Links hinzufügen. Bei einem Reseller-Login muss WHM ihm erlauben, cPanel-Integrationslinks zu verwalten.",
+    "Puts a group of links named :group in the client's :panel: :links. They open the client area. Links added before are replaced.": "Legt im :panel des Kunden eine Linkgruppe namens :group an: :links. Sie öffnen den Kundenbereich. Zuvor hinzugefügte Links werden ersetzt."
 }

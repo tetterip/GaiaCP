@@ -8,6 +8,7 @@ use App\Provisioning\AccountUsage;
 use App\Provisioning\DescribesPackages;
 use App\Provisioning\HostingProvisioner;
 use App\Provisioning\InstallsCertificates;
+use App\Provisioning\LinksClientArea;
 use App\Provisioning\ListsAccounts;
 use App\Provisioning\ManagesWordPress;
 use App\Provisioning\OffersShortcuts;
@@ -20,8 +21,9 @@ use App\Provisioning\WordPressInstall;
 use App\Provisioning\WordPressSite;
 use App\Provisioning\WpToolkit;
 use App\Support\DomainName;
+use Illuminate\Support\Str;
 
-class CpanelProvisioner implements DescribesPackages, HostingProvisioner, InstallsCertificates, ListsAccounts, ManagesWordPress, OffersShortcuts, ReportsLoad
+class CpanelProvisioner implements DescribesPackages, HostingProvisioner, InstallsCertificates, LinksClientArea, ListsAccounts, ManagesWordPress, OffersShortcuts, ReportsLoad
 {
     public function __construct(private WhmClient $whm) {}
 
@@ -363,6 +365,49 @@ class CpanelProvisioner implements DescribesPackages, HostingProvisioner, Instal
         }
 
         return $result['data'] ?? null;
+    }
+
+    /** The group of GaiaCP's links in the account's cPanel (create_integration_group's group_id). */
+    public const LINK_GROUP = 'gaiacp';
+
+    /** Every link key GaiaCP has put in a cPanel (the core's PanelClientLinks::KEYS), so the ones left out are removed. */
+    private const LINK_KEYS = ['notices', 'tickets', 'profile', 'upgrade', 'domain'];
+
+    /** create_integration_link's `implements` per link: cPanel also puts billing, support and customer service links in the user menu. */
+    private const LINK_IMPLEMENTS = ['notices' => 'billing', 'tickets' => 'support', 'profile' => 'customer_service'];
+
+    /**
+     * WHM's integration links (WHM API 1 create_integration_group / create_integration_link, the "cpanel-integration"
+     * privilege, which a reseller has only when root gives it): a group with the company's name in the account's
+     * cPanel, one link per entry. A link whose `app` already exists is replaced; the ones no longer offered are removed.
+     * No autologin_token_url: the link opens the client area, which asks for its login when needed.
+     */
+    public function linkClientArea(Service $service, string $group, array $links): void
+    {
+        $user = $this->username($service);
+
+        $this->whm->call('create_integration_group', ['user' => $user, 'group_id' => self::LINK_GROUP, 'label' => $group, 'order' => 1]);
+
+        $order = 1;
+
+        foreach ($links as $key => $link) {
+            $this->whm->call('create_integration_link', [
+                'user' => $user,
+                'app' => self::LINK_GROUP.'_'.$key,
+                'label' => $link['label'],
+                'url' => $link['url'],
+                'group_id' => self::LINK_GROUP,
+                'order' => $order++,
+                'implements' => self::LINK_IMPLEMENTS[$key] ?? 'billing',
+                // Required, and sent only to an autologin_token_url, which these links don't have.
+                'subscriber_unique_id' => (string) $service->id,
+                'token' => Str::random(32),
+            ]);
+        }
+
+        foreach (array_diff(self::LINK_KEYS, array_keys($links)) as $key) {
+            rescue(fn () => $this->whm->call('remove_integration_link', ['user' => $user, 'app' => self::LINK_GROUP.'_'.$key]), report: false);
+        }
     }
 
     public function suspendAccount(Service $service, string $reason): void

@@ -181,6 +181,16 @@ never calls a panel API directly.
   the hosting page's WordPress section (`App\Livewire\WordPressSites`, lazy; Install WordPress in its header,
   `HostingSelfService::installWordPress()`), `services/{service}/wordpress/{site}` (`WordPressLoginController`). Endpoint
   names from WP Toolkit's OpenAPI spec; not yet tried on real servers
+- **Client area links in the panel** (`App\Provisioning\LinksClientArea`, cPanel only, Settings → Client area →
+  Hosting, `client_area.panel_links`): `App\Support\PanelClientLinks::for()` builds the links (keys `notices`,
+  `tickets`, `profile`, `upgrade`, `domain`; labels in the client's language, only what the client area offers; upgrade =
+  the service page with `?action=requestUpgrade`). `ServiceLifecycle::linkClientArea()` (logs `account.client_links`) is
+  run after `create()` (a failure is logged and never undoes the account), by Account → Add client area links and the
+  Services bulk action. cPanel: WHM `create_integration_group` (`group_id` `gaiacp`, label = company name, per user),
+  `create_integration_link` per link (`app` `gaiacp_<key>`, `implements` billing / support / customer_service, a random
+  `token` and the service id as `subscriber_unique_id`, both required; no `autologin_token_url`, so cPanel opens `url`),
+  `remove_integration_link` for the keys left out. Needs the "cpanel-integration" ACL on a reseller; parameter names from
+  cPanel's OpenAPI docs, not yet tried on a real server
 - **Registrars:** `registrars` rows (module, encrypted `credentials`, active, `is_default` = pre-selected for a new
   TLD), edited under Settings → Registrars (default nameservers under Settings → Domains). Prices are per TLD, not per
   registrar: `tlds` (`Tld`, Settings → Domain pricing, `TldResource`: register / transfer / renew cents for each of

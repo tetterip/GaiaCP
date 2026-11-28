@@ -63,7 +63,7 @@ class ClientAreaSettings extends SettingsFormPage
 
     public static function keys(): array
     {
-        return ['client_area.theme', 'client_area.brand_color', 'client_area.domain_nameservers', 'client_area.domain_epp', 'client_area.domain_auto_renew', 'client_area.domain_contacts', 'client_area.domain_child_nameservers', 'client_area.domain_lock', 'client_area.hosting_password', 'client_area.hosting_login', 'client_area.hosting_usage', 'client_area.hosting_wordpress', 'client_area.hosting_uptime', 'client_area.orders', 'client_area.monthly_prices', 'client_area.public_orders', 'client_area.email_links', 'client_area.notifications', 'client_area.email_history', 'client_area.welcome_tour', 'seo.index', 'seo.title', 'seo.description', 'seo.google_verification', 'seo.bing_verification', 'client_area.signup', ...self::TERMS_KEYS, ...self::MAINTENANCE_KEYS, ...self::INCIDENT_KEYS];
+        return ['client_area.theme', 'client_area.brand_color', 'client_area.domain_nameservers', 'client_area.domain_epp', 'client_area.domain_auto_renew', 'client_area.domain_contacts', 'client_area.domain_child_nameservers', 'client_area.domain_lock', 'client_area.hosting_password', 'client_area.hosting_login', 'client_area.hosting_usage', 'client_area.hosting_wordpress', 'client_area.hosting_uptime', 'client_area.panel_links', 'client_area.orders', 'client_area.monthly_prices', 'client_area.public_orders', 'client_area.email_links', 'client_area.notifications', 'client_area.email_history', 'client_area.welcome_tour', 'seo.index', 'seo.title', 'seo.description', 'seo.google_verification', 'seo.bing_verification', 'client_area.signup', ...self::TERMS_KEYS, ...self::MAINTENANCE_KEYS, ...self::INCIDENT_KEYS];
     }
 
     public function form(Schema $schema): Schema
@@ -199,6 +199,9 @@ class ClientAreaSettings extends SettingsFormPage
                         Toggle::make('client_area.hosting_uptime')
                             ->label('Show the server\'s uptime')
                             ->helperText(__('The uptime of the server the account is on, for the last 24 hours and 30 days, from its monitor (Settings → Servers). Only for servers linked to a monitor; the server\'s name is not shown.')),
+                        Toggle::make('client_area.panel_links')
+                            ->label('Client area links in the control panel')
+                            ->helperText(__('Each new account\'s cPanel gets a group of links with your company\'s name: payment notices, support tickets, profile, upgrade and a new domain, opening the client area. For older accounts: Account → Add client area links. On a reseller login, WHM must allow it to manage cPanel integration links.')),
                         Toggle::make('client_area.hosting_password')
                             ->label('Change password')
                             ->helperText(__('Sets a new password on the server: the cPanel account, or the FTP / SSH user of the Plesk subscription.')),

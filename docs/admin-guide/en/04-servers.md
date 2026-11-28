@@ -81,6 +81,18 @@ user. WHM allows that only with the **wp-toolkit** privilege, which root has and
 gives it (WHM → Edit Reseller Nameservers and Privileges); without it GaiaCP uses the account's own cPanel session. It lists only the sites of the account's main domain and its subdomains; a server without WP Toolkit shows the client
 "can't be shown right now". Not yet tried on real servers: try it once on a test account.
 
+**Client area links inside cPanel** (Settings → Client area → Hosting → Client area links in the control panel, on by
+default): each new cPanel account gets a group of links named after your company (Settings → General → Company) with
+Payment notices, Support tickets, My profile, Upgrade / downgrade and Register a domain, in the client's language. Each
+opens the client area, which asks for the client's login first when they are not signed in there; Upgrade / downgrade
+opens that window on the service's page. A link shows only while the client area offers it (tickets on, a package to
+move to, domains for sale). For accounts made before, or after changing the company name or turning tickets on, use
+Account → **Add client area links** on the service, or pick several in Services and use the same bulk action: links added
+before are replaced and the ones no longer offered are removed. WHM adds them with `create_integration_link`: a **root**
+token can always do it; a **reseller** token only when root gave the reseller the "Manage cPanel Integration Links"
+privilege (WHM → Edit Reseller Nameservers and Privileges). Without it the account is created as usual and the failure
+is in the activity log as "account.client_links failed". Not yet tried on a real server.
+
 On CyberPanel a hosting account is a **website** (the service's domain) owned by a CyberPanel user with the service's
 username; the password is that user's CyberPanel login. Packages read like `Default` (the built-in one) or `admin_Pro` (one an admin added). New websites start on the
 PHP version picked under Settings → Integrations → **CyberPanel** (PHP 8.2 unless you change it).

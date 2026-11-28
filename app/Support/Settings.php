@@ -90,6 +90,7 @@ class Settings
         'client_area.hosting_usage',
         'client_area.hosting_wordpress',
         'client_area.hosting_uptime',
+        'client_area.panel_links',
         'client_area.orders',
         'client_area.monthly_prices',
         'client_area.notifications',

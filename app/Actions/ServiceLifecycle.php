@@ -13,6 +13,7 @@ use App\Provisioning\ControlsPower;
 use App\Provisioning\DescribesMachine;
 use App\Provisioning\HostingProvisioner;
 use App\Provisioning\IssuesFreeCertificates;
+use App\Provisioning\LinksClientArea;
 use App\Provisioning\MachineDetails;
 use App\Provisioning\ManagesWordPress;
 use App\Provisioning\OffersShortcuts;
@@ -22,6 +23,7 @@ use App\Provisioning\SharesPanelLogin;
 use App\Provisioning\UsernameGenerator;
 use App\Provisioning\WordPressInstall;
 use App\Provisioning\WordPressSite;
+use App\Support\PanelClientLinks;
 use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Support\Facades\Cache;
@@ -101,6 +103,11 @@ class ServiceLifecycle
         }
 
         ActivityLog::record('account.created', "Account {$service->username} created on {$service->server->name}", $service);
+
+        // The client area's links inside the new account's panel; a refusal (a reseller without the right) never undoes the account.
+        if (PanelClientLinks::enabled() && $this->linksClientArea($service)) {
+            rescue(fn () => $this->linkClientArea($service), report: false);
+        }
 
         if ($wasPending || $sendWelcome) {
             $this->mailer->hostingWelcome($service);
@@ -489,6 +496,42 @@ class ServiceLifecycle
         return $this->onPanel($service)
             && $service->status === ServiceStatus::Active
             && rescue(fn () => $this->provisioners->forService($service) instanceof IssuesFreeCertificates, false, report: false);
+    }
+
+    /**
+     * Puts the client area's links (PanelClientLinks: payment notices, tickets, profile, upgrade, new domain) in an
+     * account's own control panel (LinksClientArea: cPanel), replacing the ones put there before.
+     *
+     * @return list<string> the labels of the links now there
+     */
+    public function linkClientArea(Service $service): array
+    {
+        if (! $this->onPanel($service) || ! in_array($service->status, [ServiceStatus::Active, ServiceStatus::Suspended], true) || blank($service->username)) {
+            throw new ProvisioningException('Only active or suspended hosting accounts on a server can get the client area links.');
+        }
+
+        $links = PanelClientLinks::for($service);
+
+        $this->panel($service, 'account.client_links', function (HostingProvisioner $panel) use ($service, $links) {
+            if (! $panel instanceof LinksClientArea) {
+                throw new ProvisioningException("The panel of {$service->server->name} cannot show links to the client area.");
+            }
+
+            $panel->linkClientArea($service, PanelClientLinks::group(), $links);
+        });
+
+        $labels = array_column($links, 'label');
+
+        ActivityLog::record('account.client_links', "Client area links put in the panel of {$service->username} on {$service->server->name}", $service, properties: ['links' => array_keys($links)]);
+
+        return $labels;
+    }
+
+    /** Whether the account's panel can show links to the client area (LinksClientArea); asks nothing of the panel. */
+    public function linksClientArea(Service $service): bool
+    {
+        return $this->onPanel($service)
+            && rescue(fn () => $this->provisioners->forService($service) instanceof LinksClientArea, false, report: false);
     }
 
     /** Whether the service is a machine (DescribesMachine: a Proxmox VPS) rather than a website; asks nothing of the panel. */
