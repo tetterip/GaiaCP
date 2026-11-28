@@ -170,13 +170,13 @@ class CpanelProvisioner implements DescribesPackages, HostingProvisioner, Instal
     /** WP Toolkit's GET /v1/installations, kept to the account's main domain and its subdomains. */
     public function wordPressSites(Service $service): array
     {
-        return WpToolkit::sitesOf($this->whm->wpToolkit('GET', 'installations')['json'], $this->mainDomain($service));
+        return WpToolkit::sitesOf($this->whm->wpToolkit('GET', 'installations', user: $this->username($service))['json'], $this->mainDomain($service));
     }
 
     /** WP Toolkit's POST /v1/installations/{id}/login, which answers with a redirect to the signed in dashboard. */
     public function wordPressLoginUrl(Service $service, WordPressSite $site, string $clientIp): string
     {
-        $answer = $this->whm->wpToolkit('POST', 'installations/'.rawurlencode($site->id).'/login');
+        $answer = $this->whm->wpToolkit('POST', 'installations/'.rawurlencode($site->id).'/login', user: $this->username($service));
 
         return WpToolkit::loginLink($answer['location'], $answer['json'])
             ?? throw new ProvisioningException("WP Toolkit gave no login link for {$site->url}.");
@@ -185,7 +185,7 @@ class CpanelProvisioner implements DescribesPackages, HostingProvisioner, Instal
     /** WP Toolkit's POST /v1/installations on the account's main domain; WP Toolkit finishes it in the background. */
     public function installWordPress(Service $service, WordPressInstall $install): void
     {
-        $this->whm->wpToolkit('POST', 'installations', WpToolkit::installBody($this->mainDomain($service), $install), timeout: 120);
+        $this->whm->wpToolkit('POST', 'installations', WpToolkit::installBody($this->mainDomain($service), $install), timeout: 120, user: $this->username($service));
     }
 
     private function mainDomain(Service $service): string
@@ -262,12 +262,15 @@ class CpanelProvisioner implements DescribesPackages, HostingProvisioner, Instal
                 continue;
             }
 
-            // Sizes come in MB (or the item's units); "unlimited", "∞" and empty limits are unlimited.
-            $value = fn (mixed $raw) => $key === 'database_disk'
-                ? (is_numeric($raw) ? self::megabytes($raw.substr((string) ($item['units'] ?? 'M'), 0, 1)) : null)
-                : (is_numeric($raw) ? (int) $raw : null);
+            // "unlimited", "∞" and empty limits are unlimited. Database space: _count / _max are bytes; count / max are
+            // for showing ("698.38", "55,947.25") in the item's units, used only when the raw one is missing.
+            $value = fn (mixed $raw) => is_numeric($raw) ? (int) $raw : null;
+            $size = fn (mixed $raw, mixed $shown) => is_numeric($raw) ? (int) round((float) $raw)
+                : (is_numeric($shown = str_replace(',', '', (string) $shown)) ? self::megabytes($shown.substr((string) ($item['units'] ?? 'M'), 0, 1)) : null);
 
-            $counts[$key] = [$value($item['_count'] ?? $item['count'] ?? null), $value($item['_max'] ?? $item['max'] ?? null)];
+            $counts[$key] = $key === 'database_disk'
+                ? [$size($item['_count'] ?? null, $item['count'] ?? null), $size($item['_max'] ?? null, $item['max'] ?? null)]
+                : [$value($item['_count'] ?? $item['count'] ?? null), $value($item['_max'] ?? $item['max'] ?? null)];
         }
 
         return $counts;

@@ -77,7 +77,8 @@ subscriptions only that one.
 The client area's **WordPress** part (Settings → Client area → WordPress) uses WP Toolkit's REST API: on Plesk at
 `/api/modules/wp-toolkit/v1/` with the server's login (switch the API on under Tools & Settings → Remote API (REST) if
 Plesk asks), on cPanel inside WHM (`/cgi/wpt/`), through a WHM session that `create_user_session` opens for the token's
-user. It lists only the sites of the account's main domain and its subdomains; a server without WP Toolkit shows the client
+user. WHM allows that only with the **wp-toolkit** privilege, which root has and a reseller only if the server's owner
+gives it (WHM → Edit Reseller Nameservers and Privileges); without it GaiaCP uses the account's own cPanel session. It lists only the sites of the account's main domain and its subdomains; a server without WP Toolkit shows the client
 "can't be shown right now". Not yet tried on real servers: try it once on a test account.
 
 **Client area links inside cPanel** (Settings → Client area → Hosting → Client area links in the control panel, on by

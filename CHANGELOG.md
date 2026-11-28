@@ -13,10 +13,12 @@ Every release of GaiaCP, newest first. The version number is in the `VERSION` fi
   the account is still created and the failure is logged. Not yet tried on a real server.
 - Plugin API: new optional `App\Provisioning\LinksClientArea` for server panels (the client area's links inside the
   client's panel).
+- Fixed: a cPanel account's Database space in the usage showed a million times too big (698 MB as 698.4 TB).
 - **WordPress** on a client's hosting page (cPanel and Plesk, through WP Toolkit): their WordPress sites with **Log in
   to WordPress**, which opens the site's dashboard already signed in, and **Install WordPress** on the account's domain
-  or a folder of it, with the administrator they choose. Settings → Client area → Hosting → WordPress turns it off. Not
-  yet tried on real servers.
+  or a folder of it, with the administrator they choose. Settings → Client area → Hosting → WordPress turns it off. On
+  cPanel with a reseller's token (WHM gives WP Toolkit only to the wp-toolkit privilege) it goes through the account's
+  own cPanel. Not yet tried on real servers.
 - **Panel improvements:** the client area's Quick shortcuts on cPanel add Email forwarders, Autoresponders, Domains and
   Cron jobs. On HestiaCP the Account menu has **Free SSL (Let's Encrypt)**: a certificate for the account's domain, its
   www alias and its mail, renewed when run again. On Plesk new subscriptions also get the server's shared IPv6 address

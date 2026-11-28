@@ -6,6 +6,7 @@ use App\Models\Server;
 use App\Provisioning\ProvisioningException;
 use App\Support\ModuleLogger;
 use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 
 /**
@@ -70,37 +71,75 @@ class WhmClient
         return is_array($json['data'] ?? null) ? $json['data'] : [];
     }
 
-    /** @var array{0: string, 1: string}|null the cpsess token and whostmgrsession cookie of a WHM session, for WP Toolkit */
-    private ?array $wpToolkitSession = null;
+    /** @var array<string, array{0: string, 1: string}> the cpsess token and cookie of each session opened for WP Toolkit */
+    private array $wpToolkitSessions = [];
 
     /**
-     * A call to WP Toolkit's REST API inside WHM (https://host:2087/cpsess…/cgi/wpt/index.php/v1/…). It takes a WHM
-     * session, not the API token: create_user_session for the token's user into WHM, whose URL is opened once (without
-     * following its redirect) for the whostmgrsession cookie. Redirects of the call are not followed: the login call
-     * answers with one.
+     * A call to WP Toolkit's REST API. First inside WHM (https://host:2087/cpsess…/cgi/wpt/index.php/v1/…, all sites),
+     * which needs the token's user to have the "wp-toolkit" privilege, as root has and a reseller usually not. When WHM
+     * refuses (remembered for a day), and $user is given, inside that account's own cPanel
+     * (https://host:2083/cpsess…/3rdparty/wpt/index.php/v1/…, only its sites). Either takes a session, not the API
+     * token: create_user_session, whose URL is opened once (without following its redirect) for the session cookie.
+     * Redirects of the call are not followed: the login call answers with one.
      *
      * @param  array<string, mixed>  $body
      * @return array{status: int, location: ?string, json: mixed}
      */
-    public function wpToolkit(string $method, string $path, array $body = [], int $timeout = 30): array
+    public function wpToolkit(string $method, string $path, array $body = [], int $timeout = 30, ?string $user = null): array
     {
-        [$token, $cookie] = $this->wpToolkitSession ??= $this->whmSession();
+        $denied = "cpanel-wpt-whm-denied:{$this->server->id}";
 
-        $secrets = [$this->server->api_token, $token, $cookie, ...ModuleLogger::secretsIn($body)];
+        if ($user === null || ! Cache::has($denied)) {
+            try {
+                return $this->wpToolkitAt('whostmgrd', $this->username(), $method, $path, $body, $timeout);
+            } catch (WpToolkitDenied $e) {
+                if ($user === null) {
+                    throw new ProvisioningException($e->getMessage());
+                }
+
+                Cache::put($denied, true, now()->addDay());
+            }
+        }
 
         try {
-            $response = Http::withHeaders(['Cookie' => "whostmgrsession={$cookie}"])
+            return $this->wpToolkitAt('cpaneld', $user, $method, $path, $body, $timeout);
+        } catch (WpToolkitDenied $e) {
+            throw new ProvisioningException($e->getMessage());
+        }
+    }
+
+    /**
+     * @param  'whostmgrd'|'cpaneld'  $service
+     * @param  array<string, mixed>  $body
+     * @return array{status: int, location: ?string, json: mixed}
+     */
+    private function wpToolkitAt(string $service, string $user, string $method, string $path, array $body, int $timeout): array
+    {
+        [$base, $cookie] = $this->wpToolkitSessions["{$service}:{$user}"] ??= $this->session($service, $user);
+        $app = $service === 'whostmgrd' ? 'cgi/wpt/index.php' : '3rdparty/wpt/index.php';
+        $cookieName = $service === 'whostmgrd' ? 'whostmgrsession' : 'cpsession';
+
+        $secrets = [$this->server->api_token, $base, $cookie, ...ModuleLogger::secretsIn($body)];
+
+        try {
+            $response = Http::withHeaders(['Cookie' => "{$cookieName}={$cookie}"])
                 ->withOptions(['verify' => $this->server->verify_tls])
                 ->withMiddleware(ModuleLogger::middleware('cpanel', 'wp-toolkit '.$method.' '.$path, $secrets, str_ends_with($path, '/login') ? ['url', 'link', 'loginUrl'] : []))
                 ->acceptJson()
                 ->withoutRedirecting()
                 ->connectTimeout(5)
                 ->timeout($timeout)
-                ->send($method, sprintf('https://%s:%d/%s/cgi/wpt/index.php/v1/%s', $this->server->hostname, $this->server->port, $token, ltrim($path, '/')), $body === [] ? [] : ['json' => $body]);
+                ->send($method, "{$base}/{$app}/v1/".ltrim($path, '/'), $body === [] ? [] : ['json' => $body]);
         } catch (ConnectionException $e) {
             $reason = preg_replace('/\s*\(see https:\/\/curl\.se.*$/s', '', $e->getMessage());
 
-            throw new ProvisioningException("Cannot reach {$this->server->hostname}:{$this->server->port}: {$reason}", previous: $e);
+            throw new ProvisioningException("Cannot reach {$this->server->hostname}: {$reason}", previous: $e);
+        }
+
+        if ($response->status() === 401 || $response->status() === 403) {
+            throw new WpToolkitDenied($service === 'whostmgrd'
+                ? "WHM refused WP Toolkit to {$user} (HTTP {$response->status()}): it needs the wp-toolkit privilege."
+                : "cPanel refused WP Toolkit to {$user} (HTTP {$response->status()}).");
         }
 
         if ($response->status() === 404) {
@@ -116,12 +155,18 @@ class WhmClient
         return ['status' => $response->status(), 'location' => $response->header('Location') ?: null, 'json' => $response->json()];
     }
 
-    /** @return array{0: string, 1: string} the cpsess token of a new WHM session and its whostmgrsession cookie */
-    private function whmSession(): array
+    /**
+     * A new WHM or cPanel session for $user: its base URL (https://host:port/cpsess…) and session cookie.
+     *
+     * @param  'whostmgrd'|'cpaneld'  $service
+     * @return array{0: string, 1: string}
+     */
+    private function session(string $service, string $user): array
     {
-        $url = (string) ($this->call('create_user_session', ['user' => $this->username(), 'service' => 'whostmgrd'])['url'] ?? '');
+        $url = (string) ($this->call('create_user_session', ['user' => $user, 'service' => $service])['url'] ?? '');
+        $cookieName = $service === 'whostmgrd' ? 'whostmgrsession' : 'cpsession';
 
-        if (! preg_match('#^https?://[^/]+/(cpsess\d+)/#', $url, $m)) {
+        if (! preg_match('#^(https?://[^/]+/cpsess\d+)/#', $url, $m)) {
             throw new ProvisioningException('WHM create_user_session returned no session URL.');
         }
 
@@ -132,15 +177,15 @@ class WhmClient
                 ->timeout(30)
                 ->get($url);
         } catch (ConnectionException $e) {
-            throw new ProvisioningException("Cannot reach {$this->server->hostname}:{$this->server->port} to open a WHM session.", previous: $e);
+            throw new ProvisioningException("Cannot reach {$this->server->hostname} to open a session for WP Toolkit.", previous: $e);
         }
 
         foreach ($response->toPsrResponse()->getHeader('Set-Cookie') as $header) {
-            if (preg_match('/(?:^|;\s*)whostmgrsession=([^;]+)/', (string) $header, $c)) {
+            if (preg_match('/(?:^|;\s*)'.$cookieName.'=([^;]+)/', (string) $header, $c)) {
                 return [$m[1], $c[1]];
             }
         }
 
-        throw new ProvisioningException('WHM opened no session for WP Toolkit.');
+        throw new ProvisioningException("WHM opened no {$service} session for WP Toolkit.");
     }
 }
