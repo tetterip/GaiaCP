@@ -126,10 +126,12 @@ class WhmClient
                 ->withOptions(['verify' => $this->server->verify_tls])
                 ->withMiddleware(ModuleLogger::middleware('cpanel', 'wp-toolkit '.$method.' '.$path, $secrets, str_ends_with($path, '/login') ? ['url', 'link', 'loginUrl'] : []))
                 ->acceptJson()
+                // WP Toolkit refuses a POST without a JSON (or form) body, even an empty one (HTTP 415)
+                ->when($method !== 'GET', fn ($request) => $request->withBody((string) json_encode($body === [] ? new \stdClass : $body), 'application/json'))
                 ->withoutRedirecting()
                 ->connectTimeout(5)
                 ->timeout($timeout)
-                ->send($method, "{$base}/{$app}/v1/".ltrim($path, '/'), $body === [] ? [] : ['json' => $body]);
+                ->send($method, "{$base}/{$app}/v1/".ltrim($path, '/'));
         } catch (ConnectionException $e) {
             $reason = preg_replace('/\s*\(see https:\/\/curl\.se.*$/s', '', $e->getMessage());
 
