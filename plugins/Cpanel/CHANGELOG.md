@@ -2,6 +2,10 @@
 
 Every version of this plugin, newest first. The version is in `plugin.json`; it ships with GaiaCP.
 
+## [1.10.2] - 2026-11-28
+
+- Fixed: Database space in the usage read cPanel's byte counts as megabytes (698 MB showed as 698.4 TB); StatsBar's `_count` / `_max` are bytes
+
 ## [1.10.1] - 2026-11-28
 
 - WordPress with a reseller's token: WHM gives WP Toolkit's API only to a user with the wp-toolkit privilege (root has it, a reseller usually not), so after WHM refuses (remembered for a day) the list, login and install go through the account's own cPanel session (`/3rdparty/wpt/`), which sees only that account's sites
