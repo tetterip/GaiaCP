@@ -53,7 +53,6 @@ class ViewOrder extends ViewRecord
     {
         return [
             $this->recordPayment(),
-            $this->activate(),
             $this->tax(),
             $this->complete(),
             $this->cancel(),
@@ -66,11 +65,14 @@ class ViewOrder extends ViewRecord
             ->label('Complete order')
             ->icon(Heroicon::OutlinedCheckCircle)
             ->color('primary')
-            ->visible(fn (Order $record) => $record->status === OrderStatus::Pending)
+            // Also the one button of an order that comes to 0 (free products, a 100% coupon), which has no payment form.
+            ->visible(fn (Order $record) => $record->status === OrderStatus::Pending || self::free($record))
             ->requiresConfirmation()
             ->modalWidth(Width::Large)
             ->modalHeading(__('Complete order'))
-            ->modalDescription(fn (Order $record) => self::pending($record)
+            ->modalDescription(fn (Order $record) => (self::free($record)
+                ? __('The order comes to :total, so there is nothing to pay: each due date moves forward one cycle.', ['total' => Money::format(0, $record->currency())]).' '
+                : '').self::pending($record)
                 ->map(fn (Service $service) => self::plan($service))
                 ->join(' ').(self::pending($record)->contains(fn (Service $service) => $service->type === ServiceType::Domain)
                     ? ' '.__('Registrations and transfers charge your registrar account.')
@@ -84,9 +86,24 @@ class ViewOrder extends ViewRecord
                     : ['server_id' => $service->server_id ?? $service->product?->pickServer()?->id, 'package' => $service->package]])
                 ->all()])
             ->action(function (Order $record, array $data) {
+                $failures = [];
+
                 try {
+                    // The choices are stored first: a free item may be set up by its 0 payment already.
                     app(CompleteOrder::class)->assign($record, $data['items'] ?? []);
-                    $failures = app(CompleteOrder::class)->handle($record);
+
+                    // A 0 payment per item, as free domain renewals have, so the free first period counts as used.
+                    if (self::free($record)) {
+                        $recorder = app(RecordOrderPayment::class);
+                        $recorder->handle($record, CarbonImmutable::today(), PaymentMethod::Other->value);
+                        $failures = $recorder->setupErrors;
+                    }
+
+                    if ($record->refresh()->status === OrderStatus::Pending) {
+                        $pending = app(CompleteOrder::class)->handle($record);
+                        $labels = Service::query()->whereKey(array_keys($pending))->pluck('label', 'id');
+                        $failures = collect($pending)->mapWithKeys(fn (string $error, int $id) => [$labels[$id] => $error])->all();
+                    }
                 } catch (ProvisioningException $e) {
                     Notification::make()->title(__('Failed'))->body($e->getMessage())->danger()->persistent()->send();
 
@@ -96,10 +113,9 @@ class ViewOrder extends ViewRecord
                 if ($failures === []) {
                     Notification::make()->title(__('Order completed'))->success()->send();
                 } else {
-                    $labels = Service::query()->whereKey(array_keys($failures))->pluck('label', 'id');
                     Notification::make()
                         ->title(__('Some items are still pending'))
-                        ->body(collect($failures)->map(fn (string $error, int $id) => "{$labels[$id]}: ".Str::finish(rtrim($error), '.'))->join("\n").' '.__('Fix them and run "Complete order" again; finished items are skipped.'))
+                        ->body(collect($failures)->map(fn (string $error, string $label) => "{$label}: ".Str::finish(rtrim($error), '.'))->join("\n").' '.__('Fix them and run "Complete order" again; finished items are skipped.'))
                         ->danger()
                         ->persistent()
                         ->send();
@@ -158,54 +174,10 @@ class ViewOrder extends ViewRecord
             });
     }
 
-    /**
-     * An order that comes to 0 (a 100% coupon, free products) needs no payment form: one click moves each due date
-     * forward one cycle (a 0 payment per item, as free domain renewals do, so the free first period counts as used)
-     * and sets up what is still pending, like Complete order.
-     */
-    private function activate(): Action
+    /** Items with no payment yet that come to 0: Complete order records their 0 payments. */
+    private static function free(Order $order): bool
     {
-        return Action::make('activateOrder')
-            ->label('Activate')
-            ->icon(Heroicon::OutlinedCheckCircle)
-            ->color('success')
-            ->visible(fn (Order $record) => self::owes($record) && app(RecordOrderPayment::class)->total($record) === 0)
-            ->requiresConfirmation()
-            ->modalHeading(__('Activate'))
-            ->modalDescription(fn (Order $record) => __('The order comes to :total, so there is nothing to pay. Its items are set up and each due date moves forward one cycle.', [
-                'total' => Money::format(0, $record->currency()),
-            ]).(self::pending($record)->contains(fn (Service $service) => $service->type === ServiceType::Domain && self::choosable($service))
-                ? ' '.__('Registrations and transfers charge your registrar account.')
-                : ''))
-            ->modalSubmitActionLabel(__('Activate'))
-            ->action(function (Order $record) {
-                $recorder = app(RecordOrderPayment::class);
-                $recorder->handle($record, CarbonImmutable::today(), PaymentMethod::Other->value);
-
-                $failures = $recorder->setupErrors;
-
-                if ($record->refresh()->status === OrderStatus::Pending) {
-                    try {
-                        $labels = Service::query()->whereKey(array_keys($pending = app(CompleteOrder::class)->handle($record)))->pluck('label', 'id');
-                        $failures = collect($pending)->mapWithKeys(fn (string $error, int $id) => [$labels[$id] => $error])->all();
-                    } catch (ProvisioningException $e) {
-                        $failures = [__('Order') => $e->getMessage()];
-                    }
-                }
-
-                if ($failures === []) {
-                    Notification::make()->title(__('Order activated'))->success()->send();
-                } else {
-                    Notification::make()
-                        ->title(__('Some items are still pending'))
-                        ->body(collect($failures)->map(fn (string $error, string $label) => "{$label}: ".Str::finish(rtrim($error), '.'))->join("\n").' '.__('Fix them and run "Complete order" again; finished items are skipped.'))
-                        ->danger()
-                        ->persistent()
-                        ->send();
-                }
-
-                $this->refreshFormData(['status']);
-            });
+        return self::owes($order) && app(RecordOrderPayment::class)->total($order) === 0;
     }
 
     /** The order is not cancelled and has items with no payment yet. */

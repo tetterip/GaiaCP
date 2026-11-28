@@ -6,6 +6,7 @@ use App\Actions\CompleteOrder;
 use App\Actions\PlaceOrder;
 use App\Actions\RecordInvoicePayment;
 use App\Actions\RecordOrderPayment;
+use App\Enums\AutoSetup;
 use App\Enums\BillingCycle;
 use App\Enums\DomainRegistrationType;
 use App\Enums\InvoiceStatus;
@@ -196,7 +197,7 @@ class OrdersTest extends TestCase
         $this->assertSame(OrderStatus::Completed, $order->refresh()->status);
     }
 
-    public function test_a_free_order_is_activated_without_the_payment_form(): void
+    public function test_a_free_order_is_completed_without_the_payment_form(): void
     {
         $this->actingAs(User::factory()->create());
         $order = app(PlaceOrder::class)->handle($this->client, [
@@ -207,10 +208,10 @@ class OrdersTest extends TestCase
 
         Livewire::test(ViewOrder::class, ['record' => $order->id])
             ->assertActionHidden('recordOrderPayment')
-            ->assertActionVisible('activateOrder')
-            ->callAction('activateOrder')
-            ->assertNotified('Order activated')
-            ->assertActionHidden('activateOrder');
+            ->assertActionVisible('completeOrder')
+            ->callAction('completeOrder')
+            ->assertNotified('Order completed')
+            ->assertActionHidden('completeOrder');
 
         $this->assertSame(OrderStatus::Completed, $order->refresh()->status);
         $hosting = $order->services()->where('type', ServiceType::Hosting)->sole();
@@ -222,13 +223,39 @@ class OrdersTest extends TestCase
         $this->assertTrue($order->invoices()->get()->every(fn ($invoice) => $invoice->status === InvoiceStatus::Paid));
     }
 
+    public function test_a_free_order_sets_up_on_the_server_the_admin_picks(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $order = app(PlaceOrder::class)->handle($this->client, [
+            ['type' => 'hosting', 'label' => 'Hosting Basic', 'domain' => 'acme.gr', 'server_id' => $this->server->id, 'package' => 'basic',
+                'price_cents' => 0, 'billing_cycle' => BillingCycle::Annually],
+        ]);
+        $hosting = $order->services()->sole();
+        $hosting->update(['auto_setup' => AutoSetup::OnPayment]);
+        $otherServer = Server::factory()->create(['name' => 'nl1']);
+
+        Livewire::test(ViewOrder::class, ['record' => $order->id])
+            ->mountAction('completeOrder')
+            ->assertSchemaStateSet(["items.{$hosting->id}.server_id" => $this->server->id], 'mountedActionSchema0')
+            // Set up by its 0 payment, so the choice has to be stored before it.
+            ->setActionData(["items.{$hosting->id}.server_id" => $otherServer->id, "items.{$hosting->id}.package" => 'pro'])
+            ->callMountedAction()
+            ->assertHasNoActionErrors()
+            ->assertNotified('Order completed');
+
+        $hosting->refresh();
+        $this->assertSame([$otherServer->id, 'pro', ServiceStatus::Active], [$hosting->server_id, $hosting->package, $hosting->status]);
+        $this->assertSame('2027-10-09', $hosting->next_due_date->toDateString());
+        $this->assertSame(OrderStatus::Completed, $order->refresh()->status);
+    }
+
     public function test_an_order_with_something_to_pay_keeps_the_payment_form(): void
     {
         $this->actingAs(User::factory()->create());
 
         Livewire::test(ViewOrder::class, ['record' => $this->place()->id])
             ->assertActionVisible('recordOrderPayment')
-            ->assertActionHidden('activateOrder');
+            ->assertActionExists('completeOrder', fn (Action $action) => ! str_contains((string) $action->getModalDescription(), 'nothing to pay'));
     }
 
     public function test_the_order_shows_an_unpaid_notice_in_red(): void
