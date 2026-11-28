@@ -2,6 +2,10 @@
 
 Every version of this plugin, newest first. The version is in `plugin.json`; it ships with GaiaCP.
 
+## [1.10.1] - 2026-11-28
+
+- WordPress with a reseller's token: WHM gives WP Toolkit's API only to a user with the wp-toolkit privilege (root has it, a reseller usually not), so after WHM refuses (remembered for a day) the list, login and install go through the account's own cPanel session (`/3rdparty/wpt/`), which sees only that account's sites
+
 ## [1.10.0] - 2026-11-28
 
 - More Quick shortcuts in the client area: Email forwarders (`Email_Forwarders`), Autoresponders (`Email_AutoResponders`), Domains (`Domains_domains`) and Cron jobs (`Cron_Home`), as WHMCS's cPanel module opens them; not yet tried on a real server

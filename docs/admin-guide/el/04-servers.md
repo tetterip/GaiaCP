@@ -85,7 +85,9 @@ plan. Η σύνδεση του πελάτη στο Plesk είναι το usernam
 Η ενότητα **WordPress** της περιοχής πελατών (Ρυθμίσεις → Περιοχή πελατών → WordPress) χρησιμοποιεί το REST API του WP
 Toolkit: στο Plesk στο `/api/modules/wp-toolkit/v1/` με τη σύνδεση του server (άνοιξε το API στο Tools & Settings → Remote
 API (REST) αν το ζητήσει το Plesk), στο cPanel μέσα στο WHM (`/cgi/wpt/`), με μια συνεδρία WHM που ανοίγει το
-`create_user_session` για τον χρήστη του token. Δείχνει μόνο τα sites του κύριου domain του λογαριασμού και των
+`create_user_session` για τον χρήστη του token. Το WHM το επιτρέπει μόνο με το δικαίωμα **wp-toolkit**, που το έχει ο root
+και ένας reseller μόνο αν του το δώσει ο ιδιοκτήτης του server (WHM → Edit Reseller Nameservers and Privileges)· χωρίς
+αυτό το GaiaCP χρησιμοποιεί τη συνεδρία cPanel του ίδιου του λογαριασμού. Δείχνει μόνο τα sites του κύριου domain του λογαριασμού και των
 subdomains του· σε server χωρίς WP Toolkit ο πελάτης βλέπει «δεν μπορούν να εμφανιστούν». Δεν έχει δοκιμαστεί ακόμη σε
 πραγματικούς servers: δοκίμασέ το μία φορά σε λογαριασμό δοκιμής.
 

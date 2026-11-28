@@ -20,6 +20,9 @@ trait FakesWpToolkit
     /** @var list<array{0: string, 1: string, 2: array<string, string>}> method, path after v1/, headers */
     protected array $wpCalls = [];
 
+    /** WHM refuses WP Toolkit to the token's user (a reseller without the wp-toolkit privilege). */
+    protected bool $wpWhmDenied = false;
+
     /** No WP Toolkit on the server: every call is a 404. */
     protected bool $wpMissing = false;
 
@@ -30,15 +33,21 @@ trait FakesWpToolkit
 
             // WHM: opening a create_user_session URL sets the session cookie
             if (preg_match('#/cpsess\d+/login/#', $url)) {
-                return Http::response('', 302, ['Location' => '/cpsess456/', 'Set-Cookie' => 'whostmgrsession=sess%3aabc; HttpOnly; path=/; secure']);
+                $cookie = str_contains($url, ':2083/') ? 'cpsession=user%3axyz' : 'whostmgrsession=sess%3aabc';
+
+                return Http::response('', 302, ['Location' => '/', 'Set-Cookie' => "{$cookie}; HttpOnly; path=/; secure"]);
             }
 
-            if (! preg_match('#(?:/api/modules/wp-toolkit|/cgi/wpt/index\.php)/v1/(.+)$#', $url, $m)) {
+            if (! preg_match('#(?:/api/modules/wp-toolkit|/cgi/wpt/index\.php|/3rdparty/wpt/index\.php)/v1/(.+)$#', $url, $m)) {
                 return null;
             }
 
             $path = $m[1];
             $this->wpCalls[] = [$request->method(), $path, array_map(fn (array $v) => implode(', ', $v), $request->headers())];
+
+            if ($this->wpWhmDenied && str_contains($url, '/cgi/wpt/')) {
+                return Http::response('<h2>HTTP error 401</h2>', 401, ['Content-Type' => 'text/html']);
+            }
 
             if ($this->wpMissing) {
                 return Http::response(['message' => 'Not found'], 404);
