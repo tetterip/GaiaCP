@@ -83,10 +83,12 @@ class PleskClient
                 ->withOptions(['verify' => $this->server->verify_tls])
                 ->withMiddleware(ModuleLogger::middleware('plesk', 'wp-toolkit '.$method.' '.$path, $secrets, str_ends_with($path, '/login') ? ['url', 'link', 'loginUrl'] : []))
                 ->acceptJson()
+                // WP Toolkit refuses a POST without a JSON (or form) body, even an empty one (HTTP 415)
+                ->when($method !== 'GET', fn ($request) => $request->withBody((string) json_encode($body === [] ? new \stdClass : $body), 'application/json'))
                 ->withoutRedirecting()
                 ->connectTimeout(5)
                 ->timeout($timeout)
-                ->send($method, sprintf('https://%s:%d/api/modules/wp-toolkit/v1/%s', $this->server->hostname, $this->server->port, ltrim($path, '/')), $body === [] ? [] : ['json' => $body]);
+                ->send($method, sprintf('https://%s:%d/api/modules/wp-toolkit/v1/%s', $this->server->hostname, $this->server->port, ltrim($path, '/')));
         } catch (ConnectionException $e) {
             $reason = preg_replace('/\s*\(see https:\/\/curl\.se.*$/s', '', $e->getMessage());
 

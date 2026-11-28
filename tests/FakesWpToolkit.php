@@ -49,6 +49,10 @@ trait FakesWpToolkit
                 return Http::response('<h2>HTTP error 401</h2>', 401, ['Content-Type' => 'text/html']);
             }
 
+            if ($request->method() === 'POST' && ! str_contains($request->header('Content-Type')[0] ?? '', 'application/json')) {
+                return Http::response(['meta' => ['status' => 415, 'message' => 'This API resource accepts content only of type(s) application/json']], 415);
+            }
+
             if ($this->wpMissing) {
                 return Http::response(['message' => 'Not found'], 404);
             }
@@ -58,7 +62,7 @@ trait FakesWpToolkit
             }
 
             if ($request->method() === 'POST' && $path === 'installations') {
-                $this->wpInstalls[] = $request->data();
+                $this->wpInstalls[] = json_decode($request->body(), true);
 
                 return Http::response(['taskId' => 7, 'taskCode' => 'install', 'url' => '/v1/background-tasks/install/7'], 201);
             }
