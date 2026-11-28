@@ -5,6 +5,7 @@ Every release of GaiaCP, newest first. The version number is in the `VERSION` fi
 
 ## [Unreleased]
 
+- Fixed: a cPanel account's Database space in the usage showed a million times too big (698 MB as 698.4 TB).
 - **WordPress** on a client's hosting page (cPanel and Plesk, through WP Toolkit): their WordPress sites with **Log in
   to WordPress**, which opens the site's dashboard already signed in, and **Install WordPress** on the account's domain
   or a folder of it, with the administrator they choose. Settings → Client area → Hosting → WordPress turns it off. On

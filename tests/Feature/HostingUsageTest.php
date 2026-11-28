@@ -44,6 +44,17 @@ class HostingUsageTest extends TestCase
         return app(ServiceLifecycle::class);
     }
 
+    public function test_cpanel_database_space_without_the_raw_bytes_reads_the_shown_size(): void
+    {
+        $this->fakeWhm();
+        $this->whmAccounts['maria'] = false;
+        $this->whmUsage['maria'] = ['stats' => [
+            ['name' => 'mysqldiskusage', 'count' => '1,024.5', 'max' => 'unlimited', '_max' => 'unlimited', 'units' => 'MB'],
+        ]];
+
+        $this->assertSame(['database_disk' => [(int) round(1024.5 * 1024 ** 2), null]], $this->lifecycle()->usage($this->hosting)->counts);
+    }
+
     public function test_cpanel_usage_comes_from_accountsummary_and_showbw(): void
     {
         $this->fakeWhm();
@@ -51,7 +62,8 @@ class HostingUsageTest extends TestCase
         $this->whmUsage['maria'] = ['diskused' => '150M', 'disklimit' => '2G', 'totalbytes' => 3_221_225_472, 'limit' => 'unlimited', 'stats' => [
             ['name' => 'emailaccounts', 'count' => '3', '_count' => 3, 'max' => '10', '_max' => 10],
             ['name' => 'sqldatabases', 'count' => '1', '_count' => 1, 'max' => '∞', '_max' => 'unlimited'],
-            ['name' => 'mysqldiskusage', 'count' => '64', '_count' => '64.00', 'max' => '∞', '_max' => null, 'units' => 'MB'],
+            // as cPanel 130 sends it: _count / _max in bytes, count / max for showing in MB
+            ['name' => 'mysqldiskusage', 'count' => '698.38', '_count' => '732307456', 'max' => '55,947.25', '_max' => '58664947712', 'units' => 'MB'],
             ['name' => 'addondomains', 'count' => '0', '_count' => 0, 'max' => '0', '_max' => 0],
             ['name' => 'bandwidthusage', 'count' => '1', '_count' => 1],
         ]];
@@ -63,7 +75,7 @@ class HostingUsageTest extends TestCase
         $this->assertSame(3_221_225_472, $usage->bandwidthUsed);
         $this->assertNull($usage->bandwidthLimit);
         $this->assertNotNull($usage->readAt);
-        $this->assertSame(['email_accounts' => [3, 10], 'databases' => [1, null], 'database_disk' => [64 * 1024 ** 2, null], 'addon_domains' => [0, 0]], $usage->counts);
+        $this->assertSame(['email_accounts' => [3, 10], 'databases' => [1, null], 'database_disk' => [732_307_456, 58_664_947_712], 'addon_domains' => [0, 0]], $usage->counts);
         $this->assertSame(['accountsummary', 'showbw', 'uapi_cpanel'], $this->whmFunctions());
         $this->assertSame('^maria$', $this->whmCalls[1][1]['search']);
         $this->assertSame(['cpanel_user' => 'maria', 'cpanel_module' => 'StatsBar', 'cpanel_function' => 'get_stats'], array_intersect_key($this->whmCalls[2][1], array_flip(['cpanel_user', 'cpanel_module', 'cpanel_function'])));

@@ -260,12 +260,15 @@ class CpanelProvisioner implements DescribesPackages, HostingProvisioner, Instal
                 continue;
             }
 
-            // Sizes come in MB (or the item's units); "unlimited", "∞" and empty limits are unlimited.
-            $value = fn (mixed $raw) => $key === 'database_disk'
-                ? (is_numeric($raw) ? self::megabytes($raw.substr((string) ($item['units'] ?? 'M'), 0, 1)) : null)
-                : (is_numeric($raw) ? (int) $raw : null);
+            // "unlimited", "∞" and empty limits are unlimited. Database space: _count / _max are bytes; count / max are
+            // for showing ("698.38", "55,947.25") in the item's units, used only when the raw one is missing.
+            $value = fn (mixed $raw) => is_numeric($raw) ? (int) $raw : null;
+            $size = fn (mixed $raw, mixed $shown) => is_numeric($raw) ? (int) round((float) $raw)
+                : (is_numeric($shown = str_replace(',', '', (string) $shown)) ? self::megabytes($shown.substr((string) ($item['units'] ?? 'M'), 0, 1)) : null);
 
-            $counts[$key] = [$value($item['_count'] ?? $item['count'] ?? null), $value($item['_max'] ?? $item['max'] ?? null)];
+            $counts[$key] = $key === 'database_disk'
+                ? [$size($item['_count'] ?? null, $item['count'] ?? null), $size($item['_max'] ?? null, $item['max'] ?? null)]
+                : [$value($item['_count'] ?? $item['count'] ?? null), $value($item['_max'] ?? $item['max'] ?? null)];
         }
 
         return $counts;
