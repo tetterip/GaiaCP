@@ -2,6 +2,10 @@
 
 Every version of this plugin, newest first. The version is in `plugin.json`; it ships with GaiaCP.
 
+## [1.9.1] - 2026-11-28
+
+- WordPress with a reseller's token: WHM gives WP Toolkit's API only to a user with the wp-toolkit privilege (root has it, a reseller usually not), so after WHM refuses (remembered for a day) the list, login and install go through the account's own cPanel session (`/3rdparty/wpt/`), which sees only that account's sites
+
 ## [1.9.0] - 2026-11-28
 
 - WordPress in the client area (`ManagesWordPress`): lists the account's WP Toolkit sites, opens one's dashboard signed in and installs a new one, through WP Toolkit's REST API in WHM (`/cgi/wpt/`, with a WHM session); not yet tried on a real server

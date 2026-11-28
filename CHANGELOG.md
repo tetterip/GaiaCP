@@ -7,8 +7,9 @@ Every release of GaiaCP, newest first. The version number is in the `VERSION` fi
 
 - **WordPress** on a client's hosting page (cPanel and Plesk, through WP Toolkit): their WordPress sites with **Log in
   to WordPress**, which opens the site's dashboard already signed in, and **Install WordPress** on the account's domain
-  or a folder of it, with the administrator they choose. Settings → Client area → Hosting → WordPress turns it off. Not
-  yet tried on real servers.
+  or a folder of it, with the administrator they choose. Settings → Client area → Hosting → WordPress turns it off. On
+  cPanel with a reseller's token (WHM gives WP Toolkit only to the wp-toolkit privilege) it goes through the account's
+  own cPanel. Not yet tried on real servers.
 - Plugin API: new optional `App\Provisioning\ManagesWordPress` for server panels, with `WordPressSite`,
   `WordPressInstall` and `WpToolkit`. The module log now masks a response's `Location` header.
 - The admin's sidebar folds to its icons on a computer: the arrow by the logo folds and unfolds it, pointing at an

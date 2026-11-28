@@ -163,7 +163,9 @@ never calls a panel API directly.
   `https://host:8443/api/modules/wp-toolkit/v1/…` with HTTP Basic (or the secret key as `X-API-Key`). cPanel:
   `WhmClient::wpToolkit()`, `https://host:2087/cpsess…/cgi/wpt/index.php/v1/…` with the `whostmgrsession` cookie of a WHM
   session (`create_user_session` `service=whostmgrd` for the token's user, its URL opened once without following the
-  redirect). `GET installations` lists every site the login sees, so `WpToolkit::sitesOf()` keeps the account's main domain
+  redirect); WHM gives it only to a user with the `wp-toolkit` ACL (root, not a usual reseller), so on a 401 / 403
+  (remembered a day, `cpanel-wpt-whm-denied:<server>`) it goes through the account's own cPanel session instead
+  (`service=cpaneld`, `https://host:2083/cpsess…/3rdparty/wpt/index.php/v1/…`, `cpsession` cookie). `GET installations` lists every site the login sees, so `WpToolkit::sitesOf()` keeps the account's main domain
   and its subdomains (by `domain.name`); `POST installations/{id}/login` answers with a redirect to the signed-in
   dashboard (the module log masks `Location`); `POST installations` installs (WP Toolkit finishes in the background).
   `ServiceLifecycle::wordPressSites()` keeps the list 5 minutes (arrays), `wordPressLoginUrl()` reads it again and refuses a

@@ -102,6 +102,27 @@ class ClientWordPressTest extends TestCase
         $this->assertContains(['create_user_session', ['user' => 'root', 'service' => 'whostmgrd']], $this->whmCalls);
     }
 
+    public function test_a_reseller_without_the_wp_toolkit_privilege_goes_through_the_accounts_own_cpanel(): void
+    {
+        $this->wpWhmDenied = true;
+
+        $this->actingAs($this->user, 'client')
+            ->get($this->loginUrl(4))
+            ->assertRedirect('https://blog.maria.gr/wp-admin/?wpt_login=one-time-4');
+
+        // WHM refused once; the list and the login then went through maria's cPanel session
+        $this->assertSame(['GET', 'installations'], array_slice($this->wpCalls[0], 0, 2));
+        $this->assertSame('cpsession=user%3axyz', $this->wpCalls[1][2]['Cookie']);
+        $this->assertSame('cpsession=user%3axyz', $this->wpCalls[2][2]['Cookie']);
+        $this->assertContains(['create_user_session', ['user' => 'maria', 'service' => 'cpaneld']], $this->whmCalls);
+
+        // remembered: the next reading goes straight to cPanel
+        $calls = count($this->wpCalls);
+        $this->hosting->server->refresh();
+        app(ServiceLifecycle::class)->wordPressSites($this->hosting, fresh: true);
+        $this->assertStringContainsString('cpsession', $this->wpCalls[$calls][2]['Cookie']);
+    }
+
     public function test_the_client_logs_in_to_their_wordpress(): void
     {
         $this->actingAs($this->user, 'client')

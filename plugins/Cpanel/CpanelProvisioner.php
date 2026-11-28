@@ -164,13 +164,13 @@ class CpanelProvisioner implements DescribesPackages, HostingProvisioner, Instal
     /** WP Toolkit's GET /v1/installations, kept to the account's main domain and its subdomains. */
     public function wordPressSites(Service $service): array
     {
-        return WpToolkit::sitesOf($this->whm->wpToolkit('GET', 'installations')['json'], $this->mainDomain($service));
+        return WpToolkit::sitesOf($this->whm->wpToolkit('GET', 'installations', user: $this->username($service))['json'], $this->mainDomain($service));
     }
 
     /** WP Toolkit's POST /v1/installations/{id}/login, which answers with a redirect to the signed in dashboard. */
     public function wordPressLoginUrl(Service $service, WordPressSite $site, string $clientIp): string
     {
-        $answer = $this->whm->wpToolkit('POST', 'installations/'.rawurlencode($site->id).'/login');
+        $answer = $this->whm->wpToolkit('POST', 'installations/'.rawurlencode($site->id).'/login', user: $this->username($service));
 
         return WpToolkit::loginLink($answer['location'], $answer['json'])
             ?? throw new ProvisioningException("WP Toolkit gave no login link for {$site->url}.");
@@ -179,7 +179,7 @@ class CpanelProvisioner implements DescribesPackages, HostingProvisioner, Instal
     /** WP Toolkit's POST /v1/installations on the account's main domain; WP Toolkit finishes it in the background. */
     public function installWordPress(Service $service, WordPressInstall $install): void
     {
-        $this->whm->wpToolkit('POST', 'installations', WpToolkit::installBody($this->mainDomain($service), $install), timeout: 120);
+        $this->whm->wpToolkit('POST', 'installations', WpToolkit::installBody($this->mainDomain($service), $install), timeout: 120, user: $this->username($service));
     }
 
     private function mainDomain(Service $service): string
