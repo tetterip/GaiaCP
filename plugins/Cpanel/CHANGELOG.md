@@ -2,6 +2,10 @@
 
 Every version of this plugin, newest first. The version is in `plugin.json`; it ships with GaiaCP.
 
+## [1.10.3] - 2026-11-28
+
+- Fixed: Log in to WordPress was refused with HTTP 415; WP Toolkit wants a JSON body on every POST, even an empty one, so one is always sent (`{}` when there is nothing to send)
+
 ## [1.10.2] - 2026-11-28
 
 - Fixed: Database space in the usage read cPanel's byte counts as megabytes (698 MB showed as 698.4 TB); StatsBar's `_count` / `_max` are bytes
