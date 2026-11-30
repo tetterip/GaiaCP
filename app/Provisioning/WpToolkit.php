@@ -33,7 +33,9 @@ final class WpToolkit
                 continue;
             }
 
-            $url = (string) ($installation['url'] ?? '') ?: 'https://'.$name.'/'.ltrim((string) ($installation['path'] ?? ''), '/');
+            // Only a web address is linked (a site's own settings could hold anything)
+            $url = (string) ($installation['url'] ?? '');
+            $url = preg_match('#^https?://#i', $url) ? $url : 'https://'.$name.'/'.ltrim((string) ($installation['path'] ?? ''), '/');
 
             $sites[] = new WordPressSite(
                 id: (string) $installation['id'],

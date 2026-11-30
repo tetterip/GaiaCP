@@ -4488,5 +4488,10 @@
     ":count account got the links|:count accounts got the links": ":count hesap bağlantıları aldı|:count hesap bağlantıları aldı",
     "Each account's cPanel gets the group of links to the client area (payment notices, support tickets, profile, upgrade, a new domain), replacing the ones added before.": "Her hesabın cPanel'i, müşteri alanına giden bağlantı grubunu (ödeme bildirimleri, destek talepleri, profil, yükseltme, yeni alan adı) alır; önceden eklenenlerin yerine geçer.",
     "Each new account's cPanel gets a group of links with your company's name: payment notices, support tickets, profile, upgrade and a new domain, opening the client area. For older accounts: Account → Add client area links. On a reseller login, WHM must allow it to manage cPanel integration links.": "Her yeni hesabın cPanel'i, şirketinizin adını taşıyan bir bağlantı grubu alır: ödeme bildirimleri, destek talepleri, profil, yükseltme ve yeni alan adı; bunlar müşteri alanını açar. Eski hesaplar için: Hesap → Müşteri alanı bağlantılarını ekle. Bayi (reseller) girişinde WHM'nin cPanel entegrasyon bağlantılarını yönetmesine izin vermesi gerekir.",
-    "Puts a group of links named :group in the client's :panel: :links. They open the client area. Links added before are replaced.": "Müşterinin :panel paneline :group adlı bir bağlantı grubu koyar: :links. Bunlar müşteri alanını açar. Önceden eklenen bağlantılar değiştirilir."
+    "Puts a group of links named :group in the client's :panel: :links. They open the client area. Links added before are replaced.": "Müşterinin :panel paneline :group adlı bir bağlantı grubu koyar: :links. Bunlar müşteri alanını açar. Önceden eklenen bağlantılar değiştirilir.",
+    "Clients see and open their WordPress sites from the client area, cPanel links back to your client area, and the sidebar folds to its icons.": "Müşteriler WordPress sitelerini müşteri alanından görür ve açar, cPanel müşteri alanınıza geri bağlantı verir ve kenar çubuğu simgelerine katlanır.",
+    "WordPress in the client area": "Müşteri alanında WordPress",
+    "Client area links inside cPanel": "cPanel içinde müşteri alanı bağlantıları",
+    "Free SSL on HestiaCP": "HestiaCP'de ücretsiz SSL",
+    "A sidebar that folds": "Katlanabilen bir kenar çubuğu"
 }

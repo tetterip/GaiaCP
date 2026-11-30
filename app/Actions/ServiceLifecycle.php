@@ -23,6 +23,7 @@ use App\Provisioning\SharesPanelLogin;
 use App\Provisioning\UsernameGenerator;
 use App\Provisioning\WordPressInstall;
 use App\Provisioning\WordPressSite;
+use App\Support\DomainName;
 use App\Support\PanelClientLinks;
 use Carbon\CarbonImmutable;
 use Closure;
@@ -395,7 +396,46 @@ class ServiceLifecycle
             $panel->wordPressSites($service),
         ));
 
-        return array_map(WordPressSite::fromArray(...), $sites);
+        return $this->withoutOthersSites($service, array_map(WordPressSite::fromArray(...), $sites));
+    }
+
+    /**
+     * Leaves out the sites on a subdomain that is another hosting service's domain on the same server (a client given
+     * blog.agency.gr while agency.gr is someone else's): WP Toolkit lists every site its login sees, and the panel
+     * plugins keep only the account's domain and its subdomains.
+     *
+     * @param  list<WordPressSite>  $sites
+     * @return list<WordPressSite>
+     */
+    private function withoutOthersSites(Service $service, array $sites): array
+    {
+        $own = mb_strtolower(DomainName::toAscii((string) $service->domain));
+
+        $others = Service::query()
+            ->where('server_id', $service->server_id)
+            ->whereKeyNot($service->getKey())
+            ->whereNotIn('status', [ServiceStatus::Cancelled, ServiceStatus::Terminated])
+            ->whereNotNull('domain')
+            ->pluck('domain')
+            ->map(fn (string $domain) => mb_strtolower(DomainName::toAscii($domain)))
+            ->filter(fn (string $domain) => str_ends_with($domain, '.'.$own))
+            ->all();
+
+        if ($others === []) {
+            return $sites;
+        }
+
+        return array_values(array_filter($sites, function (WordPressSite $site) use ($others) {
+            $host = mb_strtolower((string) parse_url($site->url, PHP_URL_HOST));
+
+            foreach ($others as $other) {
+                if ($host === $other || str_ends_with($host, '.'.$other)) {
+                    return false;
+                }
+            }
+
+            return true;
+        }));
     }
 
     /**

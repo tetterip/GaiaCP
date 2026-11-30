@@ -102,6 +102,19 @@ class ClientWordPressTest extends TestCase
         $this->assertContains(['create_user_session', ['user' => 'root', 'service' => 'whostmgrd']], $this->whmCalls);
     }
 
+    public function test_a_subdomain_that_is_another_services_domain_on_the_server_is_not_listed_or_opened(): void
+    {
+        // blog.maria.gr is another client's hosting on the same server
+        Service::factory()->for(Client::factory())->create(['server_id' => $this->hosting->server_id, 'username' => 'blogger', 'domain' => 'blog.maria.gr']);
+
+        $this->sites()->assertSee('Maria&#039;s shop', false)->assertDontSee('Blog');
+
+        $this->actingAs($this->user, 'client')
+            ->get($this->loginUrl(4))
+            ->assertRedirect();
+        $this->assertSame(0, ActivityLog::query()->where('event', 'account.wordpress_login')->count());
+    }
+
     public function test_a_reseller_without_the_wp_toolkit_privilege_goes_through_the_accounts_own_cpanel(): void
     {
         $this->wpWhmDenied = true;
@@ -239,5 +252,9 @@ class ClientWordPressTest extends TestCase
     {
         $this->assertSame(['en_US', 'el', 'de_DE', 'pt_BR', 'en_US'], array_map(WordPressInstall::languageFor(...), ['en', 'el', 'de', 'pt_BR', 'xx']));
         $this->assertSame([], WpToolkit::sitesOf('not a list', 'maria.gr'));
+
+        // only a web address is linked
+        $sites = WpToolkit::sitesOf([['id' => 7, 'url' => 'javascript:alert(1)', 'path' => '/shop', 'domain' => ['name' => 'maria.gr']]], 'maria.gr');
+        $this->assertSame('https://maria.gr/shop', $sites[0]->url);
     }
 }

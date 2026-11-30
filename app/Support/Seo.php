@@ -135,7 +135,6 @@ class Seo
         return self::indexable() && ! self::kept() && $page && method_exists($page, 'structuredData') ? $page->structuredData() : [];
     }
 
-    /** A text as one plain line (tags and line breaks gone), at most 300 characters; null when empty. */
     /**
      * The code of a search engine's "HTML tag" check (Google Search Console, Bing Webmaster Tools), from the whole
      * `<meta … content="…">` tag or the code alone; null when empty or not a code.
@@ -165,6 +164,7 @@ class Seo
         ]);
     }
 
+    /** A text as one plain line (tags and line breaks gone), at most 300 characters; null when empty. */
     public static function plain(mixed $text): ?string
     {
         $text = trim((string) preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags((string) $text), ENT_QUOTES | ENT_HTML5)));

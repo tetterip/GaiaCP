@@ -4488,5 +4488,10 @@
     ":count account got the links|:count accounts got the links": ":count konto otrzymało linki|:count kont otrzymało linki",
     "Each account's cPanel gets the group of links to the client area (payment notices, support tickets, profile, upgrade, a new domain), replacing the ones added before.": "cPanel każdego konta otrzymuje grupę linków do panelu klienta (powiadomienia o płatności, zgłoszenia, profil, zmiana pakietu, nowa domena) w miejsce wcześniej dodanych.",
     "Each new account's cPanel gets a group of links with your company's name: payment notices, support tickets, profile, upgrade and a new domain, opening the client area. For older accounts: Account → Add client area links. On a reseller login, WHM must allow it to manage cPanel integration links.": "cPanel każdego nowego konta otrzymuje grupę linków z nazwą Twojej firmy: powiadomienia o płatności, zgłoszenia, profil, zmiana pakietu i nowa domena, otwierające panel klienta. Dla starszych kont: Konto → Dodaj linki do panelu klienta. Przy loginie resellera WHM musi pozwalać mu zarządzać linkami integracji cPanel.",
-    "Puts a group of links named :group in the client's :panel: :links. They open the client area. Links added before are replaced.": "Umieszcza w :panel klienta grupę linków o nazwie :group: :links. Otwierają panel klienta. Wcześniej dodane linki są zastępowane."
+    "Puts a group of links named :group in the client's :panel: :links. They open the client area. Links added before are replaced.": "Umieszcza w :panel klienta grupę linków o nazwie :group: :links. Otwierają panel klienta. Wcześniej dodane linki są zastępowane.",
+    "Clients see and open their WordPress sites from the client area, cPanel links back to your client area, and the sidebar folds to its icons.": "Klienci widzą i otwierają swoje witryny WordPress w strefie klienta, cPanel zawiera linki do Twojej strefy klienta, a pasek boczny zwija się do ikon.",
+    "WordPress in the client area": "WordPress w strefie klienta",
+    "Client area links inside cPanel": "Linki do strefy klienta w cPanel",
+    "Free SSL on HestiaCP": "Darmowy SSL w HestiaCP",
+    "A sidebar that folds": "Zwijany pasek boczny"
 }
