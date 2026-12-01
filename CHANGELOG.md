@@ -5,6 +5,14 @@ Every release of GaiaCP, newest first. The version number is in the `VERSION` fi
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-11-30
+
+- Security: a client's WordPress list (and Log in to WordPress) no longer includes a site on a subdomain that is another
+  hosting service's domain on the same server (blog.agency.gr hosted for someone else while agency.gr is this client's),
+  since WP Toolkit lists every site its login can see. A site's link is used only when it is a web address.
+- Security: Filament 5.12.3 (from 5.11.0) for its new advisories (action authorization, rich editor XSS, login email
+  disclosure, export formula injection and others), with Laravel 13.44 and the month's other minor and patch updates.
+  A pending sign-in link or Google sign-in that asks for the two-factor code keeps working with it.
 - **Client area links inside cPanel:** each new cPanel account gets a group of links named after your company, in the
   client's language: Payment notices, Support tickets, My profile, Upgrade / downgrade (opens that window on the
   service's page) and Register a domain, each opening the client area. Older accounts get them from Account → **Add

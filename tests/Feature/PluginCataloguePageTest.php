@@ -11,6 +11,7 @@ use App\Plugins\Catalogue\Catalogue;
 use App\Plugins\PluginManager;
 use App\Plugins\PluginState;
 use Filament\Actions\Testing\TestAction;
+use Filament\Tables\Filters\SelectFilter;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
@@ -235,7 +236,7 @@ class PluginCataloguePageTest extends TestCase
         $this->assertSame(['greece', 'cards', 'brand-new'], app(Catalogue::class)->fetch()->plugins[0]->tags);
 
         Livewire::test(PluginCatalogue::class)
-            ->assertSee(['Greece', 'Card payments', 'Brand new'])
+            ->assertTableFilterExists('tag', fn (SelectFilter $filter) => $filter->getOptions() === ['brand-new' => 'Brand new', 'cards' => 'Card payments', 'greece' => 'Greece'])
             ->assertCanSeeTableRecords([$this->name])
             ->filterTable('tag', ['greece'])
             ->assertCanSeeTableRecords([$this->name])
@@ -250,7 +251,7 @@ class PluginCataloguePageTest extends TestCase
         $this->get(PluginCatalogue::getUrl(['tag' => 'greece']))->assertOk()->assertSee('From the catalogue.');
 
         app()->setLocale('el');
-        Livewire::test(PluginCatalogue::class)->assertSee(['Ελλάδα', 'Πληρωμές με κάρτα']);
+        Livewire::test(PluginCatalogue::class)->assertTableFilterExists('tag', fn (SelectFilter $filter) => array_values($filter->getOptions()) === ['Brand new', 'Ελλάδα', 'Πληρωμές με κάρτα']);
     }
 
     public function test_each_plugin_has_its_own_page_with_install(): void

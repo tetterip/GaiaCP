@@ -4488,5 +4488,10 @@
     ":count account got the links|:count accounts got the links": ":count conta recebeu os links|:count contas receberam os links",
     "Each account's cPanel gets the group of links to the client area (payment notices, support tickets, profile, upgrade, a new domain), replacing the ones added before.": "O cPanel de cada conta recebe o grupo de links para a área do cliente (avisos de pagamento, tickets de suporte, perfil, upgrade, um novo domínio), no lugar dos adicionados antes.",
     "Each new account's cPanel gets a group of links with your company's name: payment notices, support tickets, profile, upgrade and a new domain, opening the client area. For older accounts: Account → Add client area links. On a reseller login, WHM must allow it to manage cPanel integration links.": "O cPanel de cada nova conta recebe um grupo de links com o nome da sua empresa: avisos de pagamento, tickets de suporte, perfil, upgrade e um novo domínio, que abrem a área do cliente. Para contas mais antigas: Conta → Adicionar links da área do cliente. Com um login de revenda, o WHM precisa permitir que ele gerencie os links de integração do cPanel.",
-    "Puts a group of links named :group in the client's :panel: :links. They open the client area. Links added before are replaced.": "Coloca no :panel do cliente um grupo de links chamado :group: :links. Eles abrem a área do cliente. Os links adicionados antes são substituídos."
+    "Puts a group of links named :group in the client's :panel: :links. They open the client area. Links added before are replaced.": "Coloca no :panel do cliente um grupo de links chamado :group: :links. Eles abrem a área do cliente. Os links adicionados antes são substituídos.",
+    "Clients see and open their WordPress sites from the client area, cPanel links back to your client area, and the sidebar folds to its icons.": "Os clientes veem e abrem seus sites WordPress pela área do cliente, o cPanel tem links de volta para sua área do cliente e a barra lateral se recolhe aos seus ícones.",
+    "WordPress in the client area": "WordPress na área do cliente",
+    "Client area links inside cPanel": "Links da área do cliente dentro do cPanel",
+    "Free SSL on HestiaCP": "SSL grátis no HestiaCP",
+    "A sidebar that folds": "Uma barra lateral recolhível"
 }

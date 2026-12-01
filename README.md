@@ -68,8 +68,8 @@ every ten minutes, so click anything you like. Nothing leaves the server: no ema
   or HetrixTools (from the plugin catalogue)
 
 **Your clients**
-- A client area where clients order, pay, change nameservers, log in to their hosting panel, open tickets, read the
-  knowledge base and download your files, with a short welcome tour on their first visit
+- A client area where clients order, pay, change nameservers, log in to their hosting panel and their WordPress sites,
+  open tickets, read the knowledge base and download your files, with a short welcome tour on their first visit
 - An optional public site: home page, domain search, WHOIS lookup, domain prices, a page for each product group and
   product, package comparison, cart, announcements, server status and a contact form, ready for search engines
   (sitemap, each language at its own address)

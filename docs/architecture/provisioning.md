@@ -166,7 +166,7 @@ never calls a panel API directly.
   tried on real panels. The client opens one through `services/{service}/panel-login?to=<key>` (an unknown key is a
   404 before any panel call); `ServiceLifecycle::loginUrl($service, $ip, $shortcut)` logs `account.panel_login` with
   "(shortcut: key)". HestiaCP, DirectAdmin, CyberPanel and Virtualmin have no one-time login, so no shortcuts
-- **WordPress** (`App\Provisioning\ManagesWordPress`, cPanel and Plesk, Settings → Client area → WordPress): WP Toolkit's
+- **WordPress** (`App\Provisioning\ManagesWordPress`, cPanel and Plesk, Settings → Client area → Hosting → WordPress): WP Toolkit's
   REST API, the same `/v1/` on both (`App\Provisioning\WpToolkit` keeps the shared parts). Plesk: `PleskClient::wpToolkit()`,
   `https://host:8443/api/modules/wp-toolkit/v1/…` with HTTP Basic (or the secret key as `X-API-Key`). cPanel:
   `WhmClient::wpToolkit()`, `https://host:2087/cpsess…/cgi/wpt/index.php/v1/…` with the `whostmgrsession` cookie of a WHM
@@ -174,7 +174,8 @@ never calls a panel API directly.
   redirect); WHM gives it only to a user with the `wp-toolkit` ACL (root, not a usual reseller), so on a 401 / 403
   (remembered a day, `cpanel-wpt-whm-denied:<server>`) it goes through the account's own cPanel session instead
   (`service=cpaneld`, `https://host:2083/cpsess…/3rdparty/wpt/index.php/v1/…`, `cpsession` cookie). `GET installations` lists every site the login sees, so `WpToolkit::sitesOf()` keeps the account's main domain
-  and its subdomains (by `domain.name`); `POST installations/{id}/login` answers with a redirect to the signed-in
+  and its subdomains (by `domain.name`), and `ServiceLifecycle::wordPressSites()` drops a subdomain that is another live
+  service's domain on the same server; `POST installations/{id}/login` answers with a redirect to the signed-in
   dashboard (the module log masks `Location`); `POST installations` installs (WP Toolkit finishes in the background).
   `ServiceLifecycle::wordPressSites()` keeps the list 5 minutes (arrays), `wordPressLoginUrl()` reads it again and refuses a
   site not in it (logs `account.wordpress_login`), `installWordPress()` logs `account.wordpress_installed`. Client area:

@@ -180,11 +180,11 @@ class ClientNotificationsTest extends TestCase
 
         Filament::setCurrentPanel('client');
         $this->actingAs($admin, 'client');
-        Livewire::test(PanelNotifications::class)->assertSee('Your changes were approved')->assertDontSee('Backup failed');
+        Livewire::test(PanelNotifications::class)->set('isOpen', true)->assertSee('Your changes were approved')->assertDontSee('Backup failed');
 
         Filament::setCurrentPanel('admin');
         $this->actingAs($admin, 'web');
-        Livewire::test(PanelNotifications::class)->assertSee('Backup failed')->assertDontSee('Your changes were approved');
+        Livewire::test(PanelNotifications::class)->set('isOpen', true)->assertSee('Backup failed')->assertDontSee('Your changes were approved');
         $this->get(Dashboard::getUrl(panel: 'admin'))->assertOk();
 
         // Off in Settings → Client area

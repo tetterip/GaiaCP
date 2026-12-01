@@ -73,6 +73,15 @@ class WhatsNew
     private static function versions(): array
     {
         return [
+            '0.14.0' => [
+                'summary' => __('Clients see and open their WordPress sites from the client area, cPanel links back to your client area, and the sidebar folds to its icons.'),
+                'features' => [
+                    self::feature(Heroicon::OutlinedWindow, __('WordPress in the client area')),
+                    self::feature(Heroicon::OutlinedLink, __('Client area links inside cPanel')),
+                    self::feature(Heroicon::OutlinedLockClosed, __('Free SSL on HestiaCP')),
+                    self::feature(Heroicon::OutlinedBars3, __('A sidebar that folds')),
+                ],
+            ],
             '0.13.0' => [
                 'summary' => __('See your servers and hosting accounts at a glance, change hosting plans easily, and keep track of refunds, chargebacks and fees from Stripe and PayPal.'),
                 'features' => [
