@@ -2,6 +2,12 @@
 
 Every version of this plugin, newest first. The version is in `plugin.json`; it ships with GaiaCP.
 
+## [1.10.2] - 2026-12-01
+
+- Security: WordPress lists and opens only the sites of the subscription's own domains (its main domain and what
+  `site get` lists under it), not a subdomain that is another subscription on the server
+- Security: the session id of `server create_session` (Log in to Plesk) is masked in the module log
+
 ## [1.10.1] - 2026-11-28
 
 - Fixed: Log in to WordPress was refused with HTTP 415; WP Toolkit wants a JSON body on every POST, even an empty one, so one is always sent (`{}` when there is nothing to send)

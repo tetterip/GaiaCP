@@ -2,6 +2,12 @@
 
 Every version of this plugin, newest first. The version is in `plugin.json`; it ships with GaiaCP.
 
+## [1.11.1] - 2026-12-01
+
+- Security: WordPress (WP Toolkit) goes through the account's own cPanel first, which sees only its sites; WHM, which
+  sees every site on the server, is used only when the account's cPanel refuses (remembered a day)
+- Security: the one-time URL of `create_user_session` (Log in to cPanel / WHM, shortcuts) is masked in the module log
+
 ## [1.11.0] - 2026-11-28
 
 - Client area links inside the client's cPanel (`LinksClientArea`): a group named after the company with payment notices,

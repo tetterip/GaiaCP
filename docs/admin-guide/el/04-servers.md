@@ -84,11 +84,14 @@ plan. Η σύνδεση του πελάτη στο Plesk είναι το usernam
 
 Η ενότητα **WordPress** της περιοχής πελατών (Ρυθμίσεις → Περιοχή πελατών → Hosting → WordPress) χρησιμοποιεί το REST API του WP
 Toolkit: στο Plesk στο `/api/modules/wp-toolkit/v1/` με τη σύνδεση του server (άνοιξε το API στο Tools & Settings → Remote
-API (REST) αν το ζητήσει το Plesk), στο cPanel μέσα στο WHM (`/cgi/wpt/`), με μια συνεδρία WHM που ανοίγει το
-`create_user_session` για τον χρήστη του token. Το WHM το επιτρέπει μόνο με το δικαίωμα **wp-toolkit**, που το έχει ο root
-και ένας reseller μόνο αν του το δώσει ο ιδιοκτήτης του server (WHM → Edit Reseller Nameservers and Privileges)· χωρίς
-αυτό το GaiaCP χρησιμοποιεί τη συνεδρία cPanel του ίδιου του λογαριασμού. Δείχνει μόνο τα sites του κύριου domain του λογαριασμού και των
-subdomains του, εκτός από ένα subdomain που είναι το domain άλλης υπηρεσίας φιλοξενίας στον ίδιο server· σε server χωρίς WP Toolkit ο πελάτης βλέπει «δεν μπορούν να εμφανιστούν». Δεν έχει δοκιμαστεί ακόμη σε
+API (REST) αν το ζητήσει το Plesk), στο cPanel μέσα στο cPanel του ίδιου του λογαριασμού (`/3rdparty/wpt/`), με μια
+συνεδρία cPanel που ανοίγει το `create_user_session` του WHM για τον λογαριασμό, ώστε να βλέπει μόνο τα δικά του sites.
+Αν το cPanel του λογαριασμού αρνηθεί (το WP Toolkit δεν είναι στα features του πακέτου του), το GaiaCP ρωτά το WHM
+(`/cgi/wpt/`), που θέλει το δικαίωμα **wp-toolkit**: το έχει ο root και ένας reseller μόνο αν του το δώσει ο ιδιοκτήτης
+του server (WHM → Edit Reseller Nameservers and Privileges). Δείχνει μόνο τα sites των domains του λογαριασμού: στο Plesk
+το domain της συνδρομής και τα domains και subdomains που δείχνει το Plesk κάτω από αυτήν, στο cPanel το κύριο domain του
+λογαριασμού και τα subdomains του, εκτός από ένα subdomain που είναι το domain άλλης υπηρεσίας φιλοξενίας στον ίδιο server.
+Σε server χωρίς WP Toolkit ο πελάτης βλέπει «δεν μπορούν να εμφανιστούν». Δεν έχει δοκιμαστεί ακόμη σε
 πραγματικούς servers: δοκίμασέ το μία φορά σε λογαριασμό δοκιμής.
 
 **Σύνδεσμοι της περιοχής πελατών μέσα στο cPanel** (Ρυθμίσεις → Περιοχή πελατών → Hosting → Σύνδεσμοι της περιοχής

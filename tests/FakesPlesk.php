@@ -22,6 +22,9 @@ trait FakesPlesk
     /** @var array<string, list<int>> subscription domain => traffic of each of its other domains (sites) */
     protected array $pleskSites = [];
 
+    /** @var array<string, list<string>> subscription domain => names of its other domains and subdomains (site get gen_info) */
+    protected array $pleskSiteNames = [];
+
     /** @var array<string, string> the server's addresses (ip get), address => shared / exclusive */
     protected array $pleskIps = ['fe80::1' => 'shared', '203.0.113.5' => 'shared'];
 
@@ -128,6 +131,12 @@ trait FakesPlesk
                 return [$ok."<id>{$id}</id>"];
 
             case 'site.get':
+                if (isset($op->dataset->gen_info)) {
+                    $names = $this->pleskSiteNames[(string) $op->filter->{'parent-name'}] ?? [];
+
+                    return array_map(fn (string $name) => "{$ok}<id>3</id><data><gen_info><name>{$name}</name></gen_info></data>", $names) ?: $notFound;
+                }
+
                 $sites = $this->pleskSites[(string) $op->filter->{'parent-name'}] ?? [];
 
                 return array_map(fn (int $traffic) => "{$ok}<id>2</id><data><stat><traffic>{$traffic}</traffic><traffic_prevday>0</traffic_prevday></stat></data>", $sites) ?: $notFound;

@@ -23,6 +23,7 @@ use App\Provisioning\SharesPanelLogin;
 use App\Provisioning\WordPressInstall;
 use App\Provisioning\WordPressSite;
 use App\Provisioning\WpToolkit;
+use App\Support\DomainName;
 use SimpleXMLElement;
 
 /**
@@ -359,10 +360,32 @@ class PleskProvisioner implements DescribesPackages, HostingProvisioner, Install
             ->exists();
     }
 
-    /** WP Toolkit's GET /v1/installations, kept to the subscription's domain and its subdomains. */
+    /**
+     * WP Toolkit's GET /v1/installations, which lists every site on the server (the API is the server's login), kept
+     * to the subscription's own domains: its main one and the sites `site get` lists under it (other domains and
+     * subdomains). A subdomain that is another subscription is left out.
+     */
     public function wordPressSites(Service $service): array
     {
-        return WpToolkit::sitesOf($this->plesk->wpToolkit('GET', 'installations')['json'], $this->domain($service));
+        $domain = mb_strtolower(DomainName::toAscii($this->domain($service)));
+        $own = [$domain, ...$this->subscriptionSites($domain)];
+
+        return array_values(array_filter(
+            WpToolkit::sitesOf($this->plesk->wpToolkit('GET', 'installations')['json'], $domain),
+            fn (WordPressSite $site) => in_array($site->domain, $own, true),
+        ));
+    }
+
+    /** @return list<string> the names (ASCII, lower case) of the subscription's other sites; none when Plesk refuses */
+    private function subscriptionSites(string $domain): array
+    {
+        try {
+            $sites = $this->plesk->call('site', 'get', ['filter' => ['parent-name' => $domain], 'dataset' => ['gen_info' => []]], allowNotFound: true);
+        } catch (ProvisioningException) {
+            return [];
+        }
+
+        return array_values(array_filter(array_map(fn (SimpleXMLElement $site) => mb_strtolower(DomainName::toAscii((string) ($site->data->gen_info->name ?? ''))), $sites)));
     }
 
     /** WP Toolkit's POST /v1/installations/{id}/login, which answers with a redirect to the signed in dashboard. */
