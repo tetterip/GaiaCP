@@ -22,7 +22,7 @@ Every release of GaiaCP, newest first. The version number is in the `VERSION` fi
   service's page) and Register a domain, each opening the client area. Older accounts get them from Account → **Add
   client area links**, or several at once from the Services list. Settings → Client area → Hosting → Client area links in
   the control panel turns it off. A reseller login needs WHM's "Manage cPanel Integration Links" privilege; without it
-  the account is still created and the failure is logged. Not yet tried on a real server.
+  the account is still created and the failure is logged.
 - Plugin API: new optional `App\Provisioning\LinksClientArea` for server panels (the client area's links inside the
   client's panel).
 - An order that comes to 0 no longer has its own **Activate** button: **Complete order** records the 0 payments too,
@@ -33,7 +33,7 @@ Every release of GaiaCP, newest first. The version number is in the `VERSION` fi
   to WordPress**, which opens the site's dashboard already signed in, and **Install WordPress** on the account's domain
   or a folder of it, with the administrator they choose. Settings → Client area → Hosting → WordPress turns it off. On
   cPanel with a reseller's token (WHM gives WP Toolkit only to the wp-toolkit privilege) it goes through the account's
-  own cPanel. Not yet tried on real servers.
+  own cPanel.
 - **Panel improvements:** the client area's Quick shortcuts on cPanel add Email forwarders, Autoresponders, Domains and
   Cron jobs. On HestiaCP the Account menu has **Free SSL (Let's Encrypt)**: a certificate for the account's domain, its
   www alias and its mail, renewed when run again. On Plesk new subscriptions also get the server's shared IPv6 address

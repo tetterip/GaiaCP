@@ -91,8 +91,7 @@ API (REST) αν το ζητήσει το Plesk), στο cPanel μέσα στο c
 του server (WHM → Edit Reseller Nameservers and Privileges). Δείχνει μόνο τα sites των domains του λογαριασμού: στο Plesk
 το domain της συνδρομής και τα domains και subdomains που δείχνει το Plesk κάτω από αυτήν, στο cPanel το κύριο domain του
 λογαριασμού και τα subdomains του, εκτός από ένα subdomain που είναι το domain άλλης υπηρεσίας φιλοξενίας στον ίδιο server.
-Σε server χωρίς WP Toolkit ο πελάτης βλέπει «δεν μπορούν να εμφανιστούν». Δεν έχει δοκιμαστεί ακόμη σε
-πραγματικούς servers: δοκίμασέ το μία φορά σε λογαριασμό δοκιμής.
+Σε server χωρίς WP Toolkit ο πελάτης βλέπει «δεν μπορούν να εμφανιστούν».
 
 **Σύνδεσμοι της περιοχής πελατών μέσα στο cPanel** (Ρυθμίσεις → Περιοχή πελατών → Hosting → Σύνδεσμοι της περιοχής
 πελατών στον πίνακα ελέγχου, ενεργό από προεπιλογή): κάθε νέος λογαριασμός cPanel παίρνει μια ομάδα συνδέσμων με το όνομα
@@ -106,7 +105,7 @@ tickets, χρησιμοποίησε Λογαριασμός → **Προσθήκ�
 τους προσθέτει με το `create_integration_link`: ένα token του **root** μπορεί πάντα· ένα token **reseller** μόνο όταν ο
 root έχει δώσει στον reseller το δικαίωμα «Manage cPanel Integration Links» (WHM → Edit Reseller Nameservers and
 Privileges). Χωρίς αυτό ο λογαριασμός δημιουργείται κανονικά και η αποτυχία φαίνεται στο αρχείο ενεργειών ως
-«account.client_links failed». Δεν έχει δοκιμαστεί ακόμη σε πραγματικό server.
+«account.client_links failed».
 
 Στο CyberPanel ένας λογαριασμός φιλοξενίας είναι ένα **website** (το domain της υπηρεσίας) που ανήκει σε χρήστη
 CyberPanel με το username της υπηρεσίας· ο κωδικός είναι η σύνδεση αυτού του χρήστη στο CyberPanel. Τα πακέτα

@@ -83,7 +83,7 @@ privilege: root has it, a reseller only if the server's owner gives it (WHM → 
 It lists only the sites of the account's own domains: on Plesk the subscription's domain and the domains and subdomains
 Plesk lists under it, on cPanel the account's main domain and its subdomains, leaving out a subdomain that is another
 hosting service's domain on the same server. A server without WP Toolkit shows the client
-"can't be shown right now". Not yet tried on real servers: try it once on a test account.
+"can't be shown right now".
 
 **Client area links inside cPanel** (Settings → Client area → Hosting → Client area links in the control panel, on by
 default): each new cPanel account gets a group of links named after your company (Settings → General → Company) with
@@ -95,7 +95,7 @@ Account → **Add client area links** on the service, or pick several in Service
 before are replaced and the ones no longer offered are removed. WHM adds them with `create_integration_link`: a **root**
 token can always do it; a **reseller** token only when root gave the reseller the "Manage cPanel Integration Links"
 privilege (WHM → Edit Reseller Nameservers and Privileges). Without it the account is created as usual and the failure
-is in the activity log as "account.client_links failed". Not yet tried on a real server.
+is in the activity log as "account.client_links failed".
 
 On CyberPanel a hosting account is a **website** (the service's domain) owned by a CyberPanel user with the service's
 username; the password is that user's CyberPanel login. Packages read like `Default` (the built-in one) or `admin_Pro` (one an admin added). New websites start on the
