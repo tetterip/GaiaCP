@@ -15,6 +15,7 @@ use App\Payments\PaymentMethods;
 use App\Plugins\PluginManager;
 use App\Support\MailTemplates;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
 use Livewire\Livewire;
 use Plugins\BankTransfer\BankTransferSettings;
 use Plugins\GoogleLogin\GoogleLoginSettings;
@@ -84,9 +85,13 @@ class PaymentMethodsTest extends TestCase
     {
         $this->actingAs(User::factory()->create());
 
-        $this->get(TaxSettings::getUrl())->assertOk()
+        $page = $this->get(TaxSettings::getUrl())->assertOk()
             ->assertSeeInOrder([CompanySettings::getUrl(), PaymentMethodsSettings::getUrl(), TaxSettings::getUrl()])
-            ->assertDontSee(StripeSettings::getUrl()); // under Payment methods, shown once it is open
+            ->getContent();
+        // in the sidebar under Payment methods, shown once it is open (the phone's dropdown lists every page)
+        $sidebar = Str::before(Str::after($page, 'class="fi-page-sub-navigation-sidebar"'), 'fi-page-content');
+        $this->assertStringContainsString(TaxSettings::getUrl(), $sidebar);
+        $this->assertStringNotContainsString(StripeSettings::getUrl(), $sidebar);
 
         $this->get(PaymentMethodsSettings::getUrl())->assertOk()
             ->assertSeeInOrder(['Payment methods', 'Bank transfer', 'Stripe'])

@@ -84,6 +84,9 @@ trait QuickSignIn
         $this->userUndertakingMultiFactorAuthentication = encrypt([
             'identifier' => $user->getAuthIdentifier(),
             'userKey' => Filament::getUserScopedAuthIdentifier($user),
+            // Filament (5.12+) drops the challenge when the password changes meanwhile, as for a password login
+            'passwordKey' => $this->getUserUndertakingMultiFactorAuthenticationPasswordKey($user),
+            'loginDataHash' => $this->getMultiFactorChallengeLoginDataHash(),
         ]);
         $challenge->beforeChallenge($user, $challenge->getFirstEnabledProvider($user));
         $this->multiFactorChallengeForm->fill();
