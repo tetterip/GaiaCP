@@ -95,11 +95,11 @@ class ClientWordPressTest extends TestCase
             ->assertDontSee('Someone else')
             ->assertDontSee('Lookalike');
 
-        // WP Toolkit inside WHM takes a WHM session: its cpsess token in the path and the session cookie
+        // WP Toolkit inside the account's own cPanel takes a cPanel session: its cpsess token in the path and the cookie
         [$method, $path, $headers] = $this->wpCalls[0];
         $this->assertSame(['GET', 'installations'], [$method, $path]);
-        $this->assertSame('whostmgrsession=sess%3aabc', $headers['Cookie']);
-        $this->assertContains(['create_user_session', ['user' => 'root', 'service' => 'whostmgrd']], $this->whmCalls);
+        $this->assertSame('cpsession=user%3axyz', $headers['Cookie']);
+        $this->assertContains(['create_user_session', ['user' => 'maria', 'service' => 'cpaneld']], $this->whmCalls);
     }
 
     public function test_a_subdomain_that_is_another_services_domain_on_the_server_is_not_listed_or_opened(): void
@@ -119,25 +119,31 @@ class ClientWordPressTest extends TestCase
         $this->assertSame(0, ActivityLog::query()->where('event', 'account.wordpress_login')->count());
     }
 
-    public function test_a_reseller_without_the_wp_toolkit_privilege_goes_through_the_accounts_own_cpanel(): void
+    public function test_whm_is_asked_only_when_the_accounts_own_cpanel_refuses(): void
     {
-        $this->wpWhmDenied = true;
+        $this->wpCpanelDenied = true;
 
         $this->actingAs($this->user, 'client')
             ->get($this->loginUrl(4))
             ->assertRedirect('https://blog.maria.gr/wp-admin/?wpt_login=one-time-4');
 
-        // WHM refused once; the list and the login then went through maria's cPanel session
-        $this->assertSame(['GET', 'installations'], array_slice($this->wpCalls[0], 0, 2));
-        $this->assertSame('cpsession=user%3axyz', $this->wpCalls[1][2]['Cookie']);
-        $this->assertSame('cpsession=user%3axyz', $this->wpCalls[2][2]['Cookie']);
-        $this->assertContains(['create_user_session', ['user' => 'maria', 'service' => 'cpaneld']], $this->whmCalls);
+        // cPanel refused once; the list and the login then went through a WHM session
+        $this->assertStringContainsString('cpsession', $this->wpCalls[0][2]['Cookie']);
+        $this->assertSame('whostmgrsession=sess%3aabc', $this->wpCalls[1][2]['Cookie']);
+        $this->assertContains(['create_user_session', ['user' => 'root', 'service' => 'whostmgrd']], $this->whmCalls);
 
-        // remembered: the next reading goes straight to cPanel
+        // remembered: the next reading goes straight to WHM
         $calls = count($this->wpCalls);
-        $this->hosting->server->refresh();
         app(ServiceLifecycle::class)->wordPressSites($this->hosting, fresh: true);
-        $this->assertStringContainsString('cpsession', $this->wpCalls[$calls][2]['Cookie']);
+        $this->assertStringContainsString('whostmgrsession', $this->wpCalls[$calls][2]['Cookie']);
+    }
+
+    public function test_neither_cpanel_nor_whm_allowing_it_shows_the_sites_cannot_be_shown(): void
+    {
+        $this->wpCpanelDenied = true;
+        $this->wpWhmDenied = true;
+
+        $this->sites()->assertSee('can&#039;t be shown right now', false);
     }
 
     public function test_the_client_logs_in_to_their_wordpress(): void
@@ -239,6 +245,28 @@ class ClientWordPressTest extends TestCase
         $this->assertSame(['POST', 'installations/3/login'], array_slice($this->wpCalls[1], 0, 2));
     }
 
+    public function test_on_plesk_only_the_subscriptions_own_sites_are_listed_or_opened(): void
+    {
+        $this->hosting->update(['server_id' => Server::factory()->plesk()->create()->id]);
+        $lifecycle = app(ServiceLifecycle::class);
+
+        // blog.maria.gr is another subscription on the server (not in GaiaCP): only maria.gr itself is maria's
+        $this->assertSame(['3'], array_map(fn ($site) => $site->id, $lifecycle->wordPressSites($this->hosting, fresh: true)));
+        $this->actingAs($this->user, 'client')->get($this->loginUrl(4))->assertRedirect();
+        $this->assertSame(0, ActivityLog::query()->where('event', 'account.wordpress_login')->count());
+
+        // once Plesk lists it as a site of maria.gr's subscription, it is hers
+        $this->pleskSiteNames['maria.gr'] = ['blog.maria.gr'];
+        $this->assertSame(['3', '4'], array_map(fn ($site) => $site->id, $lifecycle->wordPressSites($this->hosting, fresh: true)));
+    }
+
+    public function test_cpanel_asks_the_accounts_own_cpanel_first_and_whm_only_when_it_refuses(): void
+    {
+        app(ServiceLifecycle::class)->wordPressSites($this->hosting, fresh: true);
+        $this->assertStringContainsString('cpsession', $this->wpCalls[0][2]['Cookie']);
+        $this->assertNotContains(['create_user_session', ['user' => 'root', 'service' => 'whostmgrd']], $this->whmCalls);
+    }
+
     public function test_the_module_log_hides_the_login_link_and_password(): void
     {
         config(['gaiacp.debug.module_log' => true]);
@@ -250,6 +278,25 @@ class ClientWordPressTest extends TestCase
         $this->assertStringNotContainsString('one-time-3', $logs);
         $this->assertStringNotContainsString('Strong-pass-123', $logs);
         $this->assertStringNotContainsString('sess%3aabc', $logs);
+        $this->assertStringNotContainsString('/cpsess', $logs); // create_user_session's one-time URL
+    }
+
+    public function test_the_module_log_hides_panel_login_sessions(): void
+    {
+        config(['gaiacp.debug.module_log' => true]);
+        $lifecycle = app(ServiceLifecycle::class);
+
+        $this->assertStringContainsString('/cpsess', $lifecycle->loginUrl($this->hosting, '203.0.113.9'));
+
+        $this->hosting->update(['server_id' => Server::factory()->plesk()->create()->id]);
+        $this->pleskCustomers[7] = ['login' => 'maria', 'external_id' => null];
+        $this->pleskWebspaces['maria.gr'] = ['owner' => 7, 'status' => 0, 'plan' => 'Starter', 'ftp_login' => 'maria', 'ip' => '203.0.113.5'];
+        $this->assertStringContainsString('PLESKSESSID=sess-', $lifecycle->loginUrl($this->hosting->refresh(), '203.0.113.9'));
+
+        $logs = ModuleLog::query()->pluck('response')->implode("\n");
+        $this->assertStringContainsString('create_user_session', ModuleLog::query()->pluck('action')->implode(' '));
+        $this->assertStringNotContainsString('/cpsess', $logs);
+        $this->assertStringNotContainsString('sess-', $logs);
     }
 
     public function test_wordpress_languages(): void

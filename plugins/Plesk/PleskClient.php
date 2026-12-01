@@ -129,7 +129,8 @@ class PleskClient
         try {
             $response = Http::withHeaders($headers)
                 ->withOptions(['verify' => $this->server->verify_tls])
-                ->withMiddleware(ModuleLogger::middleware('plesk', $action, [$this->server->api_token, ...$secrets]))
+                // A session's <id> is a one-time login (rsession_init.php?PLESKSESSID=…)
+                ->withMiddleware(ModuleLogger::middleware('plesk', $action, [$this->server->api_token, ...$secrets], $action === 'server create_session' ? ['id'] : []))
                 ->withBody($packet, 'text/xml')
                 ->connectTimeout(5)
                 ->timeout($timeout)

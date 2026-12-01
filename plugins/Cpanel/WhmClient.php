@@ -35,7 +35,8 @@ class WhmClient
         try {
             $response = Http::withHeaders(['Authorization' => "whm {$this->server->username}:{$this->server->api_token}"])
                 ->withOptions(['verify' => $this->server->verify_tls])
-                ->withMiddleware(ModuleLogger::middleware('cpanel', $function, [$this->server->api_token, ...ModuleLogger::secretsIn($params)]))
+                // create_user_session's url is a one-time login
+                ->withMiddleware(ModuleLogger::middleware('cpanel', $function, [$this->server->api_token, ...ModuleLogger::secretsIn($params)], $function === 'create_user_session' ? ['url'] : []))
                 ->acceptJson()
                 ->asForm()
                 ->connectTimeout(5)
@@ -75,11 +76,12 @@ class WhmClient
     private array $wpToolkitSessions = [];
 
     /**
-     * A call to WP Toolkit's REST API. First inside WHM (https://host:2087/cpsess…/cgi/wpt/index.php/v1/…, all sites),
-     * which needs the token's user to have the "wp-toolkit" privilege, as root has and a reseller usually not. When WHM
-     * refuses (remembered for a day), and $user is given, inside that account's own cPanel
-     * (https://host:2083/cpsess…/3rdparty/wpt/index.php/v1/…, only its sites). Either takes a session, not the API
-     * token: create_user_session, whose URL is opened once (without following its redirect) for the session cookie.
+     * A call to WP Toolkit's REST API. With $user, first inside that account's own cPanel
+     * (https://host:2083/cpsess…/3rdparty/wpt/index.php/v1/…), which sees only that account's sites; only when cPanel
+     * refuses (remembered for a day: WP Toolkit not in the account's feature list) inside WHM
+     * (https://host:2087/cpsess…/cgi/wpt/index.php/v1/…, every site), which needs the token's user to have the
+     * "wp-toolkit" privilege, as root has and a reseller usually not. Either takes a session, not the API token:
+     * create_user_session, whose URL is opened once (without following its redirect) for the session cookie.
      * Redirects of the call are not followed: the login call answers with one.
      *
      * @param  array<string, mixed>  $body
@@ -87,22 +89,18 @@ class WhmClient
      */
     public function wpToolkit(string $method, string $path, array $body = [], int $timeout = 30, ?string $user = null): array
     {
-        $denied = "cpanel-wpt-whm-denied:{$this->server->id}";
+        $denied = "cpanel-wpt-cpanel-denied:{$this->server->id}:{$user}";
 
-        if ($user === null || ! Cache::has($denied)) {
+        if ($user !== null && ! Cache::has($denied)) {
             try {
-                return $this->wpToolkitAt('whostmgrd', $this->username(), $method, $path, $body, $timeout);
-            } catch (WpToolkitDenied $e) {
-                if ($user === null) {
-                    throw new ProvisioningException($e->getMessage());
-                }
-
+                return $this->wpToolkitAt('cpaneld', $user, $method, $path, $body, $timeout);
+            } catch (WpToolkitDenied) {
                 Cache::put($denied, true, now()->addDay());
             }
         }
 
         try {
-            return $this->wpToolkitAt('cpaneld', $user, $method, $path, $body, $timeout);
+            return $this->wpToolkitAt('whostmgrd', $this->username(), $method, $path, $body, $timeout);
         } catch (WpToolkitDenied $e) {
             throw new ProvisioningException($e->getMessage());
         }

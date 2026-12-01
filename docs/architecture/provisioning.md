@@ -169,13 +169,15 @@ never calls a panel API directly.
 - **WordPress** (`App\Provisioning\ManagesWordPress`, cPanel and Plesk, Settings → Client area → Hosting → WordPress): WP Toolkit's
   REST API, the same `/v1/` on both (`App\Provisioning\WpToolkit` keeps the shared parts). Plesk: `PleskClient::wpToolkit()`,
   `https://host:8443/api/modules/wp-toolkit/v1/…` with HTTP Basic (or the secret key as `X-API-Key`). cPanel:
-  `WhmClient::wpToolkit()`, `https://host:2087/cpsess…/cgi/wpt/index.php/v1/…` with the `whostmgrsession` cookie of a WHM
-  session (`create_user_session` `service=whostmgrd` for the token's user, its URL opened once without following the
-  redirect); WHM gives it only to a user with the `wp-toolkit` ACL (root, not a usual reseller), so on a 401 / 403
-  (remembered a day, `cpanel-wpt-whm-denied:<server>`) it goes through the account's own cPanel session instead
-  (`service=cpaneld`, `https://host:2083/cpsess…/3rdparty/wpt/index.php/v1/…`, `cpsession` cookie). `GET installations` lists every site the login sees, so `WpToolkit::sitesOf()` keeps the account's main domain
-  and its subdomains (by `domain.name`), and `ServiceLifecycle::wordPressSites()` drops a subdomain that is another live
-  service's domain on the same server; `POST installations/{id}/login` answers with a redirect to the signed-in
+  `WhmClient::wpToolkit()`, first the account's own cPanel session (`create_user_session` `service=cpaneld`, its URL opened
+  once without following the redirect; `https://host:2083/cpsess…/3rdparty/wpt/index.php/v1/…`, `cpsession` cookie), which
+  sees only that account's sites; on a 401 / 403 (remembered a day, `cpanel-wpt-cpanel-denied:<server>:<user>`) a WHM
+  session (`service=whostmgrd` for the token's user, `https://host:2087/cpsess…/cgi/wpt/index.php/v1/…`, `whostmgrsession`),
+  which needs the `wp-toolkit` ACL (root, not a usual reseller) and sees every site. `GET installations` can list every
+  site the login sees, so `WpToolkit::sitesOf()` keeps the account's main domain and its subdomains (by `domain.name`,
+  carried as `WordPressSite::$domain`), Plesk keeps only the subscription's domain and the names `site get` lists under it,
+  and `ServiceLifecycle::wordPressSites()` drops a subdomain that is another live service's domain on the same server;
+  `POST installations/{id}/login` answers with a redirect to the signed-in
   dashboard (the module log masks `Location`); `POST installations` installs (WP Toolkit finishes in the background).
   `ServiceLifecycle::wordPressSites()` keeps the list 5 minutes (arrays), `wordPressLoginUrl()` reads it again and refuses a
   site not in it (logs `account.wordpress_login`), `installWordPress()` logs `account.wordpress_installed`. Client area:

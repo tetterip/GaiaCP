@@ -13,6 +13,10 @@ Every release of GaiaCP, newest first. The version number is in the `VERSION` fi
 - Security: Filament 5.12.3 (from 5.11.0) for its new advisories (action authorization, rich editor XSS, login email
   disclosure, export formula injection and others), with Laravel 13.44 and the month's other minor and patch updates.
   A pending sign-in link or Google sign-in that asks for the two-factor code keeps working with it.
+- Security: WordPress on cPanel goes through the account's own cPanel first (WHM, which sees every site, only when the
+  account's cPanel refuses), and on Plesk lists only the subscription's own domains, so a subdomain that is another
+  account on the server, in GaiaCP or not, never shows. One-time Log in to cPanel / WHM / Plesk links are masked in the
+  module log (cPanel 1.11.1, Plesk 1.10.2).
 - **Client area links inside cPanel:** each new cPanel account gets a group of links named after your company, in the
   client's language: Payment notices, Support tickets, My profile, Upgrade / downgrade (opens that window on the
   service's page) and Register a domain, each opening the client area. Older accounts get them from Account → **Add

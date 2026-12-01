@@ -23,6 +23,9 @@ trait FakesWpToolkit
     /** WHM refuses WP Toolkit to the token's user (a reseller without the wp-toolkit privilege). */
     protected bool $wpWhmDenied = false;
 
+    /** The account's own cPanel refuses WP Toolkit (not in its feature list). */
+    protected bool $wpCpanelDenied = false;
+
     /** No WP Toolkit on the server: every call is a 404. */
     protected bool $wpMissing = false;
 
@@ -44,6 +47,10 @@ trait FakesWpToolkit
 
             $path = $m[1];
             $this->wpCalls[] = [$request->method(), $path, array_map(fn (array $v) => implode(', ', $v), $request->headers())];
+
+            if ($this->wpCpanelDenied && str_contains($url, '/3rdparty/wpt/')) {
+                return Http::response('<h2>HTTP error 403</h2>', 403, ['Content-Type' => 'text/html']);
+            }
 
             if ($this->wpWhmDenied && str_contains($url, '/cgi/wpt/')) {
                 return Http::response('<h2>HTTP error 401</h2>', 401, ['Content-Type' => 'text/html']);
