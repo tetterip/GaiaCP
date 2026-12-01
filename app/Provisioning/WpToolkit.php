@@ -42,6 +42,7 @@ final class WpToolkit
                 url: $url,
                 title: filled($installation['displayTitle'] ?? null) ? (string) $installation['displayTitle'] : (filled($installation['title'] ?? null) ? (string) $installation['title'] : null),
                 version: filled($installation['version'] ?? null) ? (string) $installation['version'] : null,
+                domain: $name,
             );
         }
 

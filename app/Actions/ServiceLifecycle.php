@@ -402,7 +402,7 @@ class ServiceLifecycle
     /**
      * Leaves out the sites on a subdomain that is another hosting service's domain on the same server (a client given
      * blog.agency.gr while agency.gr is someone else's): WP Toolkit lists every site its login sees, and the panel
-     * plugins keep only the account's domain and its subdomains.
+     * plugins keep only the account's domain and its subdomains (by the panel's domain of each site, never its URL).
      *
      * @param  list<WordPressSite>  $sites
      * @return list<WordPressSite>
@@ -426,7 +426,8 @@ class ServiceLifecycle
         }
 
         return array_values(array_filter($sites, function (WordPressSite $site) use ($others) {
-            $host = mb_strtolower((string) parse_url($site->url, PHP_URL_HOST));
+            // Whose a site is goes by the panel's domain (as WpToolkit::sitesOf() keeps them), not the site's own URL
+            $host = $site->domain ?? mb_strtolower(DomainName::toAscii((string) parse_url($site->url, PHP_URL_HOST)));
 
             foreach ($others as $other) {
                 if ($host === $other || str_ends_with($host, '.'.$other)) {

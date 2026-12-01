@@ -109,6 +109,10 @@ class ClientWordPressTest extends TestCase
 
         $this->sites()->assertSee('Maria&#039;s shop', false)->assertDontSee('Blog');
 
+        // whose it is goes by the panel's domain, not the URL the site set for itself
+        $this->wpInstallations[1]['url'] = 'https://blog-site.example/';
+        $this->assertSame(['3'], array_map(fn ($site) => $site->id, app(ServiceLifecycle::class)->wordPressSites($this->hosting, fresh: true)));
+
         $this->actingAs($this->user, 'client')
             ->get($this->loginUrl(4))
             ->assertRedirect();
