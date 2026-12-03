@@ -107,6 +107,7 @@ class AffiliatesTest extends TestCase
 
         Livewire::test(AffiliatesPage::class)
             ->assertSee(__('Earn with your link'))
+            ->assertSeeHtml('wire:partial="action-modals"') // Join's confirmation opens in it
             ->callAction('join')
             ->assertHasNoActionErrors()
             ->assertActionHidden('join');
