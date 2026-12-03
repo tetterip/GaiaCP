@@ -2,6 +2,13 @@
 
 Every version of this plugin, newest first. The version is in `plugin.json`; it ships with GaiaCP.
 
+## [1.4.0] - 2026-12-03
+
+- **Reseller accounts:** a hosting product or service marked Reseller account is created as a DirectAdmin reseller
+  (CMD_API_ACCOUNT_RESELLER, on a reseller package, the server's shared IP); only the admin login may make one. Change
+  package uses CMD_API_MODIFY_RESELLER; suspend, unsuspend and delete act on its users too. Compare with the server
+  lists the admin's resellers too. Not yet tried on a real server
+
 ## [1.3.1] - 2026-11-26
 
 - The CPU bar reads the load average of the last 5 minutes (`five`) instead of the last minute, so a short burst at the moment of reading no longer shows as a busy hour.

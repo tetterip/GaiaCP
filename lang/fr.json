@@ -4493,5 +4493,16 @@
     "WordPress in the client area": "WordPress dans l'espace client",
     "Client area links inside cPanel": "Liens vers l'espace client dans cPanel",
     "Free SSL on HestiaCP": "SSL gratuit sur HestiaCP",
-    "A sidebar that folds": "Une barre latérale repliable"
+    "A sidebar that folds": "Une barre latérale repliable",
+    "Reseller account": "Compte revendeur",
+    "Reseller privileges": "Privilèges du revendeur",
+    "What the reseller account is made from: its own package on cPanel, a reseller plan on Plesk, a reseller package on DirectAdmin.": "Ce à partir de quoi le compte revendeur est créé : son propre forfait sur cPanel, un plan revendeur sur Plesk, un paquet revendeur sur DirectAdmin.",
+    "The account is a reseller on the panel (cPanel / WHM, Plesk, DirectAdmin), who makes hosting accounts of their own. Suspending or terminating it does the same to all of them.": "Le compte est un revendeur sur le panneau (cPanel / WHM, Plesk, DirectAdmin), qui crée ses propres comptes d'hébergement. Le suspendre ou le résilier fait de même pour tous ces comptes.",
+    "A reseller on the panel, who makes hosting accounts of their own. Suspending or terminating it does the same to all of them.": "Un revendeur sur le panneau, qui crée ses propres comptes d'hébergement. Le suspendre ou le résilier fait de même pour tous ces comptes.",
+    "The privilege list (ACL) the reseller gets in WHM; set them up under WHM → Edit Reseller Nameservers and Privileges.": "La liste de privilèges (ACL) que le revendeur reçoit dans WHM ; à créer sous WHM → Edit Reseller Nameservers and Privileges.",
+    "Privilege list name": "Nom de la liste de privilèges",
+    "Privilege list not listed by the server": "Liste de privilèges non listée par le serveur",
+    "Reseller account :username created on :server": "Compte revendeur :username créé sur :server",
+    "Reseller": "Revendeur",
+    "Reseller acl": "Privilèges du revendeur"
 }

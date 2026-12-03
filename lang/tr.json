@@ -4493,5 +4493,16 @@
     "WordPress in the client area": "Müşteri alanında WordPress",
     "Client area links inside cPanel": "cPanel içinde müşteri alanı bağlantıları",
     "Free SSL on HestiaCP": "HestiaCP'de ücretsiz SSL",
-    "A sidebar that folds": "Katlanabilen bir kenar çubuğu"
+    "A sidebar that folds": "Katlanabilen bir kenar çubuğu",
+    "Reseller account": "Bayi hesabı",
+    "Reseller privileges": "Bayi yetkileri",
+    "What the reseller account is made from: its own package on cPanel, a reseller plan on Plesk, a reseller package on DirectAdmin.": "Bayi hesabının neyden oluşturulduğu: cPanel'de kendi paketi, Plesk'te bir bayi planı, DirectAdmin'de bir bayi paketi.",
+    "The account is a reseller on the panel (cPanel / WHM, Plesk, DirectAdmin), who makes hosting accounts of their own. Suspending or terminating it does the same to all of them.": "Hesap, paneldeki (cPanel / WHM, Plesk, DirectAdmin) kendi hosting hesaplarını oluşturan bir bayidir. Askıya almak veya sonlandırmak bu hesapların hepsine aynısını yapar.",
+    "A reseller on the panel, who makes hosting accounts of their own. Suspending or terminating it does the same to all of them.": "Panelde kendi hosting hesaplarını oluşturan bir bayi. Askıya almak veya sonlandırmak bu hesapların hepsine aynısını yapar.",
+    "The privilege list (ACL) the reseller gets in WHM; set them up under WHM → Edit Reseller Nameservers and Privileges.": "Bayinin WHM'de aldığı yetki listesi (ACL); WHM → Edit Reseller Nameservers and Privileges altında oluşturulur.",
+    "Privilege list name": "Yetki listesi adı",
+    "Privilege list not listed by the server": "Yetki listesi sunucu tarafından listelenmiyor",
+    "Reseller account :username created on :server": "Bayi hesabı :username, :server üzerinde oluşturuldu",
+    "Reseller": "Bayi",
+    "Reseller acl": "Bayi yetkileri"
 }

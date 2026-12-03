@@ -41,12 +41,14 @@ class ChangeProduct
             && self::products($service)->exists();
     }
 
-    /** @return Builder<Product> the products it can move to: same type, add-on to add-on, not retired */
+    /** @return Builder<Product> the products it can move to: same type, add-on to add-on, reseller to reseller, not retired */
     public static function products(Service $service): Builder
     {
         return Product::query()->selectable()
             ->where('type', $service->type)
             ->where('addon', $service->parent_service_id !== null)
+            // A panel can't turn an account into a reseller or back by a package change
+            ->where('reseller', (bool) $service->reseller)
             ->when($service->product_id, fn (Builder $q) => $q->whereKeyNot($service->product_id));
     }
 
@@ -104,6 +106,11 @@ class ChangeProduct
 
         // The panel first: when it fails (ProvisioningException), nothing else changes.
         // Even when the service already names it: that can be edited by hand, so it says nothing about the server.
+        // A reseller takes the new product's privileges with its package (the panel sets both).
+        if ($service->reseller && filled($to->reseller_acl)) {
+            $service->reseller_acl = $to->reseller_acl;
+        }
+
         if (filled($to->package)) {
             $this->lifecycle->changePackage($service, $to->package);
         }
@@ -114,6 +121,7 @@ class ChangeProduct
                 'label' => $from !== null && $service->label === $from->name ? $to->name : $service->label,
                 'price_cents' => $priceCents,
                 'options' => $options ?: null,
+                'reseller_acl' => $service->reseller_acl,
                 'new_price_cents' => null,
                 'new_price_from' => null,
             ]);

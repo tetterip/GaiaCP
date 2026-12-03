@@ -38,6 +38,12 @@ trait FakesWhm
     /** @var array<string, array<string, string>> username => group_id => label (create_integration_group) */
     protected array $whmLinkGroups = [];
 
+    /** @var array<string, ?string> reseller username => its privilege list (setacls acllist) */
+    protected array $whmResellers = [];
+
+    /** @var list<string> listacls' saved privilege lists */
+    protected array $whmAcls = ['basic-reseller', 'full'];
+
     /** @var list<array{0: string, 1: array<string, mixed>}> */
     protected array $whmCalls = [];
 
@@ -121,6 +127,29 @@ trait FakesWhm
                 case 'createacct':
                     $this->whmAccounts[$params['username']] = false;
                     $this->whmDomains[$params['username']] = $params['domain'];
+                    if (! empty($params['reseller'])) {
+                        $this->whmResellers[$params['username']] = null;
+                    }
+
+                    return $ok();
+                case 'listacls':
+                    return $ok(['acl' => array_map(fn (string $name) => ['name' => $name, 'acls' => []], $this->whmAcls)]);
+                case 'setupreseller':
+                    $this->whmResellers[$params['user']] ??= null;
+
+                    return $ok();
+                case 'setacls':
+                    $this->whmResellers[$params['reseller']] = $params['acllist'];
+
+                    return $ok();
+                case 'suspendreseller':
+                case 'unsuspendreseller':
+                    // The reseller's own account, and every account it owns (none in this fake)
+                    $this->whmAccounts[$params['user']] = $function === 'suspendreseller';
+
+                    return $ok();
+                case 'terminatereseller':
+                    unset($this->whmAccounts[$params['user']], $this->whmResellers[$params['user']]);
 
                     return $ok();
                 case 'suspendacct':

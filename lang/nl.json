@@ -4493,5 +4493,16 @@
     "WordPress in the client area": "WordPress in het klantengedeelte",
     "Client area links inside cPanel": "Links naar het klantengedeelte in cPanel",
     "Free SSL on HestiaCP": "Gratis SSL op HestiaCP",
-    "A sidebar that folds": "Een inklapbare zijbalk"
+    "A sidebar that folds": "Een inklapbare zijbalk",
+    "Reseller account": "Reselleraccount",
+    "Reseller privileges": "Resellerrechten",
+    "What the reseller account is made from: its own package on cPanel, a reseller plan on Plesk, a reseller package on DirectAdmin.": "Waarvan het reselleraccount wordt gemaakt: een eigen pakket bij cPanel, een resellerplan bij Plesk, een resellerpakket bij DirectAdmin.",
+    "The account is a reseller on the panel (cPanel / WHM, Plesk, DirectAdmin), who makes hosting accounts of their own. Suspending or terminating it does the same to all of them.": "Het account is een reseller op het panel (cPanel / WHM, Plesk, DirectAdmin), die eigen hostingaccounts maakt. Opschorten of beëindigen doet hetzelfde met al die accounts.",
+    "A reseller on the panel, who makes hosting accounts of their own. Suspending or terminating it does the same to all of them.": "Een reseller op het panel, die eigen hostingaccounts maakt. Opschorten of beëindigen doet hetzelfde met al die accounts.",
+    "The privilege list (ACL) the reseller gets in WHM; set them up under WHM → Edit Reseller Nameservers and Privileges.": "De rechtenlijst (ACL) die de reseller in WHM krijgt; aan te maken onder WHM → Edit Reseller Nameservers and Privileges.",
+    "Privilege list name": "Naam van de rechtenlijst",
+    "Privilege list not listed by the server": "Rechtenlijst niet door de server vermeld",
+    "Reseller account :username created on :server": "Reselleraccount :username aangemaakt op :server",
+    "Reseller": "Reseller",
+    "Reseller acl": "Resellerrechten"
 }

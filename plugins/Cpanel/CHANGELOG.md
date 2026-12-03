@@ -2,6 +2,14 @@
 
 Every version of this plugin, newest first. The version is in `plugin.json`; it ships with GaiaCP.
 
+## [1.12.0] - 2026-12-03
+
+- **Reseller accounts:** a hosting product or service marked Reseller account is created as a WHM reseller
+  (createacct with `reseller`, then setupreseller and the chosen privilege list with setacls `acllist`; the product's
+  Reseller privileges come from WHM's ACL lists). Suspend, unsuspend and terminate use suspendreseller,
+  unsuspendreseller and terminatereseller, which act on every account the reseller owns; Log in opens WHM; Change package
+  sets the privilege list again. Needs a root login. Not yet tried on a real server
+
 ## [1.11.1] - 2026-12-01
 
 - Security: WordPress (WP Toolkit) goes through the account's own cPanel first, which sees only its sites; WHM, which

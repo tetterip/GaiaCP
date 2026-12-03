@@ -6,6 +6,24 @@ Each server type and registrar is a plugin (`plugins/Cpanel`, `plugins/Plesk`, `
 `app/Provisioning/` (`ServerModule` → `HostingProvisioner`, `RegistrarModule` → `DomainRegistrar`) so the rest of the app
 never calls a panel API directly.
 
+**Reseller accounts.** A hosting product or service with `reseller` on (the forms' "Reseller account", copied from
+the product to a new service by `Service::booted()`, fixed once the service leaves Pending) is a reseller on its panel.
+A panel that can do it implements `App\Provisioning\ProvisionsResellers` (`resellerPackages()` for the package
+picker, `resellerPrivileges()` for `reseller_acl`, the WHM ACL list); its usual `HostingProvisioner` methods then check
+`$service->reseller` and act on the reseller. `ServiceLifecycle::create()` refuses a reseller service on any other
+panel. `ChangeProduct` moves only between products with the same `reseller`; a reseller takes the new product's
+`reseller_acl`. Terminating a reseller removes every account it made, on all three panels. cPanel: `createacct` with
+`reseller=1`, then `setupreseller` (`makeowner=1`) and `setacls` (`acllist`) at create and on every package change;
+`suspendreseller` / `unsuspendreseller` / `terminatereseller` (`terminatereseller=1`); login = `create_user_session`
+into `whostmgrd`; `listacls` for the lists. Plesk: `reseller add` (`gen-info` cname, pname, login, passwd, email; then
+`plan-name` = the service's package, a reseller plan), no subscription; state / suspend / password through `reseller
+get|set` with `gen-info` (hyphen, unlike `gen_info` of webspaces); plan change = `reseller-plan get` then `reseller
+switch-subscription` with `plan-guid`; `reseller del`; usage and WordPress are not offered; `accounts()` adds the
+resellers by login. DirectAdmin (admin login only): `ACCOUNT_RESELLER` (same fields as `ACCOUNT_USER`, `ip=shared`),
+`MODIFY_RESELLER` (`action=package`), `PACKAGES_RESELLER`, `SHOW_RESELLERS` for state and `accounts()`; the rest as
+for users. Request shapes follow `upmind/provision-provider-shared-hosting` (WHMv1, PleskOnyxRPC, DirectAdmin) and
+`plesk/api-php-lib`, since the panels' docs are unreachable from the cloud; not tried on real servers yet.
+
 - **cPanel:** WHM API 1 over HTTPS with an API token (`createacct`, `suspendacct`,
   `unsuspendacct`, `removeacct`, `changepackage`, `passwd`, `listaccts`, `create_user_session`, `accountsummary` +
   `showbw` + `uapi_cpanel` StatsBar for usage).

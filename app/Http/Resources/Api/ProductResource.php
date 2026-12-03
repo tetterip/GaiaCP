@@ -22,6 +22,8 @@ class ProductResource extends JsonResource
             'prices' => $this->prices ?: (object) [],
             'currency_prices' => $this->currency_prices ?: (object) [],
             'package' => $this->package,
+            'reseller' => (bool) $this->reseller,
+            'reseller_acl' => $this->reseller_acl,
             'server_ids' => $this->servers->pluck('id')->all(),
             'hidden' => (bool) $this->hidden,
             'retired' => (bool) $this->retired,

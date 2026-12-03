@@ -61,7 +61,7 @@ use Illuminate\Support\Str;
  * @property array<string, ?string>|null $page_texts
  * @property array<string, array<string, array{price_cents?: int|null, setup_cents?: int|null}>>|null $currency_prices
  */
-#[Fillable(['name', 'type', 'product_group_id', 'addon', 'description', 'icon', 'features', 'popular', 'color', 'prices', 'currency_prices', 'currency', 'billing_cycle', 'package', 'hidden', 'retired', 'client_visible', 'stock', 'client_limit', 'auto_setup', 'sale_starts_on', 'sale_ends_on', 'names', 'descriptions', 'slug', 'page', 'page_titles', 'page_descriptions', 'page_texts'])]
+#[Fillable(['name', 'type', 'product_group_id', 'addon', 'description', 'icon', 'features', 'popular', 'color', 'prices', 'currency_prices', 'currency', 'billing_cycle', 'package', 'reseller', 'reseller_acl', 'hidden', 'retired', 'client_visible', 'stock', 'client_limit', 'auto_setup', 'sale_starts_on', 'sale_ends_on', 'names', 'descriptions', 'slug', 'page', 'page_titles', 'page_descriptions', 'page_texts'])]
 class Product extends Model
 {
     /** @use HasFactory<ProductFactory> */
@@ -102,6 +102,7 @@ class Product extends Model
         return [
             'type' => ServiceType::class,
             'addon' => 'boolean',
+            'reseller' => 'boolean',
             'billing_cycle' => BillingCycle::class,
             'prices' => 'array',
             'currency_prices' => 'array',

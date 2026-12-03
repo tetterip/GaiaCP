@@ -5,6 +5,13 @@ Every release of GaiaCP, newest first. The version number is in the `VERSION` fi
 
 ## [Unreleased]
 
+- **Reseller accounts** on cPanel / WHM, Plesk and DirectAdmin: tick **Reseller account** on a hosting product (or a
+  pending service) and its accounts are made as resellers on the panel, from the package (cPanel), reseller plan
+  (Plesk) or reseller package (DirectAdmin) you pick, with a WHM privilege list (ACL) on cPanel. Suspending a reseller
+  suspends all of its accounts and terminating it deletes them; Log in opens WHM or the reseller's panel. Upgrades and
+  downgrades move only between reseller products. Not yet tried on real servers.
+- Plugin API: new optional `App\Provisioning\ProvisionsResellers` for server panels that can make reseller accounts.
+
 ## [0.14.0] - 2026-11-30
 
 - Security: a client's WordPress list (and Log in to WordPress) no longer includes a site on a subdomain that is another

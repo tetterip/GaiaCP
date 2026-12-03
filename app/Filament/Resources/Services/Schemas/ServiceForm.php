@@ -155,10 +155,18 @@ class ServiceForm
                             ->preload()
                             ->live()
                             ->required($isHosting),
-                        PackageSelect::make(fn (Get $get) => $get('server_id'))
+                        PackageSelect::make(fn (Get $get) => $get('server_id'), reseller: fn (Get $get) => (bool) $get('reseller'))
                             ->helperText(fn (?Service $record) => EditService::setsPackageOnServer($record)
                                 ? __('Package / service plan on the panel. Saving a new one also sets it on the server.')
                                 : __('Package / service plan name on the panel.')),
+                        Toggle::make('reseller')
+                            ->label('Reseller account')
+                            ->live()
+                            // An account already on the server stays what it was made as
+                            ->disabled(fn (?Service $record) => $record !== null && $record->status !== ServiceStatus::Pending)
+                            ->dehydrateStateUsing(fn (?bool $state, Get $get) => $isHosting($get) && $state)
+                            ->helperText(__('A reseller on the panel, who makes hosting accounts of their own. Suspending or terminating it does the same to all of them.')),
+                        PackageSelect::resellerAcl(fn (Get $get) => $get('server_id'), fn (Get $get) => (bool) $get('reseller')),
                         TextInput::make('username')
                             ->maxLength(fn (Get $get) => UsernameGenerator::maxLength(Server::find($get('server_id'))?->type))
                             ->regex('/^[a-z][a-z0-9]*$/')
@@ -397,6 +405,8 @@ class ServiceForm
             $set('package', null);
             $set('auto_setup', AutoSetup::OnAccept->value);
             $set('client_visible', true);
+            $set('reseller', false);
+            $set('reseller_acl', null);
             $set('options', []);
             $set('options_total', 0);
 
@@ -419,6 +429,8 @@ class ServiceForm
         $set('billing_cycle', $cycle);
         $set('server_id', $product->pickServer()?->id);
         $set('package', $product->package);
+        $set('reseller', $product->reseller);
+        $set('reseller_acl', $product->reseller_acl);
     }
 
     /** @return array<string, string> the SSL providers' certificates, and the service's own even if no longer sold */

@@ -37,6 +37,12 @@ trait FakesPlesk
     /** @var array<string, array{webspace: string, pvt: string, cert: string, ca: string}> name => certificate installed in a subscription's pool */
     protected array $pleskCertificates = [];
 
+    /** @var array<string, array{status: int, plan: string, email: string, passwd: string, pname: string}> login => reseller */
+    protected array $pleskResellers = [];
+
+    /** @var array<string, string> reseller plan name => guid */
+    protected array $pleskResellerPlans = ['Reseller S' => 'guid-rs', 'Reseller L' => 'guid-rl'];
+
     /** @var list<array{0: string, 1: SimpleXMLElement}> */
     protected array $pleskCalls = [];
 
@@ -230,6 +236,56 @@ trait FakesPlesk
                 $this->pleskCertificates[$name] = ['webspace' => (string) $op->webspace, 'pvt' => (string) $op->content->pvt, 'cert' => (string) $op->content->cert, 'ca' => (string) $op->content->ca];
 
                 return [$ok];
+
+            case 'reseller-plan.get':
+                $name = isset($op->filter->name) ? (string) $op->filter->name : null;
+                $plans = $name === null ? $this->pleskResellerPlans : array_intersect_key($this->pleskResellerPlans, [$name => true]);
+
+                return $plans ? array_map(fn ($n, $g) => "{$ok}<id>5</id><guid>{$g}</guid><name>{$n}</name>", array_keys($plans), $plans) : $notFound;
+
+            case 'reseller.add':
+                $login = (string) $op->{'gen-info'}->login;
+                if (isset($this->pleskResellers[$login]) || ! isset($this->pleskResellerPlans[(string) $op->{'plan-name'}])) {
+                    return ['<status>error</status><errcode>1007</errcode><errtext>Reseller already exists or no such plan.</errtext>'];
+                }
+                $this->pleskResellers[$login] = [
+                    'status' => 0, 'plan' => (string) $op->{'plan-name'}, 'email' => (string) $op->{'gen-info'}->email,
+                    'passwd' => (string) $op->{'gen-info'}->passwd, 'pname' => (string) $op->{'gen-info'}->pname,
+                ];
+
+                return ["{$ok}<id>7</id><guid>r-7</guid>"];
+
+            case 'reseller.get':
+                $login = isset($op->filter->login) ? (string) $op->filter->login : null;
+                $resellers = $login === null ? $this->pleskResellers : array_intersect_key($this->pleskResellers, [$login => true]);
+
+                return array_map(fn (string $l, array $r) => "{$ok}<id>7</id><data><gen-info><pname>{$r['pname']}</pname><login>{$l}</login><status>{$r['status']}</status><email>{$r['email']}</email></gen-info></data>",
+                    array_keys($resellers), $resellers) ?: $notFound;
+
+            case 'reseller.set':
+                $login = (string) $op->filter->login;
+                if (! isset($this->pleskResellers[$login])) {
+                    return $notFound;
+                }
+                if (isset($op->values->{'gen-info'}->status)) {
+                    $this->pleskResellers[$login]['status'] = (int) $op->values->{'gen-info'}->status;
+                }
+                if (isset($op->values->{'gen-info'}->passwd)) {
+                    $this->pleskResellers[$login]['passwd'] = (string) $op->values->{'gen-info'}->passwd;
+                }
+
+                return [$ok.'<id>7</id>'];
+
+            case 'reseller.del':
+                unset($this->pleskResellers[(string) $op->filter->login]);
+
+                return [$ok.'<id>7</id>'];
+
+            case 'reseller.switch-subscription':
+                $login = (string) $op->filter->login;
+                $this->pleskResellers[$login]['plan'] = (string) array_search((string) $op->{'plan-guid'}, $this->pleskResellerPlans, true);
+
+                return [$ok.'<id>7</id>'];
 
             case 'webspace.switch-subscription':
                 $name = (string) $op->filter->name;
