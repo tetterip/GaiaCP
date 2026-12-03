@@ -4493,5 +4493,21 @@
     "WordPress in the client area": "WordPress in het klantengedeelte",
     "Client area links inside cPanel": "Links naar het klantengedeelte in cPanel",
     "Free SSL on HestiaCP": "Gratis SSL op HestiaCP",
-    "A sidebar that folds": "Een inklapbare zijbalk"
+    "A sidebar that folds": "Een inklapbare zijbalk",
+    "Exactly this, from this install today. The ID is random, made only to count each install once.": "Precies dit, vandaag van deze installatie. De ID is willekeurig en dient alleen om elke installatie één keer te tellen.",
+    "Last sent on :date.": "Laatst verzonden op :date.",
+    "No, thanks": "Nee, bedankt",
+    "Once a week GaiaCP sends the numbers below to gaiacp.digital, where the totals of all installs are public. They show how many installs are active and which versions, languages and plugins matter, so the work goes where it helps. No domain, address, email, name or amount is ever sent, and counts are sent as ranges.": "Eens per week stuurt GaiaCP de onderstaande gegevens naar gaiacp.digital, waar de totalen van alle installaties openbaar zijn. Ze laten zien hoeveel installaties actief zijn en welke versies, talen en plugins ertoe doen, zodat het werk gaat waar het helpt. Er wordt nooit een domein, adres, e-mail, naam of bedrag verzonden, en aantallen worden als bereiken verzonden.",
+    "Once a week, to gaiacp.digital, where the totals of all installs are public: versions, language, country, currency, the bundled plugins that are on and counts as ranges. Never a domain, address, email, name or amount.": "Eens per week, naar gaiacp.digital, waar de totalen van alle installaties openbaar zijn: versies, taal, land, valuta, de meegeleverde plugins die aan staan en aantallen als bereiken. Nooit een domein, adres, e-mail, naam of bedrag.",
+    "Once a week, to gaiacp.digital, where the totals of all installs are public: versions, language, country, currency, the bundled plugins that are on and counts as ranges. Never a domain, address, email, name or amount. You can change this any time under Settings → System → Usage statistics.": "Eens per week, naar gaiacp.digital, waar de totalen van alle installaties openbaar zijn: versies, taal, land, valuta, de meegeleverde plugins die aan staan en aantallen als bereiken. Nooit een domein, adres, e-mail, naam of bedrag. U kunt dit altijd wijzigen onder Instellingen → Systeem → Gebruiksstatistieken.",
+    "Share anonymous numbers about this install once a week, to help GaiaCP.": "Deel eens per week anonieme cijfers over deze installatie om GaiaCP te helpen.",
+    "Share anonymous usage statistics": "Anonieme gebruiksstatistieken delen",
+    "Share anonymous usage statistics?": "Anonieme gebruiksstatistieken delen?",
+    "Thank you! Usage statistics are shared once a week.": "Bedankt! Gebruiksstatistieken worden eens per week gedeeld.",
+    "The public statistics of all installs": "De openbare statistieken van alle installaties",
+    "Usage statistics": "Gebruiksstatistieken",
+    "Usage statistics are not shared.": "Gebruiksstatistieken worden niet gedeeld.",
+    "What is sent": "Wat er wordt verzonden",
+    "You can change this under Settings → System → Usage statistics.": "U kunt dit wijzigen onder Instellingen → Systeem → Gebruiksstatistieken.",
+    "Yes, share": "Ja, delen"
 }

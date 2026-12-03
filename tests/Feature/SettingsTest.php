@@ -22,6 +22,7 @@ use App\Filament\Clusters\Settings\Pages\PublicAreaSettings;
 use App\Filament\Clusters\Settings\Pages\SalesSettings;
 use App\Filament\Clusters\Settings\Pages\SupportSettings;
 use App\Filament\Clusters\Settings\Pages\TaxSettings;
+use App\Filament\Clusters\Settings\Pages\UsageStatisticsSettings;
 use App\Filament\Clusters\Settings\SettingsCluster;
 use App\Filament\Clusters\Settings\SettingsFormPage;
 use App\Filament\Pages\EmailTemplates;
@@ -83,7 +84,7 @@ class SettingsTest extends TestCase
         ProductResource::class, ProductOptionGroupResource::class, ServerResource::class, RegistrarResource::class, DomainSettings::class, ClientAreaSettings::class, PublicAreaSettings::class, MenuSettings::class, CookieSettings::class,
         SupportSettings::class, TicketDepartmentResource::class, CannedReplyResource::class, TicketMailSettings::class,
         MailSettings::class, EmailTemplates::class,
-        AutomationSettings::class, BackupSettings::class, SystemHealth::class,
+        AutomationSettings::class, BackupSettings::class, SystemHealth::class, UsageStatisticsSettings::class,
         LoggingSettings::class, ModuleLogResource::class, EmailLogResource::class, ErrorLog::class, FailedJobs::class,
         LoginSecuritySettings::class, IpBanResource::class,
         CyberPanelSettings::class,

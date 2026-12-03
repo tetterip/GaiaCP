@@ -68,6 +68,21 @@ An install deployed from Git has no Update button: it is updated by deploying.
 After an update each admin sees **What's new** once, the next time they open the panel: what the new version
 brings, with a link to its release notes. The menu under your name → **What's new** shows it again.
 
+### Usage statistics
+
+Settings → System → **Usage statistics** decides whether GaiaCP sends anonymous numbers about your install once a
+week (`gaiacp:usage-statistics`, daily at 05:55, sends when a week has passed). They go to gaiacp.digital, where the totals of all
+installs are public at [gaiacp.digital/stats](https://gaiacp.digital/stats/): how many installs are active, and which
+versions, languages, countries and plugins they use. The page shows exactly what is sent: a random ID made for this
+install (it only counts each install once), the GaiaCP, PHP and database versions, the panel language, the country and
+currency, the bundled plugins that are on, and the number of clients, active services and servers as ranges (such as
+"11-50"). Never a domain, address, email, name or amount.
+
+The installer asks, with the box ticked and what is sent in view. An install from before this, or one installed with
+`gaiacp:install --no-interaction`, sends nothing until a super admin answers: the What's new window asks them once.
+`php artisan gaiacp:usage-statistics --dry-run` shows what would be sent. A host can turn the feature off for good with
+`GAIACP_USAGE_STATISTICS=false` in `.env`: nothing is sent and nobody is asked.
+
 ## System health
 
 Settings → System → **System health** checks the PHP version and extensions, the configuration, the database, storage,

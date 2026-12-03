@@ -12,6 +12,7 @@ use App\Filament\Pages\Auth\ResetPassword;
 use App\Http\Controllers\Admin\ServerPanelLoginController;
 use App\Http\Controllers\Admin\ServicePanelLoginController;
 use App\Http\Controllers\Admin\TicketAttachmentController;
+use App\Http\Controllers\Admin\UsageStatisticsAnswerController;
 use App\Http\Controllers\SignInLinkController;
 use App\Http\Middleware\AlertWhenCronStops;
 use App\Http\Middleware\ApplyTheme;
@@ -144,6 +145,8 @@ class AdminPanelProvider extends PanelProvider
                 Route::get('ticket-files/{attachment}', TicketAttachmentController::class)
                     ->whereNumber('attachment')
                     ->name('ticket-file');
+                // The usage statistics question in What's new (App\Support\UsageStatistics)
+                Route::post('usage-statistics', UsageStatisticsAnswerController::class)->name('usage-statistics');
             })
             ->userMenuItems([
                 Action::make('settings')

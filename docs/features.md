@@ -91,6 +91,9 @@ Everything GaiaCP does today, what it leaves out on purpose, and the order it wa
 - Backups: a zip of the database (SQL) and the uploaded files (optionally AES-256 with a password, which also carries
   the APP_KEY), daily or weekly, copied to FTP/FTPS and/or emailed; `gaiacp:restore` puts one back. An update that fails
   while migrating puts the old code and the database from its backup back
+- Anonymous usage statistics (Settings → System → Usage statistics): once a week, when a super admin agreed (the
+  installer asks, ticked; older installs are asked once in What's new), versions, language, country, currency, bundled
+  plugins that are on and counts as ranges go to gaiacp.digital, whose public page shows the totals of all installs
 - Heartbeat (Settings → Automation → Ping URL): a GET every 5 minutes to an outside monitor (Uptime Kuma push,
   Healthchecks.io, Better Stack, Cronitor), or to a failure URL when a daily job or the last backup failed, so a stopped
   cron is noticed

@@ -211,6 +211,7 @@ class Settings
         'ai.monthly_tokens',
         'ai.domain_ideas_visitors',
         'ai.domains_per_day',
+        'usage_statistics.enabled',
     ];
 
     /** Secrets: stored encrypted with the app key, never sent back to the form (plus the plugins', see encrypted()). */
