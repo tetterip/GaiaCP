@@ -70,6 +70,13 @@ Everything GaiaCP does today, what it leaves out on purpose, and the order it wa
   all by default) and the balance pays their payment notices, a whole line (one service's cycle) at a time, by itself
   in the daily run and on new orders, or with "Pay with credit". Admins add or take off credit on the client page,
   with a reason the client sees in their credit history
+- Affiliates (Settings → Affiliates, off by default): clients join in the client area and share a link (`?ref=code`,
+  cookie for 30 days by default, the last link wins); a visitor who signs up through it is their referred client for
+  good. The first payment of each of that client's services earns the affiliate a percentage (10% by default, or
+  their own) of what was paid without tax; renewals earn nothing. After the waiting days (30 by default; a refund in
+  that time cancels it) the daily run adds it to the affiliate's credit. Billing → Affiliates lists them with visits,
+  sign-ups and amounts, pauses one, and credits or cancels a waiting commission. Paying commissions out in money is
+  not part of it yet
 - Payments recorded by hand: "mark as paid" moves the due date forward one cycle. Card payments through Stripe (a
   bundled plugin): "Pay by card" on the client's unpaid payment notices opens Stripe Checkout, and the payment is
   recorded the same way once Stripe confirms it. PayPal the same way (a bundled plugin, off by default): "Pay with

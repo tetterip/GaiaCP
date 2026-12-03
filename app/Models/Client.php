@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
@@ -86,6 +87,18 @@ class Client extends Model implements HasLocalePreference
         return $this->hasBilling() || $this->payments()->exists()
             || Order::query()->where('client_id', $this->id)->exists()
             || TaxInvoice::query()->where('client_id', $this->id)->exists();
+    }
+
+    /** @return BelongsTo<Affiliate, $this> the affiliate whose link brought them (App\Affiliates\Affiliates) */
+    public function referredBy(): BelongsTo
+    {
+        return $this->belongsTo(Affiliate::class, 'affiliate_id');
+    }
+
+    /** @return HasOne<Affiliate, $this> their own place in the affiliate program, once they joined */
+    public function affiliate(): HasOne
+    {
+        return $this->hasOne(Affiliate::class);
     }
 
     /** @return HasMany<CreditTransaction, $this> the credit ledger, newest last */

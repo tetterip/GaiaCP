@@ -119,6 +119,8 @@ Read the file for the area you are changing before you change it; don't read the
   Support → Close tickets after (daily at 07:00, Support Ticket Closed email)
 - `php artisan gaiacp:lead-follow-ups [--dry-run]`: ring the bell for the open leads whose next contact day has come
   (daily at 08:00, once per contact day; the assigned admin, else everyone in Sales)
+- `php artisan gaiacp:credit-affiliate-commissions [--dry-run --date=Y-m-d]`: add the affiliate commissions whose waiting
+  days are over to the affiliates' credit (Settings → Affiliates, daily at 06:30)
 - `php artisan gaiacp:expire-quotes [--dry-run]`: mark the sent quotes past their valid until date as Expired (daily at 00:20)
 - `php artisan gaiacp:fetch-ticket-mail`: read the support mailbox (Email to ticket plugin, every minute): answers join
   their ticket, new emails open one

@@ -2,6 +2,7 @@
 
 namespace App\Actions;
 
+use App\Affiliates\Affiliates;
 use App\Enums\AdminArea;
 use App\Enums\MailTemplate;
 use App\Enums\UserRole;
@@ -98,7 +99,13 @@ class ClientSignup
 
         $user = DB::transaction(function () use ($details, $password, $provider, $terms): User {
             $client = (new Client($details + ['locale' => Locales::multiple() ? app()->getLocale() : null]))->forceFill($terms);
+            $affiliate = app(Affiliates::class)->referrer(request(), $client->email); // the affiliate link they came through
+            $client->affiliate_id = $affiliate?->id;
             $client->save();
+
+            if ($affiliate !== null) {
+                ActivityLog::record('affiliate.referred', "{$client->name} signed up through the affiliate link of {$affiliate->client->name}", client: $affiliate->client, properties: ['affiliate_id' => $affiliate->id, 'referred_client_id' => $client->id]);
+            }
 
             $user = new User([
                 'name' => $client->name,

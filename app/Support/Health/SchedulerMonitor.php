@@ -40,6 +40,7 @@ class SchedulerMonitor
         'gaiacp:close-tickets',
         'gaiacp:lead-follow-ups',
         'gaiacp:expire-quotes',
+        'gaiacp:credit-affiliate-commissions',
         'gaiacp:daily-summary',
         'gaiacp:prune-logs',
         'gaiacp:check-plugin-catalogue',

@@ -164,6 +164,14 @@ Pour l'utiliser, ouvrez un avis de paiement impayé et cliquez sur **Payer avec 
 <!-- endif -->
 <!-- endif -->
 
+<!-- if:affiliates -->
+## Affiliés
+
+**Affiliés** (sous Facturation) vous permet de gagner en nous recommandant. Appuyez sur **Rejoindre le programme d'affiliation** pour obtenir votre propre lien, puis partagez-le. Quiconque ouvre votre lien et s'inscrit dans le nombre de jours indiqué devient un client que vous avez parrainé.
+
+Pour chaque client parrainé, vous gagnez le pourcentage indiqué sur la page du premier paiement de chaque service qu'il commande, hors taxes ; les renouvellements ne rapportent rien. Une commission attend d'abord (**En attente**), afin qu'un paiement remboursé pendant ce délai l'annule, puis elle est ajoutée à votre **Crédit** et paie vos propres avis de paiement. La page indique aussi combien de visites et d'inscriptions votre lien a apportées.
+<!-- endif -->
+
 <!-- if:orders -->
 ## Commander
 

@@ -164,6 +164,14 @@ Om het te gebruiken, opent u een onbetaald betalingsverzoek en drukt u op **Beta
 <!-- endif -->
 <!-- endif -->
 
+<!-- if:affiliates -->
+## Partners
+
+Met **Partners** (onder Financiën) verdient u door ons aan te bevelen. Druk op **Lid worden van het partnerprogramma** om uw eigen link te krijgen en deel die. Wie uw link opent en zich binnen de daar genoemde dagen aanmeldt, wordt een door u aangebrachte klant.
+
+Voor elke aangebrachte klant verdient u het op de pagina genoemde percentage van de eerste betaling van elke dienst die hij bestelt, zonder btw; verlengingen leveren niets op. Een commissie wacht eerst (**Wachtend**), zodat een betaling die in die tijd wordt terugbetaald hem annuleert, en wordt daarna aan uw **Tegoed** toegevoegd, dat uw eigen betaalverzoeken betaalt. De pagina toont ook hoeveel bezoeken en aanmeldingen uw link opleverde.
+<!-- endif -->
+
 <!-- if:orders -->
 ## Bestellen
 

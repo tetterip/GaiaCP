@@ -164,6 +164,14 @@ Kullanmak için ödenmemiş bir ödeme bildirimini açın ve **Bakiyeyle öde**'
 <!-- endif -->
 <!-- endif -->
 
+<!-- if:affiliates -->
+## Ortaklar
+
+**Ortaklar** (Ödeme işlemleri altında) bizi önererek kazanmanızı sağlar. Kendi bağlantınızı almak için **Ortaklık programına katıl** düğmesine basın ve paylaşın. Bağlantınızı açıp orada belirtilen gün içinde kaydolan herkes sizin yönlendirdiğiniz müşteri olur.
+
+Yönlendirdiğiniz her müşteri için, sipariş ettiği her hizmetin ilk ödemesinin sayfada belirtilen yüzdesini vergisiz olarak kazanırsınız; yenilemeler bir şey kazandırmaz. Bir komisyon önce bekler (**Bekliyor**), böylece bu sürede iade edilen bir ödeme onu iptal eder; ardından **Bakiye**nize eklenir ve kendi ödeme bildirimlerinizi öder. Sayfa ayrıca bağlantınızın kaç ziyaret ve kayıt getirdiğini de gösterir.
+<!-- endif -->
+
 <!-- if:orders -->
 ## Sipariş verme
 

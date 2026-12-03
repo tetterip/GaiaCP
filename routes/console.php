@@ -112,6 +112,12 @@ Schedule::command('gaiacp:expire-quotes')
     ->withoutOverlapping(720)
     ->onOneServer();
 
+// Billing → Affiliates: commissions whose waiting days are over go to the affiliates' credit
+Schedule::command('gaiacp:credit-affiliate-commissions')
+    ->dailyAt('06:30')
+    ->withoutOverlapping(720)
+    ->onOneServer();
+
 // SSL certificates waiting for validation, and the ones to reissue or renew (nothing to do without any)
 Schedule::command('gaiacp:check-certificates')
     ->hourly()

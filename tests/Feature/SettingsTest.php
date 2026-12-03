@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Filament\Clusters\Settings\Pages\AffiliateSettings;
 use App\Filament\Clusters\Settings\Pages\AiSettings;
 use App\Filament\Clusters\Settings\Pages\AutomationSettings;
 use App\Filament\Clusters\Settings\Pages\BackupSettings;
@@ -80,7 +81,7 @@ class SettingsTest extends TestCase
 
     /** Every card on the Settings page, in order. */
     private const PAGES = [
-        GeneralSettings::class, LanguageSettings::class, CompanySettings::class, PaymentMethodsSettings::class, InvoiceSettings::class, TaxSettings::class, CreditSettings::class, SalesSettings::class, ViesSettings::class, ClientFieldResource::class, GoogleLoginSettings::class, RecaptchaSettings::class, TurnstileSettings::class, UptimeKumaSettings::class, UptimeRobotSettings::class, BetterStackSettings::class, GoGetSslSettings::class, BlacklistsSettings::class, SiteChecksSettings::class, ProxmoxSettings::class, AiSettings::class, ClaudeSettings::class, DeepSeekSettings::class, OpenAiSettings::class,
+        GeneralSettings::class, LanguageSettings::class, CompanySettings::class, PaymentMethodsSettings::class, InvoiceSettings::class, TaxSettings::class, CreditSettings::class, AffiliateSettings::class, SalesSettings::class, ViesSettings::class, ClientFieldResource::class, GoogleLoginSettings::class, RecaptchaSettings::class, TurnstileSettings::class, UptimeKumaSettings::class, UptimeRobotSettings::class, BetterStackSettings::class, GoGetSslSettings::class, BlacklistsSettings::class, SiteChecksSettings::class, ProxmoxSettings::class, AiSettings::class, ClaudeSettings::class, DeepSeekSettings::class, OpenAiSettings::class,
         ProductResource::class, ProductOptionGroupResource::class, ServerResource::class, RegistrarResource::class, DomainSettings::class, ClientAreaSettings::class, PublicAreaSettings::class, MenuSettings::class, CookieSettings::class,
         SupportSettings::class, TicketDepartmentResource::class, CannedReplyResource::class, TicketMailSettings::class,
         MailSettings::class, EmailTemplates::class,

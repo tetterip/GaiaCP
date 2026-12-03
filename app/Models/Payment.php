@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Affiliates\Affiliates;
 use App\Models\Concerns\StoresTimesInUtc;
 use Database\Factories\PaymentFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -38,6 +39,17 @@ class Payment extends Model
         static::creating(function (Payment $payment) {
             $payment->client_id ??= $payment->service?->client_id;
         });
+
+        // The affiliate program: a first payment may earn a commission, a refund or reversal cancels a waiting one.
+        static::created(function (Payment $payment) {
+            if ($payment->refund_of !== null) {
+                $refunded = Payment::query()->find($payment->refund_of);
+                $refunded && app(Affiliates::class)->paymentUndone($refunded, Affiliates::REFUNDED);
+            } else {
+                app(Affiliates::class)->paymentRecorded($payment);
+            }
+        });
+        static::deleting(fn (Payment $payment) => app(Affiliates::class)->paymentUndone($payment, Affiliates::REVERSED));
     }
 
     /** @return BelongsTo<Client, $this> */

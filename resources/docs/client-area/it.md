@@ -164,6 +164,14 @@ Per usarlo, apra un avviso di pagamento non pagato e prema **Paga con il credito
 <!-- endif -->
 <!-- endif -->
 
+<!-- if:affiliates -->
+## Affiliati
+
+**Affiliati** (in Fatturazione) ti permette di guadagnare consigliandoci. Premi **Aderisci al programma di affiliazione** per ottenere il tuo link e condividilo. Chi apre il tuo link e si registra entro i giorni indicati diventa un cliente segnalato da te.
+
+Per ogni cliente segnalato guadagni la percentuale indicata nella pagina del primo pagamento di ogni servizio che ordina, senza tasse; i rinnovi non danno nulla. Una commissione prima resta in attesa (**In attesa**), così un pagamento rimborsato in quel periodo la annulla, poi viene aggiunta al tuo **Credito** e paga i tuoi avvisi di pagamento. La pagina mostra anche quante visite e registrazioni ha portato il tuo link.
+<!-- endif -->
+
 <!-- if:orders -->
 ## Ordinare
 

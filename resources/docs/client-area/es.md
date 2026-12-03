@@ -164,6 +164,14 @@ Para usarlo, abra un aviso de pago sin pagar y pulse **Pagar con saldo**.
 <!-- endif -->
 <!-- endif -->
 
+<!-- if:affiliates -->
+## Afiliados
+
+**Afiliados** (en Facturación) le permite ganar recomendándonos. Pulse **Unirse al programa de afiliados** para obtener su propio enlace y compártalo. Quien abra su enlace y se registre dentro de los días indicados allí se convierte en un cliente referido por usted.
+
+Por cada cliente referido, gana el porcentaje indicado en la página del primer pago de cada servicio que pida, sin impuestos; las renovaciones no dan nada. Una comisión primero espera (**En espera**), de modo que un pago reembolsado en ese tiempo la cancela, y luego se añade a su **Saldo** y paga sus propios avisos de pago. La página también muestra cuántas visitas y registros ha traído su enlace.
+<!-- endif -->
+
 <!-- if:orders -->
 ## Hacer pedidos
 

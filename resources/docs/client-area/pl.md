@@ -164,6 +164,14 @@ Aby go użyć, prosimy otworzyć nieopłacone wezwanie do zapłaty i kliknąć *
 <!-- endif -->
 <!-- endif -->
 
+<!-- if:affiliates -->
+## Partnerzy
+
+**Partnerzy** (w Rozliczeniach) pozwala zarabiać na polecaniu nas. Naciśnij **Dołącz do programu partnerskiego**, aby otrzymać własny link, i udostępnij go. Każdy, kto otworzy Twój link i zarejestruje się w podanej tam liczbie dni, staje się poleconym przez Ciebie klientem.
+
+Za każdego poleconego klienta zarabiasz podany na stronie procent pierwszej płatności za każdą zamówioną przez niego usługę, bez podatku; odnowienia nie dają nic. Prowizja najpierw oczekuje (**Oczekuje**), aby zwrot płatności w tym czasie ją anulował, a potem trafia na Twoje **Saldo** i opłaca Twoje własne wezwania do zapłaty. Strona pokazuje też, ile wizyt i rejestracji przyniósł Twój link.
+<!-- endif -->
+
 <!-- if:orders -->
 ## Zamawianie
 

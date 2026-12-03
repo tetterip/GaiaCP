@@ -52,7 +52,7 @@ The chapters of this guide follow roughly the same order, so you can read them a
 The **sidebar** has five groups:
 
 - **Main**: the Dashboard, Clients, Orders, Quotes, Leads and Messages to clients.
-- **Billing**: Payment notices, Payments, Coupons and Reports (and Invoices, once they are on).
+- **Billing**: Payment notices, Payments, Coupons and Reports (and Invoices and Affiliates, once they are on).
 - **Services**: Hosting, Domains and Other services, Site checks, the Upgrade and Cancellation requests clients send,
   and the Module queue.
 - **Support**: Tickets, the Knowledge base, Announcements, Downloads and Pages.
