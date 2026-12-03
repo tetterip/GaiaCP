@@ -36,7 +36,7 @@ class UsageStatisticsTest extends TestCase
     public function test_what_is_sent_has_versions_and_ranges_but_nothing_about_clients(): void
     {
         config(['gaiacp.region.country' => 'GR']);
-        $client = Client::factory()->create(['email' => 'maria@example.com']);
+        $client = Client::factory()->create(['email' => 'zoe.unique@example.com']);
         Service::factory()->count(12)->for($client)->create(['domain' => 'secret-shop.gr']);
 
         $payload = UsageStatistics::payload();
@@ -53,7 +53,7 @@ class UsageStatisticsTest extends TestCase
         $this->assertSame(['id', 'version', 'php', 'database', 'language', 'country', 'currency', 'plugins', 'clients', 'services', 'servers'], array_keys($payload));
 
         $json = UsageStatistics::preview();
-        $this->assertStringNotContainsString('maria', $json);
+        $this->assertStringNotContainsString('zoe.unique', $json);
         $this->assertStringNotContainsString('secret-shop', $json);
     }
 
