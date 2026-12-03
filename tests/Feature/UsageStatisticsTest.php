@@ -45,7 +45,7 @@ class UsageStatisticsTest extends TestCase
         $this->assertSame($payload['id'], UsageStatistics::payload()['id'], 'the same ID every time');
         $this->assertSame(Version::current(), $payload['version']);
         $this->assertSame(PHP_MAJOR_VERSION.'.'.PHP_MINOR_VERSION, $payload['php']);
-        $this->assertStringStartsWith('sqlite ', $payload['database']);
+        $this->assertMatchesRegularExpression('/^(sqlite|mysql|mariadb) \d+\.\d+$/', $payload['database']); // the test database's own kind and version
         $this->assertSame('GR', $payload['country']);
         $this->assertSame('1-10', $payload['clients']);
         $this->assertContains($payload['services'], ['0', '11-50']);
