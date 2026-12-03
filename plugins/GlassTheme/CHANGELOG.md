@@ -2,6 +2,10 @@
 
 Every version of this plugin, newest first. The version is in `plugin.json`; it ships with GaiaCP.
 
+## [1.2.5] - 2026-12-03
+
+- The folded sidebar's slim pane is really 5rem wide, and the top bar above it lines up with it
+
 ## [1.2.4] - 2026-11-28
 
 - The admin's sidebar folded to its icons: a slim glass pane around them
