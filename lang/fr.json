@@ -4509,5 +4509,7 @@
     "Usage statistics are not shared.": "Les statistiques d'utilisation ne sont pas partagées.",
     "What is sent": "Ce qui est envoyé",
     "You can change this under Settings → System → Usage statistics.": "Vous pouvez le changer dans Paramètres → Système → Statistiques d'utilisation.",
-    "Yes, share": "Oui, partager"
+    "Yes, share": "Oui, partager",
+    "Image": "Image",
+    "Your own picture at the top of its card on the order pages and the public home page, and on its own page. A wide picture works best, about 600 × 300 pixels. PNG, JPEG, GIF or WebP, up to 5 MB.": "Votre propre image en haut de sa carte sur les pages de commande et la page d’accueil publique, ainsi que sur sa propre page. Une image large convient le mieux, environ 600 × 300 pixels. PNG, JPEG, GIF ou WebP, jusqu’à 5 Mo."
 }

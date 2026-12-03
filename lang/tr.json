@@ -4509,5 +4509,7 @@
     "Usage statistics are not shared.": "Kullanım istatistikleri paylaşılmıyor.",
     "What is sent": "Ne gönderilir",
     "You can change this under Settings → System → Usage statistics.": "Bunu Ayarlar → Sistem → Kullanım istatistikleri altında değiştirebilirsiniz.",
-    "Yes, share": "Evet, paylaş"
+    "Yes, share": "Evet, paylaş",
+    "Image": "Görsel",
+    "Your own picture at the top of its card on the order pages and the public home page, and on its own page. A wide picture works best, about 600 × 300 pixels. PNG, JPEG, GIF or WebP, up to 5 MB.": "Sipariş sayfalarında ve herkese açık ana sayfada kartının üstünde ve kendi sayfasında kendi görseliniz. Geniş bir görsel en iyisidir, yaklaşık 600 × 300 piksel. PNG, JPEG, GIF veya WebP, en fazla 5 MB."
 }

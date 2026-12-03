@@ -4509,5 +4509,7 @@
     "Usage statistics are not shared.": "Τα στατιστικά χρήσης δεν στέλνονται.",
     "What is sent": "Τι στέλνεται",
     "You can change this under Settings → System → Usage statistics.": "Μπορείτε να το αλλάξετε στις Ρυθμίσεις → Σύστημα → Στατιστικά χρήσης.",
-    "Yes, share": "Ναι, να στέλνονται"
+    "Yes, share": "Ναι, να στέλνονται",
+    "Image": "Εικόνα",
+    "Your own picture at the top of its card on the order pages and the public home page, and on its own page. A wide picture works best, about 600 × 300 pixels. PNG, JPEG, GIF or WebP, up to 5 MB.": "Δική σας εικόνα στο πάνω μέρος της κάρτας του στις σελίδες παραγγελίας και στη δημόσια αρχική σελίδα, και στη δική του σελίδα. Ταιριάζει καλύτερα μια φαρδιά εικόνα, περίπου 600 × 300 pixels. PNG, JPEG, GIF ή WebP, έως 5 MB."
 }

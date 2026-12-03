@@ -91,6 +91,7 @@ class ProductGroupPage extends Page
         return $this->entry()['products']->map(fn (Product $product) => [
             'name' => $product->localName(),
             'icon' => $product->icon ?? $this->productGroup->icon,
+            'image' => $product->imageUrl(),
             'sale' => $product->onSale(),
             'sold_out' => ! $product->inStock(),
             'popular' => $product->popular,

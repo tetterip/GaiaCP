@@ -10,6 +10,7 @@ use App\Enums\ServiceType;
 use App\Filament\Actions\AiTextActions;
 use App\Filament\Forms\ColorCircles;
 use App\Filament\Forms\PackageSelect;
+use App\Filament\Forms\PageImageUpload;
 use App\Models\Product;
 use App\Models\ProductGroup;
 use App\Models\ProductOptionGroup;
@@ -148,6 +149,10 @@ class ProductForm
                             ->allowHtml()
                             ->native(false)
                             ->placeholder(__('The group\'s icon')),
+                        PageImageUpload::make()
+                            ->label('Image')
+                            ->columnSpanFull()
+                            ->helperText(__('Your own picture at the top of its card on the order pages and the public home page, and on its own page. A wide picture works best, about 600 × 300 pixels. PNG, JPEG, GIF or WebP, up to 5 MB.')),
                         Toggle::make('popular')
                             ->label('Popular')
                             ->helperText(__('A "Popular" badge on its card and in the compare table.'))
