@@ -35,6 +35,8 @@ class ProductRequest extends ApiRequest
             'prices.*.price_cents' => ['required', 'integer', 'min:0'],
             'prices.*.setup_cents' => ['nullable', 'integer', 'min:0'],
             'package' => ['nullable', 'string', 'max:255'],
+            'reseller' => ['sometimes', 'boolean'],
+            'reseller_acl' => ['nullable', 'string', 'max:255'],
             'server_ids' => ['sometimes', 'array'],
             'server_ids.*' => ['integer', 'exists:servers,id'],
             'hidden' => ['sometimes', 'boolean'],

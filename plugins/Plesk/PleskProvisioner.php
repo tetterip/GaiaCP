@@ -17,6 +17,7 @@ use App\Provisioning\OffersShortcuts;
 use App\Provisioning\PackageLimits;
 use App\Provisioning\PanelAccount;
 use App\Provisioning\ProvisioningException;
+use App\Provisioning\ProvisionsResellers;
 use App\Provisioning\ReportsLoad;
 use App\Provisioning\ServerLoad;
 use App\Provisioning\SharesPanelLogin;
@@ -32,8 +33,13 @@ use SimpleXMLElement;
  * per hosting service, identified by the service's domain. The customer's
  * login and password come from the client's first hosting service on that
  * server; each subscription's system (FTP) user is the service's username.
+ *
+ * A reseller service (`reseller` on) is a Plesk reseller instead, whose login is the service's username, made from the
+ * reseller plan in its package (as WHMCS's Plesk module does); it gets no subscription of its own, and makes its own
+ * customers and subscriptions. Suspending, unsuspending, terminating (which removes everything it owns), the plan,
+ * the password and the login all act on the reseller.
  */
-class PleskProvisioner implements DescribesPackages, HostingProvisioner, InstallsCertificates, ListsAccounts, ManagesWordPress, OffersShortcuts, ReportsLoad, SharesPanelLogin
+class PleskProvisioner implements DescribesPackages, HostingProvisioner, InstallsCertificates, ListsAccounts, ManagesWordPress, OffersShortcuts, ProvisionsResellers, ReportsLoad, SharesPanelLogin
 {
     /** webspace gen_setup status values */
     private const ACTIVE = 0;
@@ -96,8 +102,32 @@ class PleskProvisioner implements DescribesPackages, HostingProvisioner, Install
         return $packages;
     }
 
+    /** reseller-plan get: the reseller plans' names. */
+    public function resellerPackages(): array
+    {
+        $names = array_map(fn (SimpleXMLElement $plan) => (string) $plan->name, $this->plesk->call('reseller-plan', 'get', ['filter' => []], allowNotFound: true, timeout: 8));
+
+        return array_values(array_filter($names, fn (string $name) => $name !== ''));
+    }
+
+    /** A reseller plan carries the reseller's permissions. */
+    public function resellerPrivileges(): array
+    {
+        return [];
+    }
+
     public function accountState(Service $service): AccountState
     {
+        if ($service->reseller) {
+            $reseller = $this->findReseller($service);
+
+            return match (true) {
+                $reseller === null => AccountState::Missing,
+                (int) $reseller->data->{'gen-info'}->status === self::ACTIVE => AccountState::Active,
+                default => AccountState::Suspended,
+            };
+        }
+
         $webspace = $this->findWebspace($service);
 
         return match (true) {
@@ -123,7 +153,7 @@ class PleskProvisioner implements DescribesPackages, HostingProvisioner, Install
             'dataset' => ['gen_info' => [], 'hosting' => [], 'subscriptions' => []],
         ], allowNotFound: true, timeout: 60);
 
-        return array_values(array_map(function (SimpleXMLElement $webspace) use ($plans) {
+        return [...array_map(function (SimpleXMLElement $webspace) use ($plans) {
             $ftpLogin = null;
             foreach ($webspace->data->hosting->vrt_hst->property ?? [] as $property) {
                 if ((string) $property->name === 'ftp_login') {
@@ -140,11 +170,40 @@ class PleskProvisioner implements DescribesPackages, HostingProvisioner, Install
                 package: $plans[$guid] ?? null,
                 suspended: (int) $webspace->data->gen_info->status !== self::ACTIVE,
             );
-        }, $webspaces));
+        }, $webspaces), ...$this->resellerAccounts()];
+    }
+
+    /**
+     * The resellers too (by login, with no domain or plan), so a reseller service is found; none when the server's
+     * login may not list them.
+     *
+     * @return list<PanelAccount>
+     */
+    private function resellerAccounts(): array
+    {
+        $resellers = rescue(fn () => $this->plesk->call('reseller', 'get', ['filter' => [], 'dataset' => ['gen-info' => []]], allowNotFound: true, timeout: 60), [], report: false);
+
+        return array_map(fn (SimpleXMLElement $reseller) => new PanelAccount(
+            username: (string) $reseller->data->{'gen-info'}->login,
+            domain: null,
+            package: null,
+            suspended: (int) $reseller->data->{'gen-info'}->status !== self::ACTIVE,
+        ), $resellers);
     }
 
     public function accountDomain(Service $service): ?string
     {
+        // A reseller has no domain of its own: one with the client's email is the one a timed out create made.
+        if ($service->reseller) {
+            $reseller = $this->findReseller($service);
+
+            return match (true) {
+                $reseller === null => null,
+                strcasecmp((string) $reseller->data->{'gen-info'}->email, (string) $service->client->email) === 0 => $service->domain,
+                default => "{$service->username} (another Plesk reseller)",
+            };
+        }
+
         $webspace = $this->findWebspace($service);
 
         if ($webspace === null) {
@@ -159,6 +218,12 @@ class PleskProvisioner implements DescribesPackages, HostingProvisioner, Install
 
     public function createAccount(Service $service, string $password): void
     {
+        if ($service->reseller) {
+            $this->createReseller($service, $password);
+
+            return;
+        }
+
         if (! $service->domain || ! $service->package || ! $service->username) {
             throw new ProvisioningException('A Plesk subscription needs a domain, a service plan and a username.');
         }
@@ -200,12 +265,32 @@ class PleskProvisioner implements DescribesPackages, HostingProvisioner, Install
 
     public function terminateAccount(Service $service): void
     {
+        // A reseller goes with its customers and subscriptions.
+        if ($service->reseller) {
+            $this->plesk->call('reseller', 'del', ['filter' => ['login' => $this->login($service)]], timeout: 600);
+
+            return;
+        }
+
         // The customer account stays, so the client's other subscriptions and login are untouched.
         $this->plesk->call('webspace', 'del', ['filter' => ['name' => $this->domain($service)]], timeout: 180);
     }
 
     public function changePackage(Service $service, string $package): void
     {
+        if ($service->reseller) {
+            // A reseller plan is switched by its guid (reseller switch-subscription), as api-php-lib's tests do
+            $plan = $this->plesk->call('reseller-plan', 'get', ['filter' => ['name' => $package]], allowNotFound: true)[0]
+                ?? throw new ProvisioningException("There is no reseller plan \"{$package}\" on {$this->server->name}.");
+
+            $this->plesk->call('reseller', 'switch-subscription', [
+                'filter' => ['login' => $this->login($service)],
+                'plan-guid' => (string) $plan->guid,
+            ]);
+
+            return;
+        }
+
         $plan = $this->plesk->call('service-plan', 'get', ['filter' => ['name' => $package]], allowNotFound: true)[0] ?? null;
 
         if ($plan === null) {
@@ -225,6 +310,15 @@ class PleskProvisioner implements DescribesPackages, HostingProvisioner, Install
      */
     public function changePassword(Service $service, string $password): void
     {
+        if ($service->reseller) {
+            $this->plesk->call('reseller', 'set', [
+                'filter' => ['login' => $this->login($service)],
+                'values' => ['gen-info' => ['passwd' => $password]],
+            ]);
+
+            return;
+        }
+
         $customer = $this->owner($service);
 
         // First, since Plesk's password rules are usually stricter for a login: a refusal changes nothing.
@@ -242,6 +336,10 @@ class PleskProvisioner implements DescribesPackages, HostingProvisioner, Install
     /** The Plesk login of the customer who owns the subscription, when it is not the service's username (made by another service, or by hand). */
     public function sharedLogin(Service $service): ?string
     {
+        if ($service->reseller) {
+            return null; // its login is its own
+        }
+
         $customer = $this->owner($service);
         $login = (string) ($customer?->data->gen_info->login ?? '');
 
@@ -286,6 +384,12 @@ class PleskProvisioner implements DescribesPackages, HostingProvisioner, Install
      */
     public function loginUrl(Service $service, string $clientIp): string
     {
+        if ($service->reseller) {
+            $this->findReseller($service) ?? throw new ProvisioningException("There is no Plesk reseller {$service->username} on {$this->server->name}.");
+
+            return $this->session($this->login($service), $clientIp);
+        }
+
         return $this->customerSession($service, $clientIp);
     }
 
@@ -307,6 +411,10 @@ class PleskProvisioner implements DescribesPackages, HostingProvisioner, Install
     public function shortcutUrl(Service $service, string $key, string $clientIp): string
     {
         $path = self::SHORTCUTS[$key][2] ?? throw new ProvisioningException("Plesk has no shortcut {$key}.");
+
+        if ($service->reseller) {
+            throw new ProvisioningException('A Plesk reseller has no subscription of its own to open.');
+        }
 
         return $this->customerSession($service, $clientIp).'&success_redirect_url='.rawurlencode($path);
     }
@@ -367,6 +475,10 @@ class PleskProvisioner implements DescribesPackages, HostingProvisioner, Install
      */
     public function wordPressSites(Service $service): array
     {
+        if ($service->reseller) {
+            return []; // no subscription of its own; its customers' sites are theirs
+        }
+
         $domain = mb_strtolower(DomainName::toAscii($this->domain($service)));
         $own = [$domain, ...$this->subscriptionSites($domain)];
 
@@ -391,6 +503,8 @@ class PleskProvisioner implements DescribesPackages, HostingProvisioner, Install
     /** WP Toolkit's POST /v1/installations/{id}/login, which answers with a redirect to the signed in dashboard. */
     public function wordPressLoginUrl(Service $service, WordPressSite $site, string $clientIp): string
     {
+        $this->noReseller($service);
+
         $answer = $this->plesk->wpToolkit('POST', 'installations/'.rawurlencode($site->id).'/login');
 
         return WpToolkit::loginLink($answer['location'], $answer['json'])
@@ -400,6 +514,8 @@ class PleskProvisioner implements DescribesPackages, HostingProvisioner, Install
     /** WP Toolkit's POST /v1/installations on the subscription's domain; WP Toolkit finishes it in the background. */
     public function installWordPress(Service $service, WordPressInstall $install): void
     {
+        $this->noReseller($service);
+
         $this->plesk->wpToolkit('POST', 'installations', WpToolkit::installBody($this->domain($service), $install), timeout: 120);
     }
 
@@ -435,6 +551,10 @@ class PleskProvisioner implements DescribesPackages, HostingProvisioner, Install
      */
     public function usage(Service $service): AccountUsage
     {
+        if ($service->reseller) {
+            throw new ProvisioningException('GaiaCP does not read a Plesk reseller\'s usage.');
+        }
+
         $webspace = $this->plesk->call('webspace', 'get', [
             'filter' => ['name' => $this->domain($service)],
             'dataset' => ['gen_info' => [], 'limits' => [], 'stat' => [], 'disk_usage' => []],
@@ -562,6 +682,52 @@ class PleskProvisioner implements DescribesPackages, HostingProvisioner, Install
         ], allowNotFound: true)[0] ?? null;
     }
 
+    /** The reseller whose login is the service's username (reseller get), or null. */
+    private function findReseller(Service $service): ?SimpleXMLElement
+    {
+        return $this->plesk->call('reseller', 'get', [
+            'filter' => ['login' => $this->login($service)],
+            'dataset' => ['gen-info' => []],
+        ], allowNotFound: true)[0] ?? null;
+    }
+
+    /**
+     * reseller add from the reseller plan in the service's package, with the client's name and email (gen-info in the
+     * schema's order); the login is the service's username.
+     */
+    private function createReseller(Service $service, string $password): void
+    {
+        if (! $service->package || ! $service->username) {
+            throw new ProvisioningException('A Plesk reseller needs a reseller plan and a username.');
+        }
+
+        $client = $service->client;
+
+        $this->plesk->call('reseller', 'add', [
+            'gen-info' => [
+                'cname' => filled($client->company) ? $client->company : null,
+                'pname' => $client->name,
+                'login' => $this->login($service),
+                'passwd' => $password,
+                'email' => $client->email,
+            ],
+            'plan-name' => $service->package,
+        ], timeout: 180);
+    }
+
+    private function noReseller(Service $service): void
+    {
+        if ($service->reseller) {
+            throw new ProvisioningException('A Plesk reseller has no subscription of its own.');
+        }
+    }
+
+    private function login(Service $service): string
+    {
+        return $service->username
+            ?: throw new ProvisioningException('This service has no Plesk login.');
+    }
+
     private function findCustomerId(Client $client): ?int
     {
         $result = $this->plesk->call('customer', 'get', [
@@ -644,6 +810,15 @@ class PleskProvisioner implements DescribesPackages, HostingProvisioner, Install
 
     private function setStatus(Service $service, int $status): void
     {
+        if ($service->reseller) {
+            $this->plesk->call('reseller', 'set', [
+                'filter' => ['login' => $this->login($service)],
+                'values' => ['gen-info' => ['status' => $status]],
+            ]);
+
+            return;
+        }
+
         $this->plesk->call('webspace', 'set', [
             'filter' => ['name' => $this->domain($service)],
             'values' => ['gen_setup' => ['status' => $status]],

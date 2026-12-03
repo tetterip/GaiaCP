@@ -5,6 +5,12 @@ Every release of GaiaCP, newest first. The version number is in the `VERSION` fi
 
 ## [Unreleased]
 
+- **Reseller accounts** on cPanel / WHM, Plesk and DirectAdmin: tick **Reseller account** on a hosting product (or a
+  pending service) and its accounts are made as resellers on the panel, from the package (cPanel), reseller plan
+  (Plesk) or reseller package (DirectAdmin) you pick, with a WHM privilege list (ACL) on cPanel. Suspending a reseller
+  suspends all of its accounts and terminating it deletes them; Log in opens WHM or the reseller's panel. Upgrades and
+  downgrades move only between reseller products. Not yet tried on real servers.
+- Plugin API: new optional `App\Provisioning\ProvisionsResellers` for server panels that can make reseller accounts.
 - **Product images:** upload your own picture for a product (its Order page section, Image). It shows at the top of its
   order card, its card on the public home page and its group's page, and on its own page, in place of the icon.
 - **Anonymous usage statistics:** Settings → System → Usage statistics sends, once a week and only when a super admin

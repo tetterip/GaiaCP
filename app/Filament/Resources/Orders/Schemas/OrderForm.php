@@ -184,7 +184,7 @@ class OrderForm
                     ->required(fn (Get $get) => self::type($get) === ServiceType::Hosting)
                     ->visible(fn (Get $get) => self::type($get) === ServiceType::Hosting)
                     ->live(),
-                PackageSelect::make(fn (Get $get) => $get('server_id'))
+                PackageSelect::make(fn (Get $get) => $get('server_id'), reseller: fn (Get $get) => (bool) ($get('product_id') ? Product::find($get('product_id'))?->reseller : false))
                     ->visible(fn (Get $get) => self::type($get) === ServiceType::Hosting),
 
                 // The product's options (Settings → Product options); each pick changes the price.

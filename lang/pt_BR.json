@@ -4511,5 +4511,16 @@
     "You can change this under Settings → System → Usage statistics.": "Você pode mudar isso em Configurações → Sistema → Estatísticas de uso.",
     "Yes, share": "Sim, compartilhar",
     "Image": "Imagem",
-    "Your own picture at the top of its card on the order pages and the public home page, and on its own page. A wide picture works best, about 600 × 300 pixels. PNG, JPEG, GIF or WebP, up to 5 MB.": "Sua própria imagem no topo do cartão dele nas páginas de pedido e na página inicial pública, e na página dele. Uma imagem larga funciona melhor, cerca de 600 × 300 pixels. PNG, JPEG, GIF ou WebP, até 5 MB."
+    "Your own picture at the top of its card on the order pages and the public home page, and on its own page. A wide picture works best, about 600 × 300 pixels. PNG, JPEG, GIF or WebP, up to 5 MB.": "Sua própria imagem no topo do cartão dele nas páginas de pedido e na página inicial pública, e na página dele. Uma imagem larga funciona melhor, cerca de 600 × 300 pixels. PNG, JPEG, GIF ou WebP, até 5 MB.",
+    "Reseller account": "Conta de revendedor",
+    "Reseller privileges": "Privilégios do revendedor",
+    "What the reseller account is made from: its own package on cPanel, a reseller plan on Plesk, a reseller package on DirectAdmin.": "A partir do que a conta de revendedor é criada: seu próprio pacote no cPanel, um plano de revenda no Plesk, um pacote de revenda no DirectAdmin.",
+    "The account is a reseller on the panel (cPanel / WHM, Plesk, DirectAdmin), who makes hosting accounts of their own. Suspending or terminating it does the same to all of them.": "A conta é um revendedor no painel (cPanel / WHM, Plesk, DirectAdmin), que cria as próprias contas de hospedagem. Suspendê-la ou encerrá-la faz o mesmo com todas elas.",
+    "A reseller on the panel, who makes hosting accounts of their own. Suspending or terminating it does the same to all of them.": "Um revendedor no painel, que cria as próprias contas de hospedagem. Suspendê-lo ou encerrá-lo faz o mesmo com todas elas.",
+    "The privilege list (ACL) the reseller gets in WHM; set them up under WHM → Edit Reseller Nameservers and Privileges.": "A lista de privilégios (ACL) que o revendedor recebe no WHM; crie-as em WHM → Edit Reseller Nameservers and Privileges.",
+    "Privilege list name": "Nome da lista de privilégios",
+    "Privilege list not listed by the server": "Lista de privilégios não listada pelo servidor",
+    "Reseller account :username created on :server": "Conta de revendedor :username criada em :server",
+    "Reseller": "Revendedor",
+    "Reseller acl": "Privilégios do revendedor"
 }

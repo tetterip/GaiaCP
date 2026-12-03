@@ -15,6 +15,7 @@ use App\Provisioning\OffersShortcuts;
 use App\Provisioning\PackageLimits;
 use App\Provisioning\PanelAccount;
 use App\Provisioning\ProvisioningException;
+use App\Provisioning\ProvisionsResellers;
 use App\Provisioning\ReportsLoad;
 use App\Provisioning\ServerLoad;
 use App\Provisioning\WordPressInstall;
@@ -23,7 +24,13 @@ use App\Provisioning\WpToolkit;
 use App\Support\DomainName;
 use Illuminate\Support\Str;
 
-class CpanelProvisioner implements DescribesPackages, HostingProvisioner, InstallsCertificates, LinksClientArea, ListsAccounts, ManagesWordPress, OffersShortcuts, ReportsLoad
+/**
+ * A reseller service (`reseller` on) is a cPanel account made a reseller as it is created (createacct's `reseller`), with
+ * the service's privilege list (setacls `acllist`, WHM's ACL lists). Suspending, unsuspending and terminating it use
+ * WHM's reseller functions, which act on every account it owns too; its login opens WHM. Needs a server login that may
+ * make resellers (root).
+ */
+class CpanelProvisioner implements DescribesPackages, HostingProvisioner, InstallsCertificates, LinksClientArea, ListsAccounts, ManagesWordPress, OffersShortcuts, ProvisionsResellers, ReportsLoad
 {
     public function __construct(private WhmClient $whm) {}
 
@@ -62,6 +69,29 @@ class CpanelProvisioner implements DescribesPackages, HostingProvisioner, Instal
         }
 
         return $packages;
+    }
+
+    /** A reseller's own cPanel account takes one of the usual packages. */
+    public function resellerPackages(): array
+    {
+        return $this->packages();
+    }
+
+    /** WHM's listacls: the saved privilege lists (data.acl, each with a name; older answers key them by name). */
+    public function resellerPrivileges(): array
+    {
+        $acls = $this->whm->call('listacls', timeout: 8)['acl'] ?? [];
+        $names = [];
+
+        foreach (is_array($acls) ? $acls : [] as $key => $acl) {
+            $name = is_array($acl) ? ($acl['name'] ?? (is_string($key) ? $key : null)) : (is_string($key) ? $key : null);
+
+            if (filled($name)) {
+                $names[] = (string) $name;
+            }
+        }
+
+        return array_values(array_unique($names));
     }
 
     public function accountState(Service $service): AccountState
@@ -124,12 +154,39 @@ class CpanelProvisioner implements DescribesPackages, HostingProvisioner, Instal
             'plan' => $this->panelPackage($service->package),
             'password' => $password,
             'contactemail' => $service->client->email,
+            // createacct makes it a reseller itself (setupreseller), owning its own account
+            ...($service->reseller ? ['reseller' => 1] : []),
         ], timeout: 180);
+
+        if ($service->reseller) {
+            $this->setPrivileges($service);
+        }
     }
 
-    /** WHM's create_user_session: a cPanel session for the account's user, opened by its URL. */
+    /**
+     * Makes the account a reseller (setupreseller, harmless when it is one already) and gives it the service's privilege
+     * list (setacls `acllist`). Without a list it keeps the privileges it has.
+     */
+    private function setPrivileges(Service $service): void
+    {
+        $username = $this->username($service);
+
+        $this->whm->call('setupreseller', ['user' => $username, 'makeowner' => 1]);
+
+        if (filled($service->reseller_acl)) {
+            $this->whm->call('setacls', ['reseller' => $username, 'acllist' => (string) $service->reseller_acl]);
+        }
+    }
+
+    /** WHM's create_user_session: a cPanel session for the account's user (WHM for a reseller), opened by its URL. */
     public function loginUrl(Service $service, string $clientIp): string
     {
+        if ($service->reseller) {
+            $data = $this->whm->call('create_user_session', ['user' => $this->username($service), 'service' => 'whostmgrd']);
+
+            return (string) ($data['url'] ?? '') ?: throw new ProvisioningException('WHM create_user_session returned no URL.');
+        }
+
         return $this->session($service);
     }
 
@@ -410,24 +467,37 @@ class CpanelProvisioner implements DescribesPackages, HostingProvisioner, Instal
         }
     }
 
+    /** A reseller with every account it owns (suspendreseller), else the one account. */
     public function suspendAccount(Service $service, string $reason): void
     {
-        $this->whm->call('suspendacct', ['user' => $this->username($service), 'reason' => $reason]);
+        $service->reseller
+            ? $this->whm->call('suspendreseller', ['user' => $this->username($service), 'reason' => $reason], timeout: 180)
+            : $this->whm->call('suspendacct', ['user' => $this->username($service), 'reason' => $reason]);
     }
 
     public function unsuspendAccount(Service $service): void
     {
-        $this->whm->call('unsuspendacct', ['user' => $this->username($service)]);
+        $service->reseller
+            ? $this->whm->call('unsuspendreseller', ['user' => $this->username($service)], timeout: 180)
+            : $this->whm->call('unsuspendacct', ['user' => $this->username($service)]);
     }
 
+    /** A reseller goes with every account it owns and its own (terminatereseller with `terminatereseller` 1). */
     public function terminateAccount(Service $service): void
     {
-        $this->whm->call('removeacct', ['username' => $this->username($service)], timeout: 180);
+        $service->reseller
+            ? $this->whm->call('terminatereseller', ['user' => $this->username($service), 'terminatereseller' => 1], timeout: 600)
+            : $this->whm->call('removeacct', ['username' => $this->username($service)], timeout: 180);
     }
 
+    /** A reseller also gets its privilege list again (the service's, which may have changed with it). */
     public function changePackage(Service $service, string $package): void
     {
         $this->whm->call('changepackage', ['user' => $this->username($service), 'pkg' => $this->panelPackage($package)]);
+
+        if ($service->reseller) {
+            $this->setPrivileges($service);
+        }
     }
 
     public function changePassword(Service $service, string $password): void

@@ -27,6 +27,7 @@ class ServiceResource extends JsonResource
             'domain' => $this->domain,
             'username' => $this->username,
             'package' => $this->package,
+            'reseller' => (bool) $this->reseller,
             'options' => $this->options ?: [],
             'status' => $this->status?->value,
             'suspension_reason' => $this->suspension_reason,

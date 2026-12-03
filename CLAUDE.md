@@ -187,6 +187,8 @@ Read the file for the area you are changing before you change it; don't read the
   with their price then) and already included in its `price_cents`.
   An add-on product (`products.addon`) is never ordered alone: `AddAddon` makes it a service with `parent_service_id`,
   the parent's cycle and due date, and `AddAddon::follow()` keeps its status with the parent's.
+  `reseller` (hosting "Reseller account", copied to the service like `client_visible`) makes the account a reseller on
+  panels that implement `ProvisionsResellers` (`docs/architecture/provisioning.md`).
   `ChangeProduct` (upgrade / downgrade) moves a service to another product of its type; its "charge the difference now"
   notice line (`fee = 'upgrade'`) is the one payment that leaves `next_due_date` where it is.
 - Domains are services of type `domain` (billing, reminders, payments as usual) with a 1:1 `domains` row for the

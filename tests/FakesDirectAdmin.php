@@ -22,6 +22,9 @@ trait FakesDirectAdmin
     /** @var list<string> */
     protected array $daPackages = ['basic', 'pro'];
 
+    /** @var list<string> reseller packages (PACKAGES_RESELLER) */
+    protected array $daResellerPackages = ['reseller-s', 'reseller-l'];
+
     /** @var list<string> */
     protected array $daIps = ['203.0.113.10', '203.0.113.11'];
 
@@ -80,7 +83,11 @@ trait FakesDirectAdmin
             case 'LOAD_AVERAGE':
                 return $this->daOk(['one' => '0.80', 'five' => '0.60', 'fifteen' => '0.40']);
             case 'SHOW_USERS':
-                return $this->daList(array_keys($this->daUsers));
+                return $this->daList(array_keys(array_filter($this->daUsers, fn (array $u) => ($u['usertype'] ?? 'user') !== 'reseller')));
+            case 'SHOW_RESELLERS':
+                return $this->daList(array_keys(array_filter($this->daUsers, fn (array $u) => ($u['usertype'] ?? 'user') === 'reseller')));
+            case 'PACKAGES_RESELLER':
+                return $this->daList($this->daResellerPackages);
             case 'PACKAGES_USER':
                 return $this->daList($this->daPackages);
             case 'SHOW_RESELLER_IPS':
@@ -96,14 +103,19 @@ trait FakesDirectAdmin
             case 'SHOW_USER_USAGE':
                 return $this->daOk($this->daUsage[$user] ?? ['quota' => '0', 'bandwidth' => '0']);
             case 'ACCOUNT_USER':
+            case 'ACCOUNT_RESELLER':
+                $reseller = $command === 'ACCOUNT_RESELLER';
                 if (isset($this->daUsers[$user])) {
                     return $this->daError('Unable to Create User', 'That username already exists on the system');
                 }
-                if (! in_array($params['package'] ?? '', $this->daPackages, true)) {
+                if (! in_array($params['package'] ?? '', $reseller ? $this->daResellerPackages : $this->daPackages, true)) {
                     return $this->daError('Unable to Create User', 'Package does not exist');
                 }
+                if ($reseller && ! in_array($params['ip'] ?? '', ['shared', 'sharedreseller', 'assign'], true)) {
+                    return $this->daError('Unable to Create Reseller', 'Invalid ip choice');
+                }
                 $this->daUsers[$user] = [
-                    'username' => $user, 'usertype' => 'user', 'domain' => (string) $params['domain'], 'package' => (string) $params['package'],
+                    'username' => $user, 'usertype' => $reseller ? 'reseller' : 'user', 'domain' => (string) $params['domain'], 'package' => (string) $params['package'],
                     'email' => (string) $params['email'], 'ip' => (string) $params['ip'], 'suspended' => 'no', 'password' => (string) $params['passwd'],
                     'quota' => '1000', 'bandwidth' => 'unlimited', 'nemails' => '10', 'mysql' => '5', 'vdomains' => '1', 'domainptr' => '0', 'nsubdomains' => 'unlimited',
                 ];
@@ -123,7 +135,8 @@ trait FakesDirectAdmin
 
                 return $this->daOk(['text' => 'Success']);
             case 'MODIFY_USER':
-                if (($params['action'] ?? null) !== 'package' || ! in_array($params['package'] ?? '', $this->daPackages, true)) {
+            case 'MODIFY_RESELLER':
+                if (($params['action'] ?? null) !== 'package' || ! in_array($params['package'] ?? '', $command === 'MODIFY_RESELLER' ? $this->daResellerPackages : $this->daPackages, true)) {
                     return $this->daError('Unable to modify user', 'Package does not exist');
                 }
                 $this->daUsers[$user]['package'] = (string) $params['package'];

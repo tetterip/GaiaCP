@@ -107,6 +107,7 @@ use App\Provisioning\OffersShortcuts;
 use App\Provisioning\PackageLimits;
 use App\Provisioning\PanelAccount;
 use App\Provisioning\ProvisioningException;
+use App\Provisioning\ProvisionsResellers;
 use App\Provisioning\RegistrarModule;
 use App\Provisioning\ReportsLoad;
 use App\Provisioning\ServerLoad;
@@ -164,6 +165,7 @@ final class PluginApi
         WordPressInstall::class,
         WpToolkit::class,
         SharesPanelLogin::class,
+        ProvisionsResellers::class,
         LinksClientArea::class,
         ListsAccounts::class,
         ControlsPower::class,

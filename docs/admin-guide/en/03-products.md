@@ -25,6 +25,13 @@ copy of the price, cycle, server and package, so changing a product never change
   list shows each package's disk space and bandwidth (cPanel, Plesk, HestiaCP). With several servers it lists the
   packages all of them have; on cPanel reseller logins without the reseller's prefix, so `pyrgi` is set up as
   `ttrpgr_pyrgi` on one server and `ttrpeu_pyrgi` on another.
+- **Reseller account** (hosting, cPanel / WHM, Plesk and DirectAdmin): each service is a reseller on the panel, who
+  makes hosting accounts of their own. The **Package** is then what the reseller is made from: the reseller's own
+  cPanel package, a reseller plan on Plesk, a reseller package on DirectAdmin. On cPanel, **Reseller privileges** is
+  the WHM privilege list (ACL) it gets, as saved under WHM → Edit Reseller Nameservers and Privileges. Suspending a
+  reseller suspends all of its accounts, and terminating it deletes them. The server's login must be allowed to make
+  resellers (root on WHM, the admin on DirectAdmin). On Plesk the reseller gets no website of its own, and its usage is
+  not shown.
 - **Pricing**: switch on each cycle you offer (monthly to triennially) with its price and an optional **setup fee**,
   charged once with the first payment.
 - **Setup**: when a new service of this product is set up: as soon as the order is placed, when the first payment is

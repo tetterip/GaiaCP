@@ -2,6 +2,14 @@
 
 Every version of this plugin, newest first. The version is in `plugin.json`; it ships with GaiaCP.
 
+## [1.11.0] - 2026-12-03
+
+- **Reseller accounts:** a hosting product or service marked Reseller account is created as a Plesk reseller (`reseller
+  add` with the reseller plan as its package, no subscription of its own), as WHMCS's Plesk module does. Suspend and
+  unsuspend set the reseller's status, terminate deletes it with everything it owns, Change package switches its
+  reseller plan (`switch-subscription`), and the password and Log in are the reseller's. Its usage is not read.
+  Compare with the server lists resellers too. Not yet tried on a real server
+
 ## [1.10.2] - 2026-12-01
 
 - Security: WordPress lists and opens only the sites of the subscription's own domains (its main domain and what
