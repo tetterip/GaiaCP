@@ -76,11 +76,11 @@
             </div>
             <p class="gx-muted">{{ __('You have no services yet. Pick one to begin, or look for your domain name.') }}</p>
             @if ($domainSearch)
-                <form method="get" action="{{ $domainSearch }}" class="gcp-domain-search gcp-home-search">
+                <form method="get" action="{{ $domainSearch }}" class="gcp-domain-search gcp-home-search" x-data="{ busy: false }" x-on:submit="busy = true" x-on:pageshow.window="busy = false">
                     <x-filament::input.wrapper prefix-icon="heroicon-o-globe-alt" class="gcp-domain-search-input">
                         <x-filament::input type="search" name="q" :placeholder="__('Find your domain, e.g. myshop.gr')" :aria-label="__('Search for a domain')" autocomplete="off" required />
                     </x-filament::input.wrapper>
-                    <x-filament::button type="submit" icon="heroicon-m-magnifying-glass">{{ __('Search') }}</x-filament::button>
+                    <x-filament::button type="submit" icon="heroicon-m-magnifying-glass" wire:target="gcpGoToSearch" x-bind:class="{ 'fi-loading fi-disabled': busy }">{{ __('Search') }}</x-filament::button>
                 </form>
             @endif
             @if ($starters)
@@ -212,11 +212,11 @@
     </div>
 
     @if ($domainSearch)
-        <form method="get" action="{{ $domainSearch }}" class="gcp-domain-search gcp-home-search gcp-home-search-bar">
+        <form method="get" action="{{ $domainSearch }}" class="gcp-domain-search gcp-home-search gcp-home-search-bar" x-data="{ busy: false }" x-on:submit="busy = true" x-on:pageshow.window="busy = false">
             <x-filament::input.wrapper prefix-icon="heroicon-o-globe-alt" class="gcp-domain-search-input">
                 <x-filament::input type="search" name="q" :placeholder="__('Find your domain, e.g. myshop.gr')" :aria-label="__('Search for a domain')" autocomplete="off" required />
             </x-filament::input.wrapper>
-            <x-filament::button type="submit" color="gray" icon="heroicon-m-magnifying-glass">{{ __('Search') }}</x-filament::button>
+            <x-filament::button type="submit" color="gray" icon="heroicon-m-magnifying-glass" wire:target="gcpGoToSearch" x-bind:class="{ 'fi-loading fi-disabled': busy }">{{ __('Search') }}</x-filament::button>
         </form>
     @endif
     @endif

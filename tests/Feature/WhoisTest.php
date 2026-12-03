@@ -61,7 +61,8 @@ class WhoisTest extends TestCase
         $this->get(WhoisLookup::getUrl())->assertForbidden();
 
         config(['gaiacp.public_area.whois' => true]);
-        $this->get(WhoisLookup::getUrl())->assertOk()->assertSee('WHOIS lookup');
+        $this->get(WhoisLookup::getUrl())->assertOk()->assertSee('WHOIS lookup')
+            ->assertSee('wire:target="lookup"', false); // the button's spinner while looking up
     }
 
     public function test_a_visitor_sees_the_registrar_dates_and_nameservers_never_the_owner(): void

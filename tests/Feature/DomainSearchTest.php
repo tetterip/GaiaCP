@@ -160,6 +160,21 @@ class DomainSearchTest extends TestCase
         $this->assertSame(1, ClientOrder::cartCount()); // already in it
     }
 
+    public function test_the_search_buttons_show_a_spinner_instead_of_the_magnifier_while_searching(): void
+    {
+        $this->fakeRegistry();
+        $this->signIn();
+
+        // On the search page Filament swaps the icon for its spinner while search() runs
+        Livewire::test(SearchDomains::class)->assertSeeHtml('wire:target="search"')->assertSeeHtml('fi-loading-indicator');
+
+        // The home page boxes open the search page, so the spinner shows from the submit until it loads
+        Livewire::test(Dashboard::class)
+            ->assertSeeHtml('x-on:submit="busy = true"')
+            ->assertSeeHtml("x-bind:class=\"{ 'fi-loading fi-disabled': busy }\"")
+            ->assertSeeHtml('fi-loading-indicator');
+    }
+
     public function test_a_taken_domain_offers_a_transfer_instead(): void
     {
         $this->fakeRegistry();

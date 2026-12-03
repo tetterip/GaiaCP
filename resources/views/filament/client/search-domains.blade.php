@@ -4,7 +4,7 @@
         <x-filament::input.wrapper prefix-icon="heroicon-o-globe-alt" :valid="! $errors->has('query')" class="gcp-domain-search-input">
             <x-filament::input type="search" wire:model="query" :placeholder="$this->canDescribe() ? __('Find your domain (myshop.gr) or describe your business') : __('Find your domain, e.g. myshop.gr')" autocomplete="off" autofocus />
         </x-filament::input.wrapper>
-        <x-filament::button type="submit" icon="heroicon-o-magnifying-glass">{{ __('Search') }}</x-filament::button>
+        <x-filament::button type="submit" icon="heroicon-o-magnifying-glass" wire:target="search">{{ __('Search') }}</x-filament::button>
     </form>
     @if ($results === [] && $ideas === [])
         @include('filament.client.spotlight-prices', ['prices' => $this->spotlightPrices()])
