@@ -471,6 +471,16 @@ return [
         ], array_map('trim', explode(',', (string) env('GAIACP_UPDATE_KEYS', '')))))),
     ],
 
+    // Anonymous usage statistics (App\Support\UsageStatistics, Settings → System → Usage statistics): once a week, when an
+    // admin agreed, the version, PHP, database, language, country, currency, bundled plugins that are on and counts in
+    // ranges go to `url`, shown in total at gaiacp.digital/stats. `enabled` null = nobody answered yet (nothing is sent).
+    // GAIACP_USAGE_STATISTICS=false turns it off for good, without asking.
+    'usage_statistics' => [
+        'enabled' => null,
+        'allowed' => (bool) env('GAIACP_USAGE_STATISTICS', true),
+        'url' => env('GAIACP_USAGE_STATISTICS_URL', 'https://gaiacp.digital/stats/ping.php'),
+    ],
+
     // Proxies in front of GaiaCP whose X-Forwarded-* headers are believed (App\Http\Middleware\TrustProxies), so
     // visitor IPs and https:// stay right. Cloudflare's addresses are trusted unless GAIACP_TRUST_CLOUDFLARE=false;
     // GAIACP_TRUSTED_PROXIES adds others (comma-separated IPs or ranges, e.g. a load balancer).

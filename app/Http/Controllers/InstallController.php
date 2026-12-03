@@ -8,6 +8,7 @@ use App\Install\Installer;
 use App\Support\Currencies;
 use App\Support\Locales;
 use App\Support\Region;
+use App\Support\UsageStatistics;
 use Closure;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -130,6 +131,8 @@ class InstallController extends Controller implements HasMiddleware
             'countries' => Countries::getNames(app()->getLocale()),
             'currencies' => Region::currencyOptions(),
             'currency' => Currencies::base(),
+            // What the usage statistics would send, shown under their box (ticked; null when the host turned them off)
+            'statistics' => UsageStatistics::allowed() ? UsageStatistics::preview() : null,
         ]);
     }
 
@@ -144,6 +147,10 @@ class InstallController extends Controller implements HasMiddleware
         $data = $request->validated();
         $this->installer->saveCompany($data['company'], $data['company_email'] ?? null, $data['url'] ?? null);
         $this->installer->saveRegion($data['timezone'] ?? 'UTC', $data['date_format'] ?? 'd/m/Y', $data['country'] ?? null, $data['currency'] ?? null);
+
+        if (UsageStatistics::allowed()) {
+            UsageStatistics::answer($request->boolean('usage_statistics'));
+        }
 
         if (! $this->installer->hasAdmins()) {
             $this->installer->createAdmin($data['name'], $data['email'], $data['password'], app()->getLocale());

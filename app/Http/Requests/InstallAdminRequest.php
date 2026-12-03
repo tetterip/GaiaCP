@@ -30,6 +30,7 @@ class InstallAdminRequest extends FormRequest
             'date_format' => ['nullable', Rule::in(Region::DATE_FORMATS)],
             'country' => ['nullable', Rule::in(Countries::getCountryCodes())],
             'currency' => ['nullable', Rule::in(array_keys(Region::currencyOptions()))],
+            'usage_statistics' => ['nullable', 'boolean'],
             'name' => [...$admin, 'string', 'max:255'],
             'email' => [...$admin, 'email', 'max:255', 'unique:users,email'],
             'password' => [...$admin, 'string', 'min:8', 'confirmed'],

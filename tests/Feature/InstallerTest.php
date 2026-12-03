@@ -139,7 +139,8 @@ class InstallerTest extends TestCase
         $this->get('/install?lang=el');
         $this->freshDatabase();
 
-        $this->unlock()->get('/install/admin')->assertOk()->assertSee('Όνομα επιχείρησης');
+        $this->unlock()->get('/install/admin')->assertOk()->assertSee('Όνομα επιχείρησης')
+            ->assertSee('name="usage_statistics" value="1" checked', false)->assertSee('&quot;version&quot;', false);
         $this->assertFileExists($this->dir.'/install-code.txt');
 
         $this->post('/install/admin', [
@@ -154,6 +155,7 @@ class InstallerTest extends TestCase
             'date_format' => 'm/d/Y',
             'country' => 'US',
             'currency' => 'USD',
+            'usage_statistics' => '1',
         ])->assertOk()->assertSee('schedule:run')->assertSee('https://clients.example.com/admin');
 
         $admin = User::where('email', 'admin@acme.gr')->firstOrFail();
@@ -171,6 +173,7 @@ class InstallerTest extends TestCase
         $this->assertSame('America/New_York', Setting::query()->find('region.timezone')->value);
         $this->assertSame('m/d/Y', Setting::query()->find('region.date_format')->value);
         $this->assertSame('US', Setting::query()->find('region.country')->value);
+        $this->assertTrue(Setting::query()->find('usage_statistics.enabled')->value);
         $this->assertSame('America/New_York', date_default_timezone_get());
         $this->assertSame($this->dir.'/gaiacp.sqlite', $env['DB_DATABASE']);
         $this->assertFileExists($this->dir.'/installed');
@@ -265,6 +268,7 @@ class InstallerTest extends TestCase
         $this->assertSame('DE', Setting::query()->find('region.country')->value);
         $this->assertSame('d/m/Y', Setting::query()->find('region.date_format')->value);
         $this->assertSame(['EUR'], DB::table('currencies')->pluck('code')->all());
+        $this->assertNull(Setting::query()->find('usage_statistics.enabled'), 'unattended: nobody answered, so the panel asks');
         $this->assertFileExists($this->dir.'/installed');
         $this->assertStringStartsWith('base64:', $this->installer()->readEnv()['APP_KEY']);
 

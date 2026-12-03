@@ -7,6 +7,12 @@ Every release of GaiaCP, newest first. The version number is in the `VERSION` fi
 
 - **Product images:** upload your own picture for a product (its Order page section, Image). It shows at the top of its
   order card, its card on the public home page and its group's page, and on its own page, in place of the icon.
+- **Anonymous usage statistics:** Settings → System → Usage statistics sends, once a week and only when a super admin
+  agreed, the GaiaCP, PHP and database versions, language, country, currency, the bundled plugins that are on and the
+  number of clients, active services and servers as ranges, to gaiacp.digital, where the totals of all installs are
+  public. Never a domain, address, email, name or amount; the page shows exactly what is sent. The installer asks (the
+  box is ticked), an existing install is asked once in What's new, and `GAIACP_USAGE_STATISTICS=false` turns it off for
+  good. `php artisan gaiacp:usage-statistics --dry-run` shows what would be sent.
 
 ## [0.14.0] - 2026-11-30
 
