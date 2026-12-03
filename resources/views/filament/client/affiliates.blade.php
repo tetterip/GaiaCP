@@ -7,6 +7,9 @@
             <div class="gx-big">{{ $this->percent() }}</div>
             <div class="gx-muted">{{ __('Join and share your link. For each client who signs up through it, you earn :percent of the first payment of each service they order. After :days days it is added to your credit and pays your own payment notices.', ['percent' => $this->percent(), 'days' => \App\Affiliates\Affiliates::holdDays()]) }}</div>
         </section>
+
+        {{-- A page with a table renders the action modals in the table; without one, Join needs them here --}}
+        <x-filament-actions::modals />
     @else
         @if ($link = $this->link())
             <section class="fi-section gx-card" x-data="{ copied: false }">
