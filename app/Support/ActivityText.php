@@ -46,6 +46,11 @@ final class ActivityText
             'Client :client created from lead :lead',
             'Client :client created through the API',
         ],
+        'affiliate.joined' => [':client joined the affiliate program'],
+        'affiliate.referred' => [':client signed up through the affiliate link of :affiliate'],
+        'affiliate.commission_earned' => ['Commission of :amount earned on the first payment of :service by :client'],
+        'affiliate.commission_credited' => ['Commission of :amount added to credit'],
+        'affiliate.commission_cancelled' => ['Commission of :amount cancelled: :reason'],
         'client.signed_up' => [
             ':client (:email) signed up in the client area with :provider',
             ':client (:email) signed up in the client area',

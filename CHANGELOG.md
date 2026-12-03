@@ -5,6 +5,13 @@ Every release of GaiaCP, newest first. The version number is in the `VERSION` fi
 
 ## [Unreleased]
 
+- **Affiliate program:** Settings → Billing → Affiliates (off by default). Clients join under Affiliates in the client
+  area and share their link; a visitor who signs up through it within 30 days (setting) is their referred client. The
+  first payment of each service of a referred client earns the affiliate 10% (setting, or their own) of what was paid
+  without tax; renewals earn nothing. After 30 waiting days (setting; a refund in that time cancels it) it is added to
+  the affiliate's credit by the daily run (`gaiacp:credit-affiliate-commissions`, 06:30). Billing → Affiliates lists
+  the affiliates and their commissions, credits one now or cancels it; each new commission rings the bell.
+
 ## [0.14.0] - 2026-11-30
 
 - Security: a client's WordPress list (and Log in to WordPress) no longer includes a site on a subdomain that is another

@@ -166,6 +166,25 @@ whole line at a time, by itself in the daily run or with **Pay with credit**. Yo
 page's **Credit** menu, with a reason the client sees in their credit history. The page sets the smallest and largest
 deposit and the most a client may hold.
 
+## Affiliates
+
+Settings → Billing → **Affiliates** (off by default) runs an affiliate program. Clients join under **Affiliates** in
+the client area (or you add one with **Add affiliate** under Billing → Affiliates) and get a link: the site's address
+with `?ref=` and their code. A visitor who opens it keeps the code in a cookie for the days you set (the last link
+opened wins); signing up within them makes them that affiliate's referred client, for good. A signed-in client, a
+client you add yourself and the affiliate's own address are never referred.
+
+The first payment of each service of a referred client earns the affiliate a commission: the percentage you set (or the
+affiliate's own) of what was paid without tax, in the affiliate's currency. Renewals and later payments earn nothing.
+A commission waits the **Waiting days**: a refund or reversal of its payment in that time cancels it. After them the
+daily run (`gaiacp:credit-affiliate-commissions`, 06:30) adds it to the affiliate's **credit**, which pays their own
+notices. Each new commission rings the bell for admins with Sales.
+
+Billing → Affiliates lists the affiliates with their visits, sign-ups, waiting and credited amounts. **Edit** gives one
+their own commission or pauses them: a paused link counts nothing more and earns nothing new. **Commissions** lists
+every commission, with **Add to credit now** and **Cancel** for the ones still waiting. A commission already in credit
+is not taken back by a later refund: take it off on the client's **Credit** menu if you need to.
+
 ## Currencies
 
 The base currency (EUR unless you chose another at install) is the one totals and reports use. Settings →

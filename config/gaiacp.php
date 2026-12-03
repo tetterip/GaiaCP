@@ -67,6 +67,15 @@ return [
         'auto_apply' => true, // pay unpaid payment notices from the balance in the daily run and after a deposit
     ],
 
+    // The affiliate program (Settings → Affiliates, App\Affiliates\Affiliates): clients share a link; the first payment
+    // of each service of a client who signed up through it earns them a percentage, added to their credit later.
+    'affiliates' => [
+        'enabled' => false,
+        'commission_percent' => 10, // of the first payment without tax; an affiliate can have their own
+        'cookie_days' => 30, // how long a link counts after it was opened (the last one opened wins)
+        'hold_days' => 30, // before a commission goes to credit, so a refund in that time cancels it
+    ],
+
     // Tax added to (exclusive) or contained in (inclusive) the prices on payment notices. A rule with a
     // country (ISO code) beats one for every country (country null). Clients can be tax exempt.
     'tax' => [

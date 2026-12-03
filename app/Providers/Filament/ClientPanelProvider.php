@@ -5,6 +5,7 @@ namespace App\Providers\Filament;
 use App\Actions\ClientAreaAccess;
 use App\Actions\ClientSignup;
 use App\Filament\Avatars\InitialsAvatar;
+use App\Filament\Client\Pages\Affiliates;
 use App\Filament\Client\Pages\AnnouncementPage;
 use App\Filament\Client\Pages\Announcements;
 use App\Filament\Client\Pages\Auth\EditProfile;
@@ -56,6 +57,7 @@ use App\Http\Middleware\BlockBannedIps;
 use App\Http\Middleware\ClientAreaMaintenance;
 use App\Http\Middleware\PrepareInstaller;
 use App\Http\Middleware\SetLocale;
+use App\Http\Middleware\TrackAffiliateLink;
 use App\Http\Middleware\TrackClientSession;
 use App\Livewire\PanelNotifications;
 use App\Livewire\TwoFactorReminder;
@@ -179,6 +181,7 @@ class ClientPanelProvider extends PanelProvider
                 Downloads::class,
                 Cart::class,
                 Credit::class,
+                Affiliates::class,
                 Help::class,
                 KnowledgeBase::class,
                 KnowledgeBaseArticle::class,
@@ -320,6 +323,8 @@ class ClientPanelProvider extends PanelProvider
             ->middleware([TrackClientSession::class], isPersistent: true)
             // Login, sign up and forgot password answer a banned address with the ban page (LoginSecurity)
             ->middleware([BlockBannedIps::class])
+            // A page opened through an affiliate's link keeps their code in a cookie (App\Affiliates\Affiliates)
+            ->middleware([TrackAffiliateLink::class])
             ->authMiddleware([
                 Authenticate::class,
             ]);

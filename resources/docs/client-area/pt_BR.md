@@ -164,6 +164,14 @@ Para usá-lo, abra um aviso de pagamento não pago e clique em **Pagar com créd
 <!-- endif -->
 <!-- endif -->
 
+<!-- if:affiliates -->
+## Afiliados
+
+**Afiliados** (em Cobrança) permite que você ganhe ao nos recomendar. Toque em **Participar do programa de afiliados** para receber seu próprio link e compartilhe-o. Quem abrir seu link e se cadastrar dentro dos dias indicados ali se torna um cliente indicado por você.
+
+Para cada cliente indicado, você ganha a porcentagem mostrada na página sobre o primeiro pagamento de cada serviço que ele pedir, sem impostos; renovações não rendem nada. Uma comissão primeiro aguarda (**Aguardando**), para que um pagamento reembolsado nesse período a cancele, e depois é adicionada ao seu **Crédito** e paga seus próprios avisos de pagamento. A página também mostra quantas visitas e cadastros seu link trouxe.
+<!-- endif -->
+
 <!-- if:orders -->
 ## Como pedir
 

@@ -513,6 +513,16 @@ runs the dump statement by statement on MySQL, writes `files/` only under storag
   0 as paid. The client Cart takes the code (session `client_order.coupon`, also from `?coupon=` on Order, the public
   order page and Cart), New order has a Coupon select, `POST /api/v1/orders` a `coupon`. `GenerateInvoices::describe()`
   adds "Coupon CODE" to the line (first payment, or every one when recurring)
+- Affiliates (`App\Affiliates\Affiliates`, Settings → Affiliates `affiliates.*`, off by default; Billing → Affiliates
+  `AffiliateResource` + `AffiliateCommissionResource`, `AdminArea::Sales`; client `Pages\Affiliates`): `affiliates`
+  (one per client, `code`, own `commission_percent` or null, `active`, `clicks`), `clients.affiliate_id` (the referrer,
+  set once by `ClientSignup::register()` from the `gaiacp_ref` cookie that `TrackAffiliateLink` sets on a GET with
+  `?ref=`; never the affiliate's own address), `affiliate_commissions` (`CommissionStatus` pending / credited /
+  cancelled, unique `payment_id`, in the affiliate's currency). `Payment::created` calls `paymentRecorded()`, which after
+  the commit adds a commission for the first payment of a service (none before it, none standing for it) on its notice
+  lines without tax; a refund (`refund_of`) or a deleted (reversed) payment cancels a pending one. `creditDue()` (daily
+  `gaiacp:credit-affiliate-commissions`, 06:30) credits the ones past `available_on` through `ClientCredit::record()`
+  (`CreditType::Commission`) under a row lock; `hold_days` 0 credits at once. Bell: `affiliate.commission_earned`
 - Sale prices (`App\Models\Concerns\HasSale`: `sale_starts_on` / `sale_ends_on`, both days included, `onSale()`): a
   product's `prices.{cycle}.sale_cents` (`Product::salePriceFor()` / `orderPriceFor()`), a TLD's `sale_prices`
   (`{register_1y_cents: cents}`, `Tld::SALE_KINDS` only; `salePriceCents()` / `orderPriceCents()`); other currencies

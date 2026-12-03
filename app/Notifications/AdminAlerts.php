@@ -11,6 +11,7 @@ use App\Filament\Pages\PluginCatalogueEntry;
 use App\Filament\Pages\SystemHealth;
 use App\Filament\Pages\Updates;
 use App\Filament\Resources\ActivityLogs\ActivityLogResource;
+use App\Filament\Resources\AffiliateCommissions\AffiliateCommissionResource;
 use App\Filament\Resources\CancellationRequests\CancellationRequestResource;
 use App\Filament\Resources\Clients\ClientResource;
 use App\Filament\Resources\Invoices\InvoiceResource;
@@ -34,6 +35,7 @@ use App\Payments\PaymentMethods;
 use App\Plugins\PluginManager;
 use App\Providers\AppServiceProvider;
 use App\Push\WebPush;
+use App\Support\ActivityText;
 use App\Support\Money;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterval;
@@ -80,6 +82,7 @@ class AdminAlerts
         'lead.created' => AdminArea::Sales,
         'quote.accepted' => AdminArea::Sales,
         'quote.declined' => AdminArea::Sales,
+        'affiliate.commission_earned' => AdminArea::Sales,
         'server.down' => null,
         'server.up' => null,
         'server.cpu_high' => null,
@@ -271,6 +274,12 @@ class AdminAlerts
             'lead.follow_up' => self::lead($log),
             'lead.created' => self::newLead($log),
             'quote.accepted', 'quote.declined' => self::quote($log),
+            'affiliate.commission_earned' => [
+                __('Affiliate commission: :name', ['name' => $client]),
+                ActivityText::of($log),
+                'heroicon-o-user-group', 'info',
+                AffiliateCommissionResource::getUrl(panel: 'admin'),
+            ],
             'server.down' => [
                 __('Server :name is down', ['name' => self::serverName($log)]),
                 __('Reported by :service', ['service' => self::monitoringLabel($log)]),

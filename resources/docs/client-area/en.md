@@ -164,6 +164,14 @@ To use it, open an unpaid payment notice and press **Pay with credit**.
 <!-- endif -->
 <!-- endif -->
 
+<!-- if:affiliates -->
+## Affiliates
+
+**Affiliates** (under Billing) lets you earn by recommending us. Press **Join the affiliate program** to get your own link, and share it. When someone opens your link and signs up within the days shown there, they become a client you referred.
+
+For each client you referred, you earn the percentage shown on the page of the first payment of each service they order, without tax; renewals earn nothing. A commission first waits (**Waiting**), so that a payment refunded in that time cancels it, then it is added to your **Credit** and pays your own payment notices. The page also shows how many visits and sign-ups your link brought.
+<!-- endif -->
+
 <!-- if:orders -->
 ## Ordering
 

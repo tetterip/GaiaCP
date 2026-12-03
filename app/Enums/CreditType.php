@@ -20,6 +20,9 @@ enum CreditType: string implements HasColor, HasLabel
     /** Added or taken off by an admin. */
     case Adjustment = 'adjustment';
 
+    /** Paid in: an affiliate commission whose waiting days were over (App\Affiliates\Affiliates). */
+    case Commission = 'commission';
+
     public function getLabel(): string
     {
         return __(match ($this) {
@@ -27,13 +30,14 @@ enum CreditType: string implements HasColor, HasLabel
             self::Applied => 'Used for a payment',
             self::Refund => 'Returned to credit',
             self::Adjustment => 'Adjustment',
+            self::Commission => 'Affiliate commission',
         });
     }
 
     public function getColor(): string
     {
         return match ($this) {
-            self::Deposit, self::Refund => 'success',
+            self::Deposit, self::Refund, self::Commission => 'success',
             self::Applied => 'gray',
             self::Adjustment => 'warning',
         };

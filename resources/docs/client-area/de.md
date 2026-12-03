@@ -164,6 +164,14 @@ Um es zu verwenden, öffnen Sie eine unbezahlte Zahlungsaufforderung und klicken
 <!-- endif -->
 <!-- endif -->
 
+<!-- if:affiliates -->
+## Partner
+
+Mit **Partner** (unter Abrechnung) verdienen Sie, wenn Sie uns empfehlen. Klicken Sie auf **Dem Partnerprogramm beitreten**, um Ihren eigenen Link zu erhalten, und teilen Sie ihn. Wer Ihren Link öffnet und sich innerhalb der dort genannten Tage registriert, wird ein von Ihnen geworbener Kunde.
+
+Für jeden geworbenen Kunden verdienen Sie den auf der Seite genannten Prozentsatz der ersten Zahlung jedes Dienstes, den er bestellt, ohne Steuer; Verlängerungen bringen nichts. Eine Provision wartet zuerst (**Wartend**), damit eine in dieser Zeit erstattete Zahlung sie storniert, dann wird sie Ihrem **Guthaben** gutgeschrieben und bezahlt Ihre eigenen Zahlungsaufforderungen. Die Seite zeigt auch, wie viele Besuche und Registrierungen Ihr Link gebracht hat.
+<!-- endif -->
+
 <!-- if:orders -->
 ## Bestellen
 
