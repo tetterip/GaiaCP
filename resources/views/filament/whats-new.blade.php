@@ -45,6 +45,15 @@
         .dark .gcp-wn-eyebrow { color: var(--primary-400); }
         .gcp-wn-text { margin-top: 0.375rem; font-size: 0.9375rem; line-height: 1.55; color: var(--gray-700); }
         .dark .gcp-wn-text { color: var(--gray-200); }
+        /* The usage statistics question, for an install nobody answered for (App\Http\Controllers\Admin\UsageStatisticsAnswerController) */
+        .gcp-wn-ask { margin-top: 1rem; padding: .75rem .875rem; border-radius: .75rem; border: 1px solid var(--gray-200); font-size: .8125rem; line-height: 1.5; }
+        .dark .gcp-wn-ask { border-color: rgb(255 255 255 / .1); }
+        .gcp-wn-ask-title { font-weight: 600; }
+        .gcp-wn-ask-text { margin-top: .25rem; color: var(--gray-600); }
+        .dark .gcp-wn-ask-text { color: var(--gray-300); }
+        .gcp-wn-ask-sent { display: inline-block; margin-top: .375rem; color: var(--primary-600); text-decoration: underline; }
+        .dark .gcp-wn-ask-sent { color: var(--primary-400); }
+        .gcp-wn-ask-buttons { display: flex; justify-content: flex-end; gap: .5rem; margin-top: .5rem; }
         .gcp-wn-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.5rem; margin-top: 1.25rem; }
     </style>
 
@@ -69,6 +78,25 @@
                 <div class="gcp-wn-body">
                     <p class="gcp-wn-eyebrow">{{ __("What's new") }}</p>
                     <p class="gcp-wn-text">{{ $news['summary'] }}</p>
+
+                    @if (\App\Support\UsageStatistics::asksNow())
+                        {{-- The usage statistics question, for an install nobody answered for (App\Http\Controllers\Admin\UsageStatisticsAnswerController) --}}
+                        <form class="gcp-wn-ask" method="post" action="{{ route('filament.admin.usage-statistics') }}">
+                            @csrf
+                            <p class="gcp-wn-ask-title">{{ __('Share anonymous usage statistics?') }}</p>
+                            <p class="gcp-wn-ask-text">{{ __('Once a week, to gaiacp.digital, where the totals of all installs are public: versions, language, country, currency, the bundled plugins that are on and counts as ranges. Never a domain, address, email, name or amount.') }}</p>
+                            {{-- A link, not the JSON itself: this window is on every page, and working it out takes queries --}}
+                            <a class="gcp-wn-ask-sent" href="{{ \App\Filament\Clusters\Settings\Pages\UsageStatisticsSettings::getUrl() }}">{{ __('What is sent') }}</a>
+                            <div class="gcp-wn-ask-buttons">
+                                <x-filament::button type="submit" name="share" value="0" color="gray" size="xs" outlined>
+                                    {{ __('No, thanks') }}
+                                </x-filament::button>
+                                <x-filament::button type="submit" name="share" value="1" size="xs">
+                                    {{ __('Yes, share') }}
+                                </x-filament::button>
+                            </div>
+                        </form>
+                    @endif
 
                     <div class="gcp-wn-foot">
                         <x-filament::button color="gray" size="sm" outlined tag="a" :href="WhatsNew::notesUrl()" target="_blank" rel="noopener">

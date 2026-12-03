@@ -44,6 +44,7 @@ class SchedulerMonitor
         'gaiacp:prune-logs',
         'gaiacp:check-plugin-catalogue',
         'gaiacp:check-for-update',
+        'gaiacp:usage-statistics',
     ];
 
     public function heartbeat(): void

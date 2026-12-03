@@ -70,6 +70,11 @@
         .errors { border: 1px solid #fecdca; background: #fef3f2; color: var(--red); border-radius: 12px; padding: 10px 14px; margin-bottom: 18px; font-size: 14px; }
         .errors ul { margin: 0; padding-left: 18px; }
         code.cron { display: block; padding: 12px 14px; background: var(--soft); border: 1px solid var(--line); border-radius: 12px; font-size: 13px; overflow-wrap: anywhere; }
+        label.check { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+        label.check input { width: 18px; height: 18px; margin: 0; padding: 0; flex: none; accent-color: var(--accent); box-shadow: none; }
+        details.sent { margin-top: 10px; font-size: 13px; }
+        details.sent summary { cursor: pointer; color: var(--accent); }
+        details.sent pre { margin: 8px 0 0; padding: 12px 14px; background: var(--soft); border: 1px solid var(--line); border-radius: 12px; font-size: 12px; line-height: 1.5; overflow-x: auto; }
         @media (max-width: 480px) { .row { grid-template-columns: 1fr; } .card { padding: 22px 18px; border-radius: 18px; } ol.steps li:not(.on) { padding-right: 4px; font-size: 0; } }
         @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
     </style>
