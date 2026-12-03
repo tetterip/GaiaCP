@@ -63,6 +63,8 @@ Every release of GaiaCP, newest first. The version number is in the `VERSION` fi
   `PleskClient` repeats an element given a list of plain values.
 - Plugin API: new optional `App\Provisioning\ManagesWordPress` for server panels, with `WordPressSite`,
   `WordPressInstall` and `WpToolkit`. The module log now masks a response's `Location` header.
+- The Search button of the domain search (and Look up on WHOIS) shows a spinner instead of its magnifier while it
+  searches; the search boxes on the home pages show it too until the results open.
 - The admin's sidebar folds to its icons on a computer: the arrow by the logo folds and unfolds it, pointing at an
   icon shows its name, and a count (pending orders, leads to contact…) shows as a dot. The browser remembers the
   choice. Looks right in the Gaia, Flat and Glass themes, light and dark; phones keep the drawer.
