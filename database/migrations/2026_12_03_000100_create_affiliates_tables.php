@@ -47,7 +47,9 @@ return new class extends Migration
     {
         Schema::dropIfExists('affiliate_commissions');
         Schema::table('clients', function (Blueprint $table) {
-            $table->dropConstrainedForeignId('affiliate_id');
+            $table->dropForeign(['affiliate_id']);
+            $table->dropIndex(['affiliate_id']);
+            $table->dropColumn('affiliate_id');
         });
         Schema::dropIfExists('affiliates');
     }
