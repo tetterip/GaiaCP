@@ -4493,5 +4493,21 @@
     "WordPress in the client area": "WordPress dans l'espace client",
     "Client area links inside cPanel": "Liens vers l'espace client dans cPanel",
     "Free SSL on HestiaCP": "SSL gratuit sur HestiaCP",
-    "A sidebar that folds": "Une barre latérale repliable"
+    "A sidebar that folds": "Une barre latérale repliable",
+    "Exactly this, from this install today. The ID is random, made only to count each install once.": "Exactement ceci, depuis cette installation aujourd'hui. L'ID est aléatoire et sert uniquement à compter chaque installation une fois.",
+    "Last sent on :date.": "Envoyées pour la dernière fois le :date.",
+    "No, thanks": "Non, merci",
+    "Once a week GaiaCP sends the numbers below to gaiacp.digital, where the totals of all installs are public. They show how many installs are active and which versions, languages and plugins matter, so the work goes where it helps. No domain, address, email, name or amount is ever sent, and counts are sent as ranges.": "Une fois par semaine, GaiaCP envoie les données ci-dessous à gaiacp.digital, où les totaux de toutes les installations sont publics. Elles montrent combien d'installations sont actives et quelles versions, langues et extensions comptent, pour que le travail aille là où il aide. Aucun domaine, adresse, email, nom ou montant n'est jamais envoyé, et les nombres sont envoyés sous forme de tranches.",
+    "Once a week, to gaiacp.digital, where the totals of all installs are public: versions, language, country, currency, the bundled plugins that are on and counts as ranges. Never a domain, address, email, name or amount.": "Une fois par semaine, à gaiacp.digital, où les totaux de toutes les installations sont publics : versions, langue, pays, devise, les extensions intégrées actives et des nombres en tranches. Jamais un domaine, une adresse, un email, un nom ou un montant.",
+    "Once a week, to gaiacp.digital, where the totals of all installs are public: versions, language, country, currency, the bundled plugins that are on and counts as ranges. Never a domain, address, email, name or amount. You can change this any time under Settings → System → Usage statistics.": "Une fois par semaine, à gaiacp.digital, où les totaux de toutes les installations sont publics : versions, langue, pays, devise, les extensions intégrées actives et des nombres en tranches. Jamais un domaine, une adresse, un email, un nom ou un montant. Vous pouvez le changer à tout moment dans Paramètres → Système → Statistiques d'utilisation.",
+    "Share anonymous numbers about this install once a week, to help GaiaCP.": "Partager chaque semaine des chiffres anonymes sur cette installation, pour aider GaiaCP.",
+    "Share anonymous usage statistics": "Partager des statistiques d'utilisation anonymes",
+    "Share anonymous usage statistics?": "Partager des statistiques d'utilisation anonymes ?",
+    "Thank you! Usage statistics are shared once a week.": "Merci ! Les statistiques d'utilisation sont partagées une fois par semaine.",
+    "The public statistics of all installs": "Les statistiques publiques de toutes les installations",
+    "Usage statistics": "Statistiques d'utilisation",
+    "Usage statistics are not shared.": "Les statistiques d'utilisation ne sont pas partagées.",
+    "What is sent": "Ce qui est envoyé",
+    "You can change this under Settings → System → Usage statistics.": "Vous pouvez le changer dans Paramètres → Système → Statistiques d'utilisation.",
+    "Yes, share": "Oui, partager"
 }

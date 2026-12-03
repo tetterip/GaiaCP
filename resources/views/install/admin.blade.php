@@ -63,6 +63,18 @@
             })();
         </script>
 
+        @if ($statistics !== null)
+            <fieldset>
+                <legend>{{ __('Usage statistics') }}</legend>
+                <label class="check"><input type="checkbox" name="usage_statistics" value="1" @checked(old('usage_statistics', $errors->any() ? null : '1'))> {{ __('Share anonymous usage statistics') }}</label>
+                <div class="hint">{{ __('Once a week, to gaiacp.digital, where the totals of all installs are public: versions, language, country, currency, the bundled plugins that are on and counts as ranges. Never a domain, address, email, name or amount. You can change this any time under Settings → System → Usage statistics.') }}</div>
+                <details class="sent">
+                    <summary>{{ __('What is sent') }}</summary>
+                    <pre>{{ $statistics }}</pre>
+                </details>
+            </fieldset>
+        @endif
+
         @if ($hasAdmins)
             <p class="hint">{{ __('This database already has admins: log in with one of them.') }}</p>
         @else

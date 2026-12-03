@@ -154,6 +154,12 @@ if (config('gaiacp.backups.enabled')) {
 }
 
 // Settings → Automation → Ping URL: tells a monitoring service outside GaiaCP that cron runs (nothing to do without one)
+// Anonymous usage statistics, once a week when an admin agreed (App\Support\UsageStatistics)
+Schedule::command('gaiacp:usage-statistics')
+    ->dailyAt('05:55')
+    ->withoutOverlapping(60)
+    ->onOneServer();
+
 Schedule::command('gaiacp:heartbeat')
     ->everyFiveMinutes()
     ->withoutOverlapping(15)
