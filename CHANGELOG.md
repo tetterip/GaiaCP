@@ -25,6 +25,8 @@ Every release of GaiaCP, newest first. The version number is in the `VERSION` fi
   public. Never a domain, address, email, name or amount; the page shows exactly what is sent. The installer asks (the
   box is ticked), an existing install is asked once in What's new, and `GAIACP_USAGE_STATISTICS=false` turns it off for
   good. `php artisan gaiacp:usage-statistics --dry-run` shows what would be sent.
+- The admin sidebar folded to its icons lines up with the top bar above it (it was a few pixels wider), and Glass
+  gives it its slightly wider rail as intended.
 
 ## [0.14.0] - 2026-11-30
 
