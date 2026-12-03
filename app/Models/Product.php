@@ -11,6 +11,7 @@ use App\Models\Concerns\StoresTimesInUtc;
 use App\Support\Currencies;
 use App\Support\Locales;
 use App\Support\OrderableProducts;
+use App\Support\PageImages;
 use Database\Factories\ProductFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -35,7 +36,8 @@ use Illuminate\Support\Str;
  * The order page lists it in its group (product_group_id, Settings → Product groups) with its icon (App\Support\ProductIcons)
  * and its `features` ({feature key: value}), the values of its group's compare table; `popular` adds a badge there, and
  * so do its visible tags (Settings → Product tags, badges()). Its `color` (one of ProductTag::COLORS, optional) colours its
- * name, icon, buttons and check marks there (orderColor()).
+ * name, icon, buttons and check marks there (orderColor()). Its `image` (optional, uploaded by the admin and kept like the
+ * pictures of Support → Pages, App\Support\PageImages) shows at the top of its card there and on its own page (imageUrl()).
  *
  * `stock` (Quantity available) is how many more can be ordered, null = unlimited: PlaceOrder takes one for each item and
  * CancelOrder puts it back; clients can't order it at 0 (Out of stock on the order pages), admins still can. `client_limit`
@@ -61,7 +63,7 @@ use Illuminate\Support\Str;
  * @property array<string, ?string>|null $page_texts
  * @property array<string, array<string, array{price_cents?: int|null, setup_cents?: int|null}>>|null $currency_prices
  */
-#[Fillable(['name', 'type', 'product_group_id', 'addon', 'description', 'icon', 'features', 'popular', 'color', 'prices', 'currency_prices', 'currency', 'billing_cycle', 'package', 'reseller', 'reseller_acl', 'hidden', 'retired', 'client_visible', 'stock', 'client_limit', 'auto_setup', 'sale_starts_on', 'sale_ends_on', 'names', 'descriptions', 'slug', 'page', 'page_titles', 'page_descriptions', 'page_texts'])]
+#[Fillable(['name', 'type', 'product_group_id', 'addon', 'description', 'icon', 'image', 'features', 'popular', 'color', 'prices', 'currency_prices', 'currency', 'billing_cycle', 'package', 'reseller', 'reseller_acl', 'hidden', 'retired', 'client_visible', 'stock', 'client_limit', 'auto_setup', 'sale_starts_on', 'sale_ends_on', 'names', 'descriptions', 'slug', 'page', 'page_titles', 'page_descriptions', 'page_texts'])]
 class Product extends Model
 {
     /** @use HasFactory<ProductFactory> */
@@ -200,6 +202,12 @@ class Product extends Model
     public function orderColor(): ?string
     {
         return array_key_exists((string) $this->color, ProductTag::COLORS) ? (string) $this->color : null;
+    }
+
+    /** The address of its own picture for the order pages, or null when it has none (or the file is gone). */
+    public function imageUrl(): ?string
+    {
+        return PageImages::url($this->image);
     }
 
     /** Its value for one of its group's features (a row of the compare table), or null. */

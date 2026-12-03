@@ -4510,6 +4510,8 @@
     "What is sent": "Ne gönderilir",
     "You can change this under Settings → System → Usage statistics.": "Bunu Ayarlar → Sistem → Kullanım istatistikleri altında değiştirebilirsiniz.",
     "Yes, share": "Evet, paylaş",
+    "Image": "Görsel",
+    "Your own picture at the top of its card on the order pages and the public home page, and on its own page. A wide picture works best, about 600 × 300 pixels. PNG, JPEG, GIF or WebP, up to 5 MB.": "Sipariş sayfalarında ve herkese açık ana sayfada kartının üstünde ve kendi sayfasında kendi görseliniz. Geniş bir görsel en iyisidir, yaklaşık 600 × 300 piksel. PNG, JPEG, GIF veya WebP, en fazla 5 MB.",
     "Reseller account": "Bayi hesabı",
     "Reseller privileges": "Bayi yetkileri",
     "What the reseller account is made from: its own package on cPanel, a reseller plan on Plesk, a reseller package on DirectAdmin.": "Bayi hesabının neyden oluşturulduğu: cPanel'de kendi paketi, Plesk'te bir bayi planı, DirectAdmin'de bir bayi paketi.",

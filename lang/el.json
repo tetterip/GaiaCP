@@ -4510,6 +4510,8 @@
     "What is sent": "Τι στέλνεται",
     "You can change this under Settings → System → Usage statistics.": "Μπορείτε να το αλλάξετε στις Ρυθμίσεις → Σύστημα → Στατιστικά χρήσης.",
     "Yes, share": "Ναι, να στέλνονται",
+    "Image": "Εικόνα",
+    "Your own picture at the top of its card on the order pages and the public home page, and on its own page. A wide picture works best, about 600 × 300 pixels. PNG, JPEG, GIF or WebP, up to 5 MB.": "Δική σας εικόνα στο πάνω μέρος της κάρτας του στις σελίδες παραγγελίας και στη δημόσια αρχική σελίδα, και στη δική του σελίδα. Ταιριάζει καλύτερα μια φαρδιά εικόνα, περίπου 600 × 300 pixels. PNG, JPEG, GIF ή WebP, έως 5 MB.",
     "Reseller account": "Λογαριασμός reseller",
     "Reseller privileges": "Δικαιώματα reseller",
     "What the reseller account is made from: its own package on cPanel, a reseller plan on Plesk, a reseller package on DirectAdmin.": "Από αυτό φτιάχνεται ο λογαριασμός reseller: το δικό του πακέτο στο cPanel, ένα reseller plan στο Plesk, ένα reseller package στο DirectAdmin.",

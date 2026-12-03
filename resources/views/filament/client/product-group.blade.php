@@ -24,7 +24,10 @@
             <div class="gcp-public-cards">
                 @foreach ($products as $product)
                     <div class="gcp-card gcp-public-product" @if ($product['color']) data-gcp-color="{{ $product['color'] }}" @endif>
-                        <h2 class="gcp-public-product-name">{!! ProductIcons::svg($product['icon']) !!}@if ($product['page'])<a {{ \Filament\Support\generate_href_html($product['page']) }}>{{ $product['name'] }}</a>@else<span>{{ $product['name'] }}</span>@endif@include('filament.client.product-badges', ['soldOut' => $product['sold_out'] ?? false, 'sale' => $product['sale'], 'popular' => $product['popular'], 'badges' => $product['badges']])</h2>
+                        @if ($product['image'])
+                            <img class="gcp-public-product-image" src="{{ $product['image'] }}" alt="" loading="lazy">
+                        @endif
+                        <h2 class="gcp-public-product-name">{!! $product['image'] ? '' : ProductIcons::svg($product['icon']) !!}@if ($product['page'])<a {{ \Filament\Support\generate_href_html($product['page']) }}>{{ $product['name'] }}</a>@else<span>{{ $product['name'] }}</span>@endif@include('filament.client.product-badges', ['soldOut' => $product['sold_out'] ?? false, 'sale' => $product['sale'], 'popular' => $product['popular'], 'badges' => $product['badges']])</h2>
                         <div class="gcp-public-product-price">
                             @foreach ($product['price'] as $line)
                                 <div @class(['gcp-public-price-main' => $loop->first, 'gcp-home-note' => ! $loop->first])>{{ $line }}</div>

@@ -4510,6 +4510,8 @@
     "What is sent": "Cosa viene inviato",
     "You can change this under Settings → System → Usage statistics.": "Puoi cambiarlo in Impostazioni → Sistema → Statistiche di utilizzo.",
     "Yes, share": "Sì, condividi",
+    "Image": "Immagine",
+    "Your own picture at the top of its card on the order pages and the public home page, and on its own page. A wide picture works best, about 600 × 300 pixels. PNG, JPEG, GIF or WebP, up to 5 MB.": "La tua immagine in cima alla sua scheda nelle pagine d’ordine e nella home page pubblica, e nella sua pagina. Funziona meglio un’immagine larga, circa 600 × 300 pixel. PNG, JPEG, GIF o WebP, fino a 5 MB.",
     "Reseller account": "Account rivenditore",
     "Reseller privileges": "Privilegi del rivenditore",
     "What the reseller account is made from: its own package on cPanel, a reseller plan on Plesk, a reseller package on DirectAdmin.": "Da cosa viene creato l'account rivenditore: il suo pacchetto su cPanel, un piano rivenditore su Plesk, un pacchetto rivenditore su DirectAdmin.",

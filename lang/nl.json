@@ -4510,6 +4510,8 @@
     "What is sent": "Wat er wordt verzonden",
     "You can change this under Settings → System → Usage statistics.": "U kunt dit wijzigen onder Instellingen → Systeem → Gebruiksstatistieken.",
     "Yes, share": "Ja, delen",
+    "Image": "Afbeelding",
+    "Your own picture at the top of its card on the order pages and the public home page, and on its own page. A wide picture works best, about 600 × 300 pixels. PNG, JPEG, GIF or WebP, up to 5 MB.": "Uw eigen afbeelding bovenaan de kaart op de bestelpagina’s en de openbare startpagina, en op de eigen pagina. Een brede afbeelding werkt het best, ongeveer 600 × 300 pixels. PNG, JPEG, GIF of WebP, tot 5 MB.",
     "Reseller account": "Reselleraccount",
     "Reseller privileges": "Resellerrechten",
     "What the reseller account is made from: its own package on cPanel, a reseller plan on Plesk, a reseller package on DirectAdmin.": "Waarvan het reselleraccount wordt gemaakt: een eigen pakket bij cPanel, een resellerplan bij Plesk, een resellerpakket bij DirectAdmin.",
