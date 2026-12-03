@@ -6,6 +6,7 @@ use App\Install\Installer;
 use App\Support\Currencies;
 use App\Support\Health\Status;
 use App\Support\Region;
+use App\Support\UsageStatistics;
 use App\Support\Version;
 use DateTimeZone;
 use Illuminate\Console\Attributes\Description;
@@ -23,7 +24,8 @@ use Symfony\Component\Intl\Countries;
     {--company= : Your business name} {--company-email=} {--url= : The address of the panel, e.g. https://billing.example.com}
     {--timezone= : e.g. Europe/Athens (default UTC)} {--date-format= : d/m/Y, d.m.Y, d-m-Y, m/d/Y or Y-m-d}
     {--country= : The country new clients start in (ISO code, e.g. GR)} {--currency= : The base currency (default EUR)}
-    {--admin-name=} {--admin-email=} {--admin-password=}')]
+    {--admin-name=} {--admin-email=} {--admin-password=}
+    {--usage-statistics : Share anonymous usage statistics (asked when interactive)} {--no-usage-statistics : Don\'t share them}')]
 #[Description('Set up a new GaiaCP: check the server, write .env, create the tables and the first admin (the same as /install)')]
 class Install extends Command
 {
@@ -114,6 +116,8 @@ class Install extends Command
             $installer->createAdmin($name, $email, $password);
         }
 
+        $this->askUsageStatistics();
+
         $installer->finish();
 
         $this->newLine();
@@ -122,6 +126,28 @@ class Install extends Command
         $this->line('  '.$installer->cronLine());
 
         return self::SUCCESS;
+    }
+
+    /**
+     * Anonymous usage statistics: the option, else the question (yes by default). With --no-interaction and neither
+     * option nobody answered, so nothing is sent until a super admin answers in the panel (What's new, or Settings).
+     */
+    private function askUsageStatistics(): void
+    {
+        if (! UsageStatistics::allowed()) {
+            return;
+        }
+
+        $share = match (true) {
+            (bool) $this->option('no-usage-statistics') => false,
+            (bool) $this->option('usage-statistics') => true,
+            $this->input->isInteractive() => $this->confirm('Share anonymous usage statistics once a week (versions, language, country, plugins and counts as ranges; never domains, emails or amounts)? See them with php artisan gaiacp:usage-statistics --dry-run', true),
+            default => null,
+        };
+
+        if ($share !== null) {
+            UsageStatistics::answer($share);
+        }
     }
 
     /** The option when given, else the answer (or, with --no-interaction, the default). */
