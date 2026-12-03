@@ -5,6 +5,9 @@ Every release of GaiaCP, newest first. The version number is in the `VERSION` fi
 
 ## [Unreleased]
 
+- **Product images:** upload your own picture for a product (its Order page section, Image). It shows at the top of its
+  order card, its card on the public home page and its group's page, and on its own page, in place of the icon.
+
 ## [0.14.0] - 2026-11-30
 
 - Security: a client's WordPress list (and Log in to WordPress) no longer includes a site on a subdomain that is another

@@ -4493,5 +4493,7 @@
     "WordPress in the client area": "WordPress in het klantengedeelte",
     "Client area links inside cPanel": "Links naar het klantengedeelte in cPanel",
     "Free SSL on HestiaCP": "Gratis SSL op HestiaCP",
-    "A sidebar that folds": "Een inklapbare zijbalk"
+    "A sidebar that folds": "Een inklapbare zijbalk",
+    "Image": "Afbeelding",
+    "Your own picture at the top of its card on the order pages and the public home page, and on its own page. A wide picture works best, about 600 × 300 pixels. PNG, JPEG, GIF or WebP, up to 5 MB.": "Uw eigen afbeelding bovenaan de kaart op de bestelpagina’s en de openbare startpagina, en op de eigen pagina. Een brede afbeelding werkt het best, ongeveer 600 × 300 pixels. PNG, JPEG, GIF of WebP, tot 5 MB."
 }

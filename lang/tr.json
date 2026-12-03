@@ -4493,5 +4493,7 @@
     "WordPress in the client area": "Müşteri alanında WordPress",
     "Client area links inside cPanel": "cPanel içinde müşteri alanı bağlantıları",
     "Free SSL on HestiaCP": "HestiaCP'de ücretsiz SSL",
-    "A sidebar that folds": "Katlanabilen bir kenar çubuğu"
+    "A sidebar that folds": "Katlanabilen bir kenar çubuğu",
+    "Image": "Görsel",
+    "Your own picture at the top of its card on the order pages and the public home page, and on its own page. A wide picture works best, about 600 × 300 pixels. PNG, JPEG, GIF or WebP, up to 5 MB.": "Sipariş sayfalarında ve herkese açık ana sayfada kartının üstünde ve kendi sayfasında kendi görseliniz. Geniş bir görsel en iyisidir, yaklaşık 600 × 300 piksel. PNG, JPEG, GIF veya WebP, en fazla 5 MB."
 }

@@ -4493,5 +4493,7 @@
     "WordPress in the client area": "WordPress στην περιοχή πελατών",
     "Client area links inside cPanel": "Σύνδεσμοι της περιοχής πελατών μέσα στο cPanel",
     "Free SSL on HestiaCP": "Δωρεάν SSL στο HestiaCP",
-    "A sidebar that folds": "Πλαϊνό μενού που κλείνει"
+    "A sidebar that folds": "Πλαϊνό μενού που κλείνει",
+    "Image": "Εικόνα",
+    "Your own picture at the top of its card on the order pages and the public home page, and on its own page. A wide picture works best, about 600 × 300 pixels. PNG, JPEG, GIF or WebP, up to 5 MB.": "Δική σας εικόνα στο πάνω μέρος της κάρτας του στις σελίδες παραγγελίας και στη δημόσια αρχική σελίδα, και στη δική του σελίδα. Ταιριάζει καλύτερα μια φαρδιά εικόνα, περίπου 600 × 300 pixels. PNG, JPEG, GIF ή WebP, έως 5 MB."
 }

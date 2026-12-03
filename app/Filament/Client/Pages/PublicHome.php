@@ -89,6 +89,7 @@ class PublicHome extends Page
                 'products' => $group['products']->map(fn (Product $product) => [
                     'name' => $product->localName(),
                     'icon' => $product->icon ?? $group['icon'],
+                    'image' => $product->imageUrl(),
                     'sale' => $product->onSale(),
                     'sold_out' => ! $product->inStock(),
                     'popular' => $product->popular,

@@ -72,6 +72,10 @@ check marks, Popular badge and buttons take it, and its card gets a line in it a
 circle) keeps the client area's colour. A different colour per package helps clients tell them apart; tags and the
 Sale badge keep their own colours.
 
+Upload an **Image** for a product (its Order page section) to show your own picture at the top of its order card, its
+card on the public home page and its group's page, and on its own page; it takes the icon's place there. A wide picture
+works best (about 600 × 300 pixels); PNG, JPEG, GIF or WebP up to 5 MB. Without one, the icon shows as before.
+
 ## Product tags
 
 Settings → **Product tags** holds your own labels: New, SSD, Legacy plan. Each has a name per language, a colour and a

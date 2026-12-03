@@ -4493,5 +4493,7 @@
     "WordPress in the client area": "WordPress en el área de clientes",
     "Client area links inside cPanel": "Enlaces al área de clientes dentro de cPanel",
     "Free SSL on HestiaCP": "SSL gratuito en HestiaCP",
-    "A sidebar that folds": "Una barra lateral plegable"
+    "A sidebar that folds": "Una barra lateral plegable",
+    "Image": "Imagen",
+    "Your own picture at the top of its card on the order pages and the public home page, and on its own page. A wide picture works best, about 600 × 300 pixels. PNG, JPEG, GIF or WebP, up to 5 MB.": "Su propia imagen en la parte superior de su tarjeta en las páginas de pedido y en la página de inicio pública, y en su propia página. Funciona mejor una imagen ancha, de unos 600 × 300 píxeles. PNG, JPEG, GIF o WebP, hasta 5 MB."
 }

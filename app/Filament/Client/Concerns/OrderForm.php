@@ -282,7 +282,8 @@ trait OrderForm
 
     /**
      * A card's name with its icon before it, and a product's badges after it (Sale, Popular, its visible tags); a product's
-     * colour (data-gcp-color) colours the name, the icon and the card's border.
+     * colour (data-gcp-color) colours the name, the icon and the card's border. A product's own image goes above the
+     * name, in place of the icon.
      */
     private static function cardLabel(?string $icon, string $name, ?Product $product = null): HtmlString
     {
@@ -290,7 +291,10 @@ trait OrderForm
 
         $color = $product?->orderColor();
 
-        return new HtmlString('<span class="gcp-card-name"'.($color ? ' data-gcp-color="'.$color.'"' : '').'>'.ProductIcons::svg($icon).'<span>'.e($name).'</span>'.$badge.'</span>');
+        $image = $product?->imageUrl();
+        $picture = $image === null ? ProductIcons::svg($icon) : '<img class="gcp-card-image" src="'.e($image).'" alt="" loading="lazy">';
+
+        return new HtmlString('<span class="gcp-card-name"'.($color ? ' data-gcp-color="'.$color.'"' : '').'>'.$picture.'<span>'.e($name).'</span>'.$badge.'</span>');
     }
 
     /** @param  array{key: string, description: ?string, products: Collection<int, Product>}  $group */

@@ -16,9 +16,12 @@ use App\Models\ProductGroup;
 use App\Models\Registrar;
 use App\Models\User;
 use App\Support\OrderCatalogue;
+use App\Support\PageImages;
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -244,5 +247,46 @@ class ProductGroupsTest extends TestCase
         // Deleting a group keeps its products, under Other
         Livewire::test(ManageProductGroups::class)->callAction(TestAction::make('delete')->table($group));
         $this->assertNull($this->basic->fresh()->product_group_id);
+    }
+
+    public function test_the_admin_uploads_a_product_image(): void
+    {
+        Storage::fake(PageImages::DISK);
+        Filament::setCurrentPanel('admin');
+        $this->actingAs(User::query()->where('email', 'admin@example.com')->first());
+
+        Livewire::test(EditProduct::class, ['record' => $this->basic->getRouteKey()])
+            ->fillForm(['image' => UploadedFile::fake()->image('basic.png', 600, 300)])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertNotNull($this->basic->fresh()->imageUrl());
+
+        // A picture that is not one (an SVG can carry scripts) is refused
+        Livewire::test(EditProduct::class, ['record' => $this->pro->getRouteKey()])
+            ->fillForm(['image' => UploadedFile::fake()->create('evil.svg', 1, 'image/svg+xml')])
+            ->call('save')
+            ->assertHasFormErrors(['image']);
+        $this->assertNull($this->pro->fresh()->image);
+    }
+
+    public function test_a_products_image_takes_the_icons_place_on_its_cards(): void
+    {
+        Storage::fake(PageImages::DISK);
+        config(['gaiacp.public_area.home' => true, 'gaiacp.client_area.public_orders' => true]);
+        $this->basic->update(['image' => PageImages::store(UploadedFile::fake()->image('basic.png', 600, 300))]);
+        $url = $this->basic->imageUrl();
+
+        $this->get('/')->assertOk()
+            ->assertSee('<img class="gcp-public-product-image" src="'.$url.'"', false)
+            // Alpha Pro keeps its group's icon
+            ->assertSee('gcp-product-icon', false);
+        $this->get($url)->assertOk();
+        $this->page(group: 'shared-hosting')->assertSee('<img class="gcp-card-image" src="'.e($url).'"', false);
+
+        // A file that is gone shows the icon again
+        Storage::disk(PageImages::DISK)->delete($this->basic->image);
+        $this->assertNull($this->basic->fresh()->imageUrl());
+        $this->page(group: 'shared-hosting')->assertDontSee('gcp-card-image', false);
     }
 }

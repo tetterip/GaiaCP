@@ -15,7 +15,10 @@
     @endif
 
     <section class="gcp-card gcp-public-hero" @if ($product->orderColor()) data-gcp-color="{{ $product->orderColor() }}" @endif>
-        <h1 class="gcp-public-title">{!! ProductIcons::svg($product->icon ?? $product->group->icon) !!} {{ $product->pageTitle() }}</h1>
+        @if ($product->imageUrl())
+            <img class="gcp-public-product-image gcp-public-hero-image" src="{{ $product->imageUrl() }}" alt="" loading="lazy">
+        @endif
+        <h1 class="gcp-public-title">{!! $product->imageUrl() ? '' : ProductIcons::svg($product->icon ?? $product->group?->icon) !!} {{ $product->pageTitle() }}</h1>
         @include('filament.client.product-badges', ['soldOut' => ! $product->inStock(), 'sale' => $product->onSale(), 'popular' => $product->popular, 'badges' => $product->badges()])
         @if (filled($description))
             <p class="gcp-public-text" style="white-space: pre-line">{{ strip_tags($description) }}</p>
