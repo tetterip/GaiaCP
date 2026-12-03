@@ -142,7 +142,7 @@ class ServiceLifecycleActions
             ->icon(Heroicon::OutlinedArrowsUpDown)
             ->visible(fn (Service $record) => $record->type->needsServer() && in_array($record->status, [ServiceStatus::Active, ServiceStatus::Suspended], true))
             ->schema([
-                PackageSelect::make(fn (Service $record) => $record->server_id)
+                PackageSelect::make(fn (Service $record) => $record->server_id, reseller: fn (Service $record) => $record->reseller)
                     ->required()
                     ->default(fn (Service $record) => $record->package)
                     ->helperText(__('Suggestions come from the server. The price is not changed; edit it on the service if needed.')),

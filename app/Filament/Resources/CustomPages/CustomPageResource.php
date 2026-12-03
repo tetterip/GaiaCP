@@ -7,6 +7,7 @@ use App\Filament\Client\Pages\CustomPageView;
 use App\Filament\Clusters\Settings\Pages\MenuSettings;
 use App\Filament\Concerns\LimitedToAdminArea;
 use App\Filament\Concerns\TranslatesResourceLabels;
+use App\Filament\Forms\PageImageUpload;
 use App\Filament\Resources\CustomPages\Pages\CreateCustomPage;
 use App\Filament\Resources\CustomPages\Pages\EditCustomPage;
 use App\Filament\Resources\CustomPages\Pages\ListCustomPages;
@@ -18,7 +19,6 @@ use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
-use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -34,7 +34,6 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\HtmlString;
-use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use UnitEnum;
 
 /**
@@ -109,28 +108,10 @@ class CustomPageResource extends Resource
                         ->alphaDash()
                         ->unique(ignoreRecord: true)
                         ->helperText(__('Empty: made from the title.')),
-                    FileUpload::make('image')
+                    PageImageUpload::make()
                         ->label('Featured image')
-                        ->image()
-                        ->disk(PageImages::DISK)
-                        ->directory(PageImages::FOLDER)
-                        ->visibility('public')
-                        ->acceptedFileTypes(PageImages::TYPES)
-                        ->maxSize(PageImages::MAX_KB)
-                        ->imagePreviewHeight('160')
                         ->columnSpanFull()
-                        ->helperText(__('Shown above the text, and as the picture when the page is shared (Facebook, Viber, Slack…). About 1200 × 630 pixels works best.'))
-                        ->saveUploadedFileUsing(fn (TemporaryUploadedFile $file) => PageImages::store($file))
-                        // The preview comes through the page images route, so it shows without storage:link
-                        ->getUploadedFileUsing(function (FileUpload $component, string $file, string|array|null $storedFileNames): ?array {
-                            $uploaded = $component->getUploadedFile($file, $storedFileNames);
-
-                            if ($uploaded !== null) {
-                                $uploaded['url'] = PageImages::url($file) ?? $uploaded['url'];
-                            }
-
-                            return $uploaded;
-                        }),
+                        ->helperText(__('Shown above the text, and as the picture when the page is shared (Facebook, Viber, Slack…). About 1200 × 630 pixels works best.')),
                 ]),
             self::texts(),
         ]);

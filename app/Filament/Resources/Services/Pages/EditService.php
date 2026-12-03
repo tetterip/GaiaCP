@@ -83,11 +83,15 @@ class EditService extends EditRecord
         /** @var Service $service */
         $service = $this->getRecord();
         $package = trim((string) ($this->data['package'] ?? ''));
+        // A reseller's new privilege list is set on the panel with its package
+        $acl = $service->reseller && array_key_exists('reseller_acl', $this->data) ? (filled($this->data['reseller_acl']) ? (string) $this->data['reseller_acl'] : null) : $service->reseller_acl;
 
-        if (! self::setsPackageOnServer($service) || $package === '' || $package === $service->package
+        if (! self::setsPackageOnServer($service) || $package === '' || ($package === $service->package && $acl === $service->reseller_acl)
             || (string) ($this->data['server_id'] ?? '') !== (string) $service->server_id) {
             return;
         }
+
+        $service->reseller_acl = $acl;
 
         try {
             app(ServiceLifecycle::class)->changePackage($service, $package);

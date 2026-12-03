@@ -2294,12 +2294,6 @@ parameters:
 			path: plugins/PayPal/PayPalPayments.php
 
 		-
-			message: '#^Parameter \#1 \$array \(list\<App\\Provisioning\\PanelAccount\>\) of array_values is already a list, call has no effect\.$#'
-			identifier: arrayValues.list
-			count: 1
-			path: plugins/Plesk/PleskProvisioner.php
-
-		-
 			message: '#^Call to function in_array\(\) with arguments ''reboot''\|''shutdown''\|''start''\|''stop'', array\{''start'', ''shutdown'', ''reboot'', ''stop''\} and true will always evaluate to true\.$#'
 			identifier: function.alreadyNarrowedType
 			count: 1

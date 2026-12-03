@@ -46,7 +46,7 @@ Everything GaiaCP does today, what it leaves out on purpose, and the order it wa
   service's page (another package clients can order); you approve or decline under Services → Upgrade requests
 - Admin orders: one order per client with several items (domain, hosting, maintenance); completing it registers
   the domain, creates the hosting account and activates the rest
-- Services: hosting accounts on **cPanel/WHM**, **Plesk**, **HestiaCP**, **DirectAdmin**, **CyberPanel**, **Virtualmin** and **Enhance** (a catalogue plugin) servers, VPS on **Proxmox VE** (cloned from a template, IP pool, start / stop for admin and client), **domains** at one or more registrars (easy.gr, Enom, Namecheap, NameSilo, Openprovider, GoDaddy, ResellerClub),
+- Services: hosting accounts on **cPanel/WHM**, **Plesk**, **HestiaCP**, **DirectAdmin**, **CyberPanel**, **Virtualmin** and **Enhance** (a catalogue plugin) servers (reseller accounts too on cPanel/WHM, Plesk and DirectAdmin), VPS on **Proxmox VE** (cloned from a template, IP pool, start / stop for admin and client), **domains** at one or more registrars (easy.gr, Enom, Namecheap, NameSilo, Openprovider, GoDaddy, ResellerClub),
   and plain recurring services such as yearly **maintenance**. A hosting account shows its disk space and this month's
   bandwidth against its limits, read from the panel, to you and (unless switched off) to the client. An account that
   reaches 85% (Settings → Automation → Usage warning) of either gets a Usage Warning email suggesting a bigger package,

@@ -10,6 +10,7 @@ use App\Provisioning\HostingProvisioner;
 use App\Provisioning\ListsAccounts;
 use App\Provisioning\PanelAccount;
 use App\Provisioning\ProvisioningException;
+use App\Provisioning\ProvisionsResellers;
 use App\Provisioning\ReportsLoad;
 use App\Provisioning\ServerLoad;
 use App\Support\DomainName;
@@ -18,8 +19,13 @@ use App\Support\DomainName;
  * DirectAdmin: one DirectAdmin user per hosting service (the service's username), created by the server's login (the
  * admin or a reseller) on one of its user packages, with the service's domain as the user's domain, on the server's
  * "IP for new accounts" or else the login's first IP. The user's password is its DirectAdmin login.
+ *
+ * A reseller service (`reseller` on) is a DirectAdmin reseller (CMD_API_ACCOUNT_RESELLER) on one of the reseller
+ * packages, on the server's shared IP; only the admin login may make one. Its own user is found among the admin's
+ * resellers (SHOW_RESELLERS) and is otherwise handled as a user: suspending or deleting a reseller does the same to
+ * its users.
  */
-class DirectAdminProvisioner implements HostingProvisioner, ListsAccounts, ReportsLoad
+class DirectAdminProvisioner implements HostingProvisioner, ListsAccounts, ProvisionsResellers, ReportsLoad
 {
     public function __construct(
         private DirectAdminClient $da,
@@ -48,6 +54,18 @@ class DirectAdminProvisioner implements HostingProvisioner, ListsAccounts, Repor
         return $this->list($this->da->get('PACKAGES_USER', timeout: 8));
     }
 
+    /** The admin's reseller packages (PACKAGES_RESELLER). */
+    public function resellerPackages(): array
+    {
+        return $this->list($this->da->get('PACKAGES_RESELLER', timeout: 8));
+    }
+
+    /** A reseller package carries the reseller's permissions. */
+    public function resellerPrivileges(): array
+    {
+        return [];
+    }
+
     public function accountState(Service $service): AccountState
     {
         $config = $this->findUser($service);
@@ -59,9 +77,11 @@ class DirectAdminProvisioner implements HostingProvisioner, ListsAccounts, Repor
         };
     }
 
-    /** The login's users (SHOW_USERS), each with its SHOW_USER_CONFIG. */
+    /** The login's users (SHOW_USERS) and, for the admin, its resellers (SHOW_RESELLERS), each with its SHOW_USER_CONFIG. */
     public function accounts(): array
     {
+        $resellers = rescue(fn () => $this->list($this->da->get('SHOW_RESELLERS', timeout: 60)), [], report: false);
+
         return array_map(function (string $username) {
             $config = $this->da->get('SHOW_USER_CONFIG', ['user' => $username]);
 
@@ -71,7 +91,7 @@ class DirectAdminProvisioner implements HostingProvisioner, ListsAccounts, Repor
                 package: filled($config['package'] ?? null) ? (string) $config['package'] : null,
                 suspended: strtolower((string) ($config['suspended'] ?? 'no')) === 'yes',
             );
-        }, $this->list($this->da->get('SHOW_USERS', timeout: 60)));
+        }, array_values(array_unique([...$this->list($this->da->get('SHOW_USERS', timeout: 60)), ...$resellers])));
     }
 
     public function accountDomain(Service $service): ?string
@@ -93,7 +113,7 @@ class DirectAdminProvisioner implements HostingProvisioner, ListsAccounts, Repor
             throw new ProvisioningException('A DirectAdmin account needs a domain, a package and a username.');
         }
 
-        $this->da->post('ACCOUNT_USER', [
+        $this->da->post($service->reseller ? 'ACCOUNT_RESELLER' : 'ACCOUNT_USER', [
             'action' => 'create',
             'add' => 'Submit',
             'username' => $this->username($service),
@@ -102,7 +122,8 @@ class DirectAdminProvisioner implements HostingProvisioner, ListsAccounts, Repor
             'passwd2' => $password,
             'domain' => DomainName::toAscii($service->domain),
             'package' => $service->package,
-            'ip' => $this->ip(),
+            // A reseller goes on the server's main shared IP, which its users can then share
+            'ip' => $service->reseller ? 'shared' : $this->ip(),
             'notify' => 'no', // GaiaCP sends its own welcome email
         ], secrets: [$password], timeout: 180);
     }
@@ -126,7 +147,7 @@ class DirectAdminProvisioner implements HostingProvisioner, ListsAccounts, Repor
 
     public function changePackage(Service $service, string $package): void
     {
-        $this->da->post('MODIFY_USER', ['action' => 'package', 'user' => $this->username($service), 'package' => $package], timeout: 120);
+        $this->da->post($service->reseller ? 'MODIFY_RESELLER' : 'MODIFY_USER', ['action' => 'package', 'user' => $this->username($service), 'package' => $package], timeout: 120);
     }
 
     /** The DirectAdmin login, also used for FTP and the databases. */
@@ -195,7 +216,7 @@ class DirectAdminProvisioner implements HostingProvisioner, ListsAccounts, Repor
     {
         $username = $this->username($service);
 
-        if (! in_array($username, $this->list($this->da->get('SHOW_USERS')), true)) {
+        if (! in_array($username, $this->list($this->da->get($service->reseller ? 'SHOW_RESELLERS' : 'SHOW_USERS')), true)) {
             return null;
         }
 

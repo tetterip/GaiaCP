@@ -10,6 +10,7 @@ use App\Enums\ServiceType;
 use App\Filament\Actions\AiTextActions;
 use App\Filament\Forms\ColorCircles;
 use App\Filament\Forms\PackageSelect;
+use App\Filament\Forms\PageImageUpload;
 use App\Models\Product;
 use App\Models\ProductGroup;
 use App\Models\ProductOptionGroup;
@@ -89,11 +90,20 @@ class ProductForm
                                 ? __('Switch on an SSL provider under Settings → Plugins (GoGetSSL) and fill in its login.')
                                 : __('The certificate ordered from the provider. Its validity (12 months, say) must fit the billing cycles you enable.'))
                             ->visible(fn (Get $get) => in_array($get('type'), [ServiceType::Ssl, ServiceType::Ssl->value], true)),
-                        PackageSelect::make(fn (Get $get) => array_values((array) $get('servers')))
-                            ->helperText(fn (Get $get) => count((array) $get('servers')) > 1
-                                ? __('The packages every server has. A cPanel reseller prefix is left out: pyrgi is ttrpgr_pyrgi on one server and ttrpeu_pyrgi on another.')
-                                : __('Package / service plan name on the panel.'))
+                        PackageSelect::make(fn (Get $get) => array_values((array) $get('servers')), reseller: fn (Get $get) => (bool) $get('reseller'))
+                            ->helperText(fn (Get $get) => match (true) {
+                                (bool) $get('reseller') => __('What the reseller account is made from: its own package on cPanel, a reseller plan on Plesk, a reseller package on DirectAdmin.'),
+                                count((array) $get('servers')) > 1 => __('The packages every server has. A cPanel reseller prefix is left out: pyrgi is ttrpgr_pyrgi on one server and ttrpeu_pyrgi on another.'),
+                                default => __('Package / service plan name on the panel.'),
+                            })
                             ->visible($isHosting),
+                        Toggle::make('reseller')
+                            ->label('Reseller account')
+                            ->live()
+                            ->dehydrateStateUsing(fn (?bool $state, Get $get) => $isHosting($get) && $state)
+                            ->helperText(__('The account is a reseller on the panel (cPanel / WHM, Plesk, DirectAdmin), who makes hosting accounts of their own. Suspending or terminating it does the same to all of them.'))
+                            ->visible($isHosting),
+                        PackageSelect::resellerAcl(fn (Get $get) => array_values((array) $get('servers')), fn (Get $get) => $isHosting($get) && $get('reseller')),
                         AiTextActions::on(Textarea::make('description')
                             ->rows(3)
                             ->columnSpanFull(), write: [[
@@ -148,6 +158,10 @@ class ProductForm
                             ->allowHtml()
                             ->native(false)
                             ->placeholder(__('The group\'s icon')),
+                        PageImageUpload::make()
+                            ->label('Image')
+                            ->columnSpanFull()
+                            ->helperText(__('Your own picture at the top of its card on the order pages and the public home page, and on its own page. A wide picture works best, about 600 × 300 pixels. PNG, JPEG, GIF or WebP, up to 5 MB.')),
                         Toggle::make('popular')
                             ->label('Popular')
                             ->helperText(__('A "Popular" badge on its card and in the compare table.'))

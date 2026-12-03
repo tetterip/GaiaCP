@@ -1413,6 +1413,16 @@
         color: var(--gcp-accent);
     }
 
+    /* A product's own image (Product::imageUrl()): above the name on the order cards, in place of the icon */
+    .gcp-card-image {
+        flex-basis: 100%;
+        width: 100%;
+        max-height: 8rem;
+        object-fit: contain;
+        border-radius: .5rem;
+        margin-bottom: .25rem;
+    }
+
     .gcp-group-cards .fi-fo-radio-label-text > p:first-child {
         font-size: 1rem;
     }
@@ -2080,6 +2090,19 @@
     .gcp-public-product-name {
         font-weight: 600;
         color: var(--gcp-ink);
+    }
+
+    .gcp-public-product-image {
+        display: block;
+        width: 100%;
+        max-height: 9rem;
+        object-fit: contain;
+        border-radius: .5rem;
+    }
+
+    .gcp-public-hero-image {
+        max-height: 16rem;
+        margin-bottom: 1rem;
     }
 
     .gcp-public-product-price {

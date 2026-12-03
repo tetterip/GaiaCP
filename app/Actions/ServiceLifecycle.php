@@ -19,6 +19,7 @@ use App\Provisioning\ManagesWordPress;
 use App\Provisioning\OffersShortcuts;
 use App\Provisioning\ProvisionerFactory;
 use App\Provisioning\ProvisioningException;
+use App\Provisioning\ProvisionsResellers;
 use App\Provisioning\SharesPanelLogin;
 use App\Provisioning\UsernameGenerator;
 use App\Provisioning\WordPressInstall;
@@ -80,6 +81,10 @@ class ServiceLifecycle
         $service->save();
 
         $this->panel($service, 'account.created', function (HostingProvisioner $panel) use ($service) {
+            if ($service->reseller && ! $panel instanceof ProvisionsResellers) {
+                throw new ProvisioningException("The panel of {$service->server->name} can't make reseller accounts.");
+            }
+
             if ($panel->accountState($service) === AccountState::Missing) {
                 $panel->createAccount($service, $service->password);
 
@@ -103,7 +108,7 @@ class ServiceLifecycle
             $service->update(['status' => ServiceStatus::Active]);
         }
 
-        ActivityLog::record('account.created', "Account {$service->username} created on {$service->server->name}", $service);
+        ActivityLog::record('account.created', ($service->reseller ? 'Reseller account' : 'Account')." {$service->username} created on {$service->server->name}", $service);
 
         // The client area's links inside the new account's panel; a refusal (a reseller without the right) never undoes the account.
         if (PanelClientLinks::enabled() && $this->linksClientArea($service)) {

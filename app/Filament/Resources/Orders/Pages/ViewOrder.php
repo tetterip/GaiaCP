@@ -307,7 +307,7 @@ class ViewOrder extends ViewRecord
                         ->mapWithKeys(fn (Server $server) => [$server->id => $server->optionLabel()]))
                     ->required()
                     ->live(),
-                PackageSelect::make(fn (Get $get) => $get('server_id')),
+                PackageSelect::make(fn (Get $get) => $get('server_id'), reseller: fn () => $service->reseller),
             ];
 
         return Fieldset::make($service->type === ServiceType::Domain ? (string) $service->domain : "{$service->label} · {$service->domain}")
