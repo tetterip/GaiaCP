@@ -4,7 +4,7 @@
         <x-filament::input.wrapper prefix-icon="heroicon-o-globe-alt" :valid="! $errors->has('query')" class="gcp-domain-search-input">
             <x-filament::input type="search" wire:model="query" :placeholder="__('A domain name, e.g. example.com')" autocomplete="off" autofocus />
         </x-filament::input.wrapper>
-        <x-filament::button type="submit" icon="heroicon-o-magnifying-glass">{{ __('Look up') }}</x-filament::button>
+        <x-filament::button type="submit" icon="heroicon-o-magnifying-glass" wire:target="lookup">{{ __('Look up') }}</x-filament::button>
     </form>
     @error('query')
         <p class="gcp-cart-line-error">{{ $message }}</p>

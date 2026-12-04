@@ -20,11 +20,11 @@
         @endif
 
         @if (PublicArea::domainSearch())
-            <form method="get" action="{{ SearchDomains::getUrl() }}" class="gcp-domain-search">
+            <form method="get" action="{{ SearchDomains::getUrl() }}" class="gcp-domain-search" x-data="{ busy: false }" x-on:submit="busy = true" x-on:pageshow.window="busy = false">
                 <x-filament::input.wrapper prefix-icon="heroicon-o-globe-alt" class="gcp-domain-search-input">
                     <x-filament::input type="search" name="q" :placeholder="__('Find your domain, e.g. myshop.gr')" autocomplete="off" />
                 </x-filament::input.wrapper>
-                <x-filament::button type="submit" icon="heroicon-o-magnifying-glass">{{ __('Search') }}</x-filament::button>
+                <x-filament::button type="submit" icon="heroicon-o-magnifying-glass" wire:target="gcpGoToSearch" x-bind:class="{ 'fi-loading fi-disabled': busy }">{{ __('Search') }}</x-filament::button>
             </form>
             @include('filament.client.spotlight-prices', ['prices' => \App\Support\DomainSearch::spotlightPrices(\App\Support\Currencies::forClient(filament()->auth()->user()?->client))])
         @endif
