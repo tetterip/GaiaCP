@@ -67,7 +67,7 @@
        unfold button over the icons, so the inset area starts where the menu ends; a count shows as a dot on its icon */
     @media (min-width: 1024px) {
         .fi-body-has-sidebar-collapsible-on-desktop:has(.fi-main-sidebar:not(.fi-sidebar-open):not([x-cloak])) .fi-topbar-start {
-            width: calc(var(--collapsed-sidebar-width) - 1rem);
+            width: calc(var(--sidebar-collapsed-width, 4.5rem) - 1rem);
             padding-inline-end: 1rem; /* the button centred over the icons (the top bar's own padding is the other 1rem) */
             justify-content: center;
         }
