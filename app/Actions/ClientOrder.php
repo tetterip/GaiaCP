@@ -27,6 +27,7 @@ use App\Support\Locales;
 use App\Support\Money;
 use App\Support\OrderableProducts;
 use App\Support\ProductOptions;
+use App\Support\RequestMemo;
 use App\Support\TermsOfService;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Support\Collection;
@@ -409,7 +410,7 @@ class ClientOrder
     /** Whether a TLD is offered with a registration or transfer price, so "a domain name only" is offered. */
     public static function sellsDomains(): bool
     {
-        return Tld::query()->active()->get()->contains(fn (Tld $tld) => $tld->terms('register') !== [] || $tld->terms('transfer') !== []);
+        return RequestMemo::remember('sells-domains', fn (): bool => Tld::query()->active()->get()->contains(fn (Tld $tld) => $tld->terms('register') !== [] || $tld->terms('transfer') !== []));
     }
 
     /** The TLD row that prices this domain (Settings → Domain pricing), if it is offered. */

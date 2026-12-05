@@ -52,11 +52,14 @@ class Help extends Page
     {
         $markdown = (string) file_get_contents(self::path(app()->getLocale()) ?? self::path(Locales::default()) ?? self::path('en'));
 
+        // Worked out once: each optional part of the guide asks for them, and they run queries
+        $features = self::features();
+
         // Innermost blocks first, so nested ones resolve.
         do {
             $markdown = preg_replace_callback(
                 '/<!-- if:(\w+) -->\n((?:(?!<!-- if:)[\s\S])*?)<!-- endif -->\n?/',
-                fn (array $m) => self::features()[$m[1]] ?? false ? $m[2] : '',
+                fn (array $m) => $features[$m[1]] ?? false ? $m[2] : '',
                 $markdown,
                 -1,
                 $count,

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\StoresTimesInUtc;
 use App\Support\Money;
+use App\Support\RequestMemo;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 
@@ -40,7 +41,14 @@ class ProviderPaymentState extends Model
             return null;
         }
 
-        return self::query()->where('method', $payment->method)->where('reference', $payment->reference)->first();
+        // The payments tables ask for every row: nothing to look for while no provider reported anything, and each
+        // payment is looked up once per request
+        if (! RequestMemo::remember('provider-states', fn (): bool => self::query()->exists())) {
+            return null;
+        }
+
+        return RequestMemo::remember('provider-state:'.$payment->method.':'.$payment->reference,
+            fn (): ?self => self::query()->where('method', $payment->method)->where('reference', $payment->reference)->first());
     }
 
     /** What the gateway said about the payment, for the payments tables: a chargeback, or a refund made there. */

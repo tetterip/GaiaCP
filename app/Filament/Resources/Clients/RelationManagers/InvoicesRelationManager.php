@@ -7,6 +7,7 @@ use App\Filament\Resources\Invoices\Concerns\HasStatusChips;
 use App\Filament\Resources\Invoices\InvoiceResource;
 use App\Filament\Resources\Invoices\Tables\InvoicesTable;
 use App\Models\Client;
+use App\Support\RequestMemo;
 use BackedEnum;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Schemas\Components\EmbeddedTable;
@@ -39,7 +40,7 @@ class InvoicesRelationManager extends RelationManager
     public static function getBadge(Model $ownerRecord, string $pageClass): ?string
     {
         /** @var Client $ownerRecord */
-        $count = $ownerRecord->invoices()->unpaid()->count();
+        $count = RequestMemo::remember('client-tab:notices:'.$ownerRecord->id, fn (): int => $ownerRecord->invoices()->unpaid()->count());
 
         return $count > 0 ? (string) $count : null;
     }

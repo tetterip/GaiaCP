@@ -7,6 +7,7 @@ use App\Filament\Concerns\TranslatesRelationManagerTitle;
 use App\Filament\Resources\EmailLogs\EmailLogResource;
 use App\Models\Client;
 use App\Models\EmailLog;
+use App\Support\RequestMemo;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Resources\RelationManagers\RelationManager;
@@ -41,7 +42,7 @@ class EmailsRelationManager extends RelationManager
     public static function getBadge(Model $ownerRecord, string $pageClass): ?string
     {
         /** @var Client $ownerRecord */
-        $failed = $ownerRecord->emailLogs()->where('status', 'failed')->count();
+        $failed = RequestMemo::remember('client-tab:emails:'.$ownerRecord->id, fn (): int => $ownerRecord->emailLogs()->where('status', 'failed')->count());
 
         return $failed > 0 ? (string) $failed : null;
     }

@@ -13,6 +13,10 @@ use Illuminate\Contracts\Support\Htmlable;
  */
 class NavigationCount implements Htmlable
 {
+    private bool $counted = false;
+
+    private int|string|null $value = null;
+
     /** @param  Closure(): (int|string|null)  $count */
     public function __construct(public readonly string $text, private readonly Closure $count) {}
 
@@ -22,9 +26,14 @@ class NavigationCount implements Htmlable
         return new self($text, $this->count);
     }
 
+    /** Read once: the menu is drawn in several places of a page. */
     public function count(): int|string|null
     {
-        return ($this->count)();
+        if (! $this->counted) {
+            [$this->value, $this->counted] = [($this->count)(), true];
+        }
+
+        return $this->value;
     }
 
     public function toHtml(): string

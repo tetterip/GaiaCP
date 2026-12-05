@@ -40,6 +40,7 @@ use App\Provisioning\ProvisioningException;
 use App\Support\Currencies;
 use App\Support\Health\SchedulerMonitor;
 use App\Support\Money;
+use App\Support\RequestMemo;
 use App\Support\StoredTime;
 use Filament\Actions\Action;
 use Filament\Actions\Concerns\InteractsWithActions;
@@ -96,6 +97,13 @@ class NeedsAttention extends Widget implements HasActions, HasSchemas
      * @return list<array{icon: string, tone: string, title: string, sub: ?string, url: ?string, action?: array{label: string, url?: string, call?: string}|null}>
      */
     public static function items(): array
+    {
+        // Once per request: the card, its "all clear" check and the dashboard ask separately
+        return RequestMemo::remember('needs-attention:'.auth()->id().':'.app()->getLocale(), fn (): array => self::readItems());
+    }
+
+    /** @return list<array{icon: string, tone: string, title: string, sub: ?string, url: ?string, action?: array{label: string, url?: string, call?: string}|null}> */
+    private static function readItems(): array
     {
         $items = [];
 
