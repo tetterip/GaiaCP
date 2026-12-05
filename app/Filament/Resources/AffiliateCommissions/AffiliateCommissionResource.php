@@ -21,6 +21,7 @@ use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use UnitEnum;
@@ -83,7 +84,9 @@ class AffiliateCommissionResource extends Resource
                 TextColumn::make('status')
                     ->badge()
                     ->description(fn (AffiliateCommission $record) => match ($record->status) {
-                        CommissionStatus::Pending => __('On :date', ['date' => $record->available_on->format(AppServiceProvider::dateFormat())]),
+                        CommissionStatus::Pending => $record->held
+                            ? __('Held: signed up from the affiliate\'s own address. Add it to the credit or cancel it.')
+                            : __('On :date', ['date' => $record->available_on->format(AppServiceProvider::dateFormat())]),
                         CommissionStatus::Cancelled => Affiliates::reasonLabel($record->cancel_reason),
                         default => null,
                     }),
@@ -97,6 +100,9 @@ class AffiliateCommissionResource extends Resource
             ->filters([
                 SelectFilter::make('status')
                     ->options(CommissionStatus::class),
+                Filter::make('held')
+                    ->label('Held for you')
+                    ->query(fn ($query) => $query->where('status', CommissionStatus::Pending)->where('held', true)),
                 SelectFilter::make('affiliate_id')
                     ->label('Affiliate')
                     ->options(fn () => Affiliate::query()->with('client')->get()->mapWithKeys(fn (Affiliate $affiliate) => [$affiliate->id => $affiliate->client->name ?? "#{$affiliate->id}"])->sort()->all())
@@ -108,7 +114,9 @@ class AffiliateCommissionResource extends Resource
                     ->icon(Heroicon::OutlinedWallet)
                     ->visible(fn (AffiliateCommission $record) => $record->status === CommissionStatus::Pending)
                     ->requiresConfirmation()
-                    ->modalDescription(__('Adds it to the affiliate\'s credit before its waiting days are over.'))
+                    ->modalDescription(fn (AffiliateCommission $record) => $record->held
+                        ? __('The referred client signed up from an address this affiliate signed in from, so it may be the affiliate\'s own account. Add it to the credit only if you know it is another person.')
+                        : __('Adds it to the affiliate\'s credit before its waiting days are over.'))
                     ->action(function (AffiliateCommission $record) {
                         app(Affiliates::class)->credit($record)
                             ? Notification::make()->title(__('Added to credit'))->success()->send()

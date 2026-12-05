@@ -4585,5 +4585,13 @@
     "affiliate": "partner",
     "affiliate commission": "prowizja partnera",
     "affiliate commissions": "prowizje partnerów",
-    "affiliates": "partnerzy"
+    "affiliates": "partnerzy",
+    "Commission of :amount cancelled after it was added to credit: :reason. :taken taken back off the credit": "Prowizja :amount anulowana po dodaniu do środków: :reason. Odjęto :taken ze środków",
+    "Commission of :amount is held for an admin: :client signed up from an address the affiliate signed in from": "Prowizja :amount jest wstrzymana dla administratora: :client zarejestrował się z adresu, z którego logował się partner",
+    "Held": "Wstrzymana",
+    "Held for you": "Wstrzymane dla Ciebie",
+    "Held: signed up from the affiliate's own address. Add it to the credit or cancel it.": "Wstrzymana: rejestracja z własnego adresu partnera. Dodaj ją do środków lub anuluj.",
+    "The referred client signed up from an address this affiliate signed in from, so it may be the affiliate's own account. Add it to the credit only if you know it is another person.": "Polecony klient zarejestrował się z adresu, z którego logował się ten partner, więc może to być własne konto partnera. Dodaj ją do środków tylko wtedy, gdy wiesz, że to inna osoba.",
+    "Too many logins in a short time. Try again in a minute.": "Zbyt wiele logowań w krótkim czasie. Spróbuj ponownie za minutę.",
+    "We are checking it": "Sprawdzamy ją"
 }

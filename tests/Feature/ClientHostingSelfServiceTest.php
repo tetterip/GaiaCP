@@ -6,6 +6,7 @@ use App\Enums\ServiceStatus;
 use App\Enums\UserRole;
 use App\Filament\Client\Actions\HostingSelfService;
 use App\Filament\Client\Resources\Services\Pages\ViewService;
+use App\Http\Controllers\Client\PanelLoginController;
 use App\Models\ActivityLog;
 use App\Models\Client;
 use App\Models\Server;
@@ -99,6 +100,26 @@ class ClientHostingSelfServiceTest extends TestCase
 
         $this->assertNotContains('server.create_session', $this->pleskOperations());
         $this->assertTrue(ActivityLog::query()->where('event', 'provisioning.failed')->exists());
+    }
+
+    public function test_too_many_logins_in_a_minute_wait_without_asking_the_server(): void
+    {
+        $this->fakeWhm();
+        $this->whmAccounts['maria'] = false;
+        $this->actingAs($this->user, 'client');
+
+        foreach (range(1, PanelLoginController::PER_MINUTE) as $i) {
+            $this->get($this->loginUrl($this->hosting))->assertRedirect('https://whm.test:2083/cpsess123/login/?session=maria:token');
+        }
+
+        $sessions = count($this->whmCalls);
+
+        $this->get($this->loginUrl($this->hosting))
+            ->assertRedirect(ViewService::getUrl(['record' => $this->hosting], panel: 'client'));
+        $this->assertCount($sessions, $this->whmCalls);
+
+        $this->travel(61)->seconds();
+        $this->get($this->loginUrl($this->hosting))->assertRedirect('https://whm.test:2083/cpsess123/login/?session=maria:token');
     }
 
     public function test_the_login_link_is_only_for_the_clients_own_active_accounts(): void

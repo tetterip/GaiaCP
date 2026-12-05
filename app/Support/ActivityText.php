@@ -51,6 +51,8 @@ final class ActivityText
         'affiliate.commission_earned' => ['Commission of :amount earned on the first payment of :service by :client'],
         'affiliate.commission_credited' => ['Commission of :amount added to credit'],
         'affiliate.commission_cancelled' => ['Commission of :amount cancelled: :reason'],
+        'affiliate.commission_held' => ['Commission of :amount is held for an admin: :client signed up from an address the affiliate signed in from'],
+        'affiliate.commission_taken_back' => ['Commission of :amount cancelled after it was added to credit: :reason. :taken taken back off the credit'],
         'client.signed_up' => [
             ':client (:email) signed up in the client area with :provider',
             ':client (:email) signed up in the client area',

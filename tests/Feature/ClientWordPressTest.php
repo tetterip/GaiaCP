@@ -7,6 +7,7 @@ use App\Enums\ServiceStatus;
 use App\Enums\UserRole;
 use App\Filament\Client\Actions\HostingSelfService;
 use App\Filament\Client\Resources\Services\Pages\ViewService;
+use App\Http\Controllers\Client\WordPressLoginController;
 use App\Livewire\WordPressSites;
 use App\Models\ActivityLog;
 use App\Models\Client;
@@ -155,6 +156,21 @@ class ClientWordPressTest extends TestCase
         $log = ActivityLog::query()->where('event', 'account.wordpress_login')->sole();
         $this->assertSame($this->user->id, $log->user_id);
         $this->assertStringNotContainsString('one-time', $log->description);
+    }
+
+    public function test_too_many_logins_in_a_minute_wait_without_asking_the_server(): void
+    {
+        $this->actingAs($this->user, 'client');
+
+        foreach (range(1, WordPressLoginController::PER_MINUTE) as $i) {
+            $this->get($this->loginUrl(4))->assertRedirect('https://blog.maria.gr/wp-admin/?wpt_login=one-time-4');
+        }
+
+        $calls = count($this->wpCalls);
+        $this->assertGreaterThan(0, $calls);
+
+        $this->get($this->loginUrl(4))->assertRedirect(ViewService::getUrl(['record' => $this->hosting], panel: 'client'));
+        $this->assertCount($calls, $this->wpCalls);
     }
 
     public function test_another_accounts_site_is_refused_without_a_login_call(): void

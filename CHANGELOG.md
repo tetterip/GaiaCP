@@ -11,6 +11,11 @@ Every release of GaiaCP, newest first. The version number is in the `VERSION` fi
   queries it did (about 42 instead of 124), a public page about 22 instead of 80, the client Help page 48 instead of
   409 and the admin dashboard 96 instead of 148. `.env.example` starts with cache and sessions in files, as the
   installer already set them.
+- **Safer affiliate program and one-click logins:** a referred client who signs up from an address the affiliate
+  signed in from (last 180 days) has their commissions held until an admin adds them to the credit or cancels them
+  (Commissions → Held for you); a visit counts once a day per address; a refund after a commission was added to the
+  credit now takes it back off the affiliate's credit (never below zero). The client area's Log in to the control
+  panel and WordPress login open at most 10 times a minute per client.
 - **Affiliate program:** Settings → Billing → Affiliates (off by default). Clients join under Affiliates in the client
   area and share their link; a visitor who signs up through it within 30 days (setting) is their referred client. The
   first payment of each service of a referred client earns the affiliate 10% (setting, or their own) of what was paid

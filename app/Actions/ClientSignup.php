@@ -101,6 +101,8 @@ class ClientSignup
             $client = (new Client($details + ['locale' => Locales::multiple() ? app()->getLocale() : null]))->forceFill($terms);
             $affiliate = app(Affiliates::class)->referrer(request(), $client->email); // the affiliate link they came through
             $client->affiliate_id = $affiliate?->id;
+            // From an address the affiliate signs in from: their commissions wait for an admin
+            $client->affiliate_same_address = $affiliate !== null && app(Affiliates::class)->sameAddress($affiliate, request()->ip());
             $client->save();
 
             if ($affiliate !== null) {
