@@ -33,7 +33,6 @@ use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
-use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\Mail;
 use Livewire\Livewire;
@@ -316,7 +315,8 @@ class AffiliatesTest extends TestCase
 
         $this->assertSame(0, (int) $this->partner->fresh()->credit_cents);
         $log = ActivityLog::query()->where('event', 'affiliate.commission_taken_back')->latest('id')->firstOrFail();
-        $this->assertSame(['taken_cents' => 400, 'short_cents' => 600], Arr::only($log->properties, ['taken_cents', 'short_cents']));
+        $this->assertSame(400, $log->properties['taken_cents']);
+        $this->assertSame(600, $log->properties['short_cents']);
     }
 
     public function test_a_paused_affiliate_or_a_client_not_referred_earns_nothing(): void
