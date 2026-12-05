@@ -24,6 +24,13 @@ final class OrderCatalogue
     /** @return Collection<string, array{key: string, name: string, description: ?string, icon: ?string, group: ?ProductGroup, products: Collection<int, Product>}> key => group, in order */
     public static function groups(?string $alsoHidden = null): Collection
     {
+        // The order form asks again for every field it draws
+        return RequestMemo::remember('order-catalogue:'.$alsoHidden.':'.app()->getLocale().':'.auth('client')->id(), fn (): Collection => self::read($alsoHidden));
+    }
+
+    /** @return Collection<string, array{key: string, name: string, description: ?string, icon: ?string, group: ?ProductGroup, products: Collection<int, Product>}> */
+    private static function read(?string $alsoHidden): Collection
+    {
         // Within a group the cheapest comes first, as packages usually go (Basic, Business, Pro)
         $products = ClientOrder::products()->load('group')->sortBy(fn (Product $product) => self::monthly($product))->values();
         $groups = ProductGroup::query()->ordered()->get()->toBase()

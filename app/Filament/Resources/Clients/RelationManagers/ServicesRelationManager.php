@@ -8,6 +8,7 @@ use App\Filament\Resources\Services\Pages\ListServices;
 use App\Filament\Resources\Services\ServiceResource;
 use App\Filament\Resources\Services\Tables\ServicesTable;
 use App\Models\Client;
+use App\Support\RequestMemo;
 use Filament\Actions\Action;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Support\Icons\Heroicon;
@@ -37,10 +38,11 @@ abstract class ServicesRelationManager extends RelationManager
     public static function getBadge(Model $ownerRecord, string $pageClass): ?string
     {
         /** @var Client $ownerRecord */
-        $count = $ownerRecord->services()
+        // Once per request: the tabs are drawn more than once
+        $count = RequestMemo::remember('client-tab:'.static::TAB.':'.$ownerRecord->id, fn (): int => $ownerRecord->services()
             ->whereIn('type', ListServices::TABS[static::TAB])
             ->whereIn('status', ServicesTable::OPEN)
-            ->count();
+            ->count());
 
         return $count > 0 ? (string) $count : null;
     }

@@ -6,6 +6,7 @@ use App\Enums\ServiceStatus;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Models\Service;
+use App\Support\RequestMemo;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -48,15 +49,16 @@ class RecordOrderPayment
     /** What the items with no payment yet come to; 0 for a free order (a 100% coupon, free products). */
     public function total(Order $order): int
     {
-        return $this->unpaid($order)->sum(fn (Service $service) => self::amount($service));
+        return RequestMemo::remember('order-unpaid-total:'.$order->id, fn (): int => (int) $this->unpaid($order)->sum(fn (Service $service) => self::amount($service)));
     }
 
     /** @return Collection<int, Service> items with no payment yet */
     public function unpaid(Order $order)
     {
-        return $order->services()
+        // Once per request: the order's page asks for each of its buttons
+        return RequestMemo::remember('order-unpaid:'.$order->id, fn () => $order->services()
             ->whereIn('status', [ServiceStatus::Pending, ...ServiceStatus::billable()])
             ->whereDoesntHave('payments')
-            ->get();
+            ->get());
     }
 }

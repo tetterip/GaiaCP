@@ -6,16 +6,22 @@ use App\Actions\ClientOrder;
 use App\Enums\BillingCycle;
 use App\Enums\ServiceStatus;
 use App\Enums\ServiceType;
+use App\Enums\UserRole;
 use App\Filament\Resources\Services\ServiceResource;
 use App\Filament\Widgets\UpcomingRenewals;
 use App\Models\Client;
 use App\Models\Product;
 use App\Models\Service;
 use App\Models\User;
+use App\Support\ClientMenu;
 use App\Support\Health\Status;
 use App\Support\Health\SystemHealth;
+use App\Support\OrderCatalogue;
+use App\Support\RequestMemo;
 use App\Support\SetupGuide;
 use App\Support\SpaLinks;
+use Filament\Facades\Filament;
+use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
@@ -97,6 +103,69 @@ class PanelSpeedTest extends TestCase
 
         $byId = array_filter($queries, fn (string $sql) => str_contains($sql, 'from services') && str_contains($sql, 'services.id = ?'));
         $this->assertSame([], array_values($byId));
+    }
+
+    public function test_the_client_menu_is_built_once_per_request(): void
+    {
+        $client = Client::factory()->create();
+        Service::factory()->create(['client_id' => $client->id, 'status' => ServiceStatus::Active]);
+        $this->actingAs(User::factory()->create(['role' => UserRole::Client, 'client_id' => $client->id, 'email' => $client->email]), 'client');
+        Filament::setCurrentPanel('client');
+        config(['gaiacp.'.ClientMenu::settingKey(ClientMenu::CLIENT) => ['items' => ClientMenu::defaultRows(ClientMenu::CLIENT), 'seen' => array_keys(ClientMenu::pages(ClientMenu::CLIENT))]]);
+        RequestMemo::forget();
+
+        $queries = 0;
+        DB::listen(function () use (&$queries) {
+            $queries++;
+        });
+
+        // Filament asks again for the sidebar, the top bar and the page itself
+        $labels = fn () => collect(Filament::getNavigation())->flatMap(fn ($group) => $group->getItems())
+            ->map(fn ($item) => ($label = $item->getLabel()) instanceof Htmlable ? $label->toHtml() : $label)->all();
+        $first = $labels();
+        $this->assertGreaterThan(0, $queries);
+        $after = $queries;
+
+        $this->assertSame($first, $labels());
+        $this->assertSame($after, $queries);
+    }
+
+    public function test_what_a_request_remembers_is_forgotten_when_something_is_saved(): void
+    {
+        $runs = 0;
+        $value = function () use (&$runs) {
+            return RequestMemo::remember('test', function () use (&$runs) {
+                return ++$runs;
+            });
+        };
+
+        $this->assertSame(1, $value());
+        $this->assertSame(1, $value());
+
+        Client::factory()->create();
+
+        $this->assertSame(2, $value());
+    }
+
+    public function test_the_order_catalogue_is_read_once_per_request_and_again_after_a_change(): void
+    {
+        config(['gaiacp.client_area.orders' => true]);
+        Product::factory()->create(['name' => 'Basic']);
+        RequestMemo::forget();
+
+        $queries = 0;
+        DB::listen(function () use (&$queries) {
+            $queries++;
+        });
+
+        $this->assertCount(1, OrderCatalogue::groups()->flatMap(fn (array $group) => $group['products']));
+        $after = $queries;
+        OrderCatalogue::groups();
+        $this->assertSame($after, $queries);
+
+        Product::factory()->create(['name' => 'Pro']);
+
+        $this->assertCount(2, OrderCatalogue::groups()->flatMap(fn (array $group) => $group['products']));
     }
 
     public function test_the_setup_guide_reads_its_settings_with_one_query(): void

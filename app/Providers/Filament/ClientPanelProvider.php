@@ -69,6 +69,7 @@ use App\Support\ContentWidth;
 use App\Support\CookieConsent;
 use App\Support\Demo;
 use App\Support\PublicArea;
+use App\Support\RequestMemo;
 use App\Support\Seo;
 use App\Support\ServerIncidents;
 use App\Support\SpaLinks;
@@ -149,9 +150,13 @@ class ClientPanelProvider extends PanelProvider
             ])
             // A visitor gets the public area's menu (Settings → Public area); a signed-in client the pages' own, as
             // Settings → Client area → Menus arranges them (App\Support\ClientMenu)
-            ->navigation(fn (NavigationBuilder $builder): NavigationBuilder|bool => filament()->auth()->check()
-                ? (ClientMenu::saved(ClientMenu::CLIENT) === null ? true : ClientMenu::build(ClientMenu::CLIENT, $builder))
-                : PublicArea::navigation($builder))
+            // Built once per request (RequestMemo): Filament asks for the menu again for each place that shows it
+            ->navigation(fn (NavigationBuilder $builder): NavigationBuilder|bool => RequestMemo::remember(
+                'client-menu:'.(filament()->auth()->id() ?? 'visitor').':'.app()->getLocale(),
+                fn (): NavigationBuilder|bool => filament()->auth()->check()
+                    ? (ClientMenu::saved(ClientMenu::CLIENT) === null ? true : ClientMenu::build(ClientMenu::CLIENT, $builder))
+                    : PublicArea::navigation($builder),
+            ))
             // The cart, with how many items are in it, opening its items from the side, while clients can order (CartDrawer)
             ->renderHook(PanelsRenderHook::GLOBAL_SEARCH_AFTER, fn (): string => filament()->auth()->check() && Cart::canAccess() ? Blade::render('@livewire(\'cart-drawer\')') : '')
             // A visitor's language, cart, Log in and Sign up

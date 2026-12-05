@@ -10,7 +10,9 @@ How the admin and client panels, users, access, security, branding, themes and l
   language switches, payment returns, plugin routes) opens as a normal page and is never prefetched. In custom views,
   write internal links as `<a {{ \Filament\Support\generate_href_html($url) }}>` to get the same. Body scripts run again
   on each page (guard document listeners with a flag on `window`, give Alpine components a `destroy()`); head
-  scripts run once. Repeated per-request reads are scoped bindings (`OrderableProducts`, `TldLookup`, `Currencies`).
+  scripts run once. Repeated per-request reads are scoped bindings (`OrderableProducts`, `TldLookup`, `Currencies`). The menus,
+  their counts and other answers a page asks for several times are kept on the request by `App\Support\RequestMemo`
+  (Filament builds a panel's menu again for the sidebar, the top bar and the page); any write to the database forgets them.
 - Admin UI is **Filament 5** at `/admin`; no public order form. The client area is a second Filament panel at the site root
   (`ClientPanelProvider`, id `client`, guard `client`, password broker `clients` with 48-hour links, pages in
   `app/Filament/Client/`). Home (`/dashboard`: announcements from Messages to clients, the To pay card with each unpaid notice, Waiting for you (`Dashboard::waiting()`: overdue notices, suspended services, answered tickets, open quotes, SSL waiting for validation, domains ending within `DOMAIN_DAYS` with auto renew off, this month's `usage_warnings`, a pending change request), My services with the panel login of each hosting account (`Dashboard::services()`), the domain search field, next renewals beside the Support card (`tickets()`, article search); shortcuts on a phone only; Start here for a client with no service yet (`isNew()`, `starters()` = products marked Popular), Services, Domains, Payment

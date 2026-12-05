@@ -21,6 +21,7 @@ use App\Support\Demo;
 use App\Support\Locales;
 use App\Support\OrderableProducts;
 use App\Support\Region;
+use App\Support\RequestMemo;
 use App\Support\Seo;
 use App\Support\Settings;
 use App\Support\TldLookup;
@@ -42,6 +43,7 @@ use Illuminate\Contracts\View\View as ViewContract;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Events\MigrationsEnded;
 use Illuminate\Database\Events\NoPendingMigrations;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Console\AboutCommand;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -115,6 +117,9 @@ class AppServiceProvider extends ServiceProvider
 
         // whereOnDate(): whereDate() as a range the column's index can serve
         DateQueries::register();
+
+        // What a request keeps for its menus and counts (RequestMemo) is worked out again once anything is written
+        Event::listen(QueryExecuted::class, fn (QueryExecuted $query) => RequestMemo::written($query->sql));
 
         // A notice's payments, kept for the request (NoticeLedger), are read again once one of them changes
         foreach ([InvoiceItem::class, Payment::class, CreditTransaction::class] as $model) {

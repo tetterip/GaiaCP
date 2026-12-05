@@ -8,6 +8,7 @@ use App\Models\Server;
 use App\Plugins\PluginManager;
 use App\Providers\AppServiceProvider;
 use App\Support\Money;
+use App\Support\RequestMemo;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\EditAction;
@@ -86,7 +87,8 @@ class ServersTable
     /** Whether a monitoring plugin is on and a server is linked to it. */
     public static function monitored(): bool
     {
-        return app(PluginManager::class)->monitoringModules()->isNotEmpty() && Server::query()->whereNotNull('monitor_module')->exists();
+        // Once per request: every column and row of the list asks
+        return RequestMemo::remember('servers-monitored', fn (): bool => app(PluginManager::class)->monitoringModules()->isNotEmpty() && Server::query()->whereNotNull('monitor_module')->exists());
     }
 
     /** The monitor's status (App\Monitoring\ServerMonitoring), once a server is linked to one. */

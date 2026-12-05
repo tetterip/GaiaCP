@@ -164,6 +164,13 @@ class SetupGuide
     /** @return Collection<int, array{key: string, title: string, description: string, icon: mixed, url: string, status: ?string, auto: bool}> */
     public static function steps(): Collection
     {
+        // Once per request: the tour asks on every admin page, and the dashboard's card and count ask again
+        return RequestMemo::remember('setup-guide:'.auth()->id().':'.app()->getLocale(), fn (): Collection => self::readSteps());
+    }
+
+    /** @return Collection<int, array{key: string, title: string, description: string, icon: mixed, url: string, status: ?string, auto: bool}> */
+    private static function readSteps(): Collection
+    {
         // One query for the guide's own row and the settings its steps look for (every admin page asks, for the tour)
         $rows = Setting::query()->whereIn('key', [self::SETTING, ...self::STORED])->pluck('value', 'key')->all();
         self::$stored = array_keys($rows);
@@ -177,7 +184,7 @@ class SetupGuide
                 'title' => $step['title'],
                 'description' => $step['description'],
                 'icon' => $step['icon'],
-                'url' => $step['page']::getUrl(),
+                'url' => (string) $step['page']::getUrl(),
                 // what is there wins over a skip: a server added after skipping the step counts as done
                 'status' => $auto ? self::DONE : ($marked[$step['key']] ?? null),
                 'auto' => $auto,

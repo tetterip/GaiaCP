@@ -8,6 +8,7 @@ use App\Filament\Resources\Orders\Concerns\HasStatusChips;
 use App\Filament\Resources\Orders\OrderResource;
 use App\Filament\Resources\Orders\Tables\OrdersTable;
 use App\Models\Client;
+use App\Support\RequestMemo;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Resources\RelationManagers\RelationManager;
@@ -41,7 +42,7 @@ class OrdersRelationManager extends RelationManager
     public static function getBadge(Model $ownerRecord, string $pageClass): ?string
     {
         /** @var Client $ownerRecord */
-        $count = $ownerRecord->orders()->where('status', OrderStatus::Pending)->count();
+        $count = RequestMemo::remember('client-tab:orders:'.$ownerRecord->id, fn (): int => $ownerRecord->orders()->where('status', OrderStatus::Pending)->count());
 
         return $count > 0 ? (string) $count : null;
     }

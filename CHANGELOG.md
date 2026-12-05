@@ -5,6 +5,12 @@ Every release of GaiaCP, newest first. The version number is in the `VERSION` fi
 
 ## [Unreleased]
 
+- **Faster pages:** the client area's menu and the visitors' menu are built once per page instead of up to ten times,
+  and the order catalogue, the client guide's optional parts, the dashboard's Needs attention and setup guide checks
+  and several per-row lookups in admin lists are read once. A client area page runs about a third of the database
+  queries it did (about 42 instead of 124), a public page about 22 instead of 80, the client Help page 48 instead of
+  409 and the admin dashboard 96 instead of 148. `.env.example` starts with cache and sessions in files, as the
+  installer already set them.
 - **Affiliate program:** Settings → Billing → Affiliates (off by default). Clients join under Affiliates in the client
   area and share their link; a visitor who signs up through it within 30 days (setting) is their referred client. The
   first payment of each service of a referred client earns the affiliate 10% (setting, or their own) of what was paid

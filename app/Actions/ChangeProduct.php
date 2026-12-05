@@ -16,6 +16,7 @@ use App\Models\Product;
 use App\Models\Service;
 use App\Support\Money;
 use App\Support\ProductOptions;
+use App\Support\RequestMemo;
 use App\Support\Tax;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
@@ -38,7 +39,11 @@ class ChangeProduct
     {
         return in_array($service->status, [ServiceStatus::Active, ServiceStatus::Suspended], true)
             && $service->type !== ServiceType::Domain
-            && self::products($service)->exists();
+            // Once per request: the action's label, visibility and form each ask
+            && RequestMemo::remember(
+                'changeable:'.implode(':', [$service->id, $service->type->value, (int) ($service->parent_service_id !== null), (int) $service->reseller, $service->product_id]),
+                fn (): bool => self::products($service)->exists(),
+            );
     }
 
     /** @return Builder<Product> the products it can move to: same type, add-on to add-on, reseller to reseller, not retired */
