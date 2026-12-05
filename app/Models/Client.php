@@ -48,6 +48,7 @@ class Client extends Model implements HasLocalePreference
     protected function casts(): array
     {
         return [
+            'affiliate_same_address' => 'boolean',
             'status' => ClientStatus::class,
             'renewal_reminders' => 'boolean',
             'overdue_notices' => 'boolean',

@@ -4585,5 +4585,13 @@
     "affiliate": "affilié",
     "affiliate commission": "commission d'affilié",
     "affiliate commissions": "commissions d'affiliés",
-    "affiliates": "affiliés"
+    "affiliates": "affiliés",
+    "Commission of :amount cancelled after it was added to credit: :reason. :taken taken back off the credit": "Commission de :amount annulée après avoir été ajoutée au crédit : :reason. :taken repris sur le crédit",
+    "Commission of :amount is held for an admin: :client signed up from an address the affiliate signed in from": "La commission de :amount est retenue pour un administrateur : :client s'est inscrit depuis une adresse depuis laquelle l'affilié s'est connecté",
+    "Held": "Retenue",
+    "Held for you": "Retenues pour vous",
+    "Held: signed up from the affiliate's own address. Add it to the credit or cancel it.": "Retenue : inscription depuis la propre adresse de l'affilié. Ajoutez-la au crédit ou annulez-la.",
+    "The referred client signed up from an address this affiliate signed in from, so it may be the affiliate's own account. Add it to the credit only if you know it is another person.": "Le client parrainé s'est inscrit depuis une adresse depuis laquelle cet affilié s'est connecté, il peut donc s'agir du propre compte de l'affilié. Ne l'ajoutez au crédit que si vous savez qu'il s'agit d'une autre personne.",
+    "Too many logins in a short time. Try again in a minute.": "Trop de connexions en peu de temps. Réessayez dans une minute.",
+    "We are checking it": "Nous la vérifions"
 }

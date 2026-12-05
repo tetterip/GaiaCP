@@ -8,6 +8,7 @@ use App\Actions\RecordPayment;
 use App\Actions\RefundPayment;
 use App\Actions\ReversePayment;
 use App\Affiliates\Affiliates;
+use App\Credit\ClientCredit;
 use App\Enums\CommissionStatus;
 use App\Enums\CreditType;
 use App\Enums\UserRole;
@@ -18,9 +19,11 @@ use App\Filament\Resources\AffiliateCommissions\Pages\ListAffiliateCommissions;
 use App\Filament\Resources\Affiliates\AffiliateResource;
 use App\Filament\Resources\Affiliates\Pages\ManageAffiliates;
 use App\Invoices\GenerateInvoices;
+use App\Models\ActivityLog;
 use App\Models\Affiliate;
 use App\Models\AffiliateCommission;
 use App\Models\Client;
+use App\Models\ClientLogin;
 use App\Models\Invoice;
 use App\Models\Payment;
 use App\Models\Service;
@@ -30,6 +33,7 @@ use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\Mail;
 use Livewire\Livewire;
@@ -215,6 +219,104 @@ class AffiliatesTest extends TestCase
 
         $this->artisan('gaiacp:credit-affiliate-commissions', ['--date' => '2027-06-01'])->assertSuccessful();
         $this->assertSame(0, (int) $this->partner->fresh()->credit_cents);
+    }
+
+    public function test_a_browser_without_cookies_counts_once_a_day_per_address(): void
+    {
+        $affiliate = $this->affiliate();
+
+        foreach (range(1, 3) as $visit) {
+            $this->get('/?ref='.$affiliate->code)->assertCookie(Affiliates::COOKIE, $affiliate->code);
+            Cookie::flushQueuedCookies();
+        }
+        $this->assertSame(1, $affiliate->fresh()->clicks);
+
+        $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.9'])->get('/?ref='.$affiliate->code);
+        $this->assertSame(2, $affiliate->fresh()->clicks, 'another address is another visitor');
+
+        $this->travel(25)->hours();
+        Cookie::flushQueuedCookies();
+        $this->get('/?ref='.$affiliate->code);
+        $this->assertSame(3, $affiliate->fresh()->clicks);
+    }
+
+    public function test_a_sign_up_from_the_affiliates_own_address_holds_its_commissions_for_an_admin(): void
+    {
+        config(['gaiacp.affiliates.hold_days' => 0]);
+        $affiliate = $this->affiliate();
+        ClientLogin::create(['client_id' => $this->partner->id, 'succeeded' => true, 'ip_address' => '198.51.100.7', 'created_at' => now()->subDays(20)]);
+
+        $signUp = function (string $email, string $ip) use ($affiliate) {
+            $this->app->instance('request', Request::create('/signup', cookies: [Affiliates::COOKIE => $affiliate->code], server: ['REMOTE_ADDR' => $ip]));
+
+            return app(ClientSignup::class)->register(['first_name' => 'Nikos', 'last_name' => 'Pappas', 'email' => $email, 'country' => 'GR'], 'Welcome2026x')->client;
+        };
+        $own = $signUp('second@example.com', '198.51.100.7');
+        $other = $signUp('other@example.com', '203.0.113.50');
+
+        $this->assertTrue($own->affiliate_same_address);
+        $this->assertFalse($other->affiliate_same_address);
+        $this->assertSame($affiliate->id, $own->affiliate_id, 'still their referral: an admin decides');
+
+        $service = fn (Client $client) => Service::factory()->for($client)->create([
+            'type' => 'other', 'server_id' => null, 'price_cents' => 10000, 'start_date' => '2026-12-10', 'next_due_date' => '2026-12-10',
+        ]);
+        $this->payNotice($service($own));
+        $this->payNotice($service($other));
+
+        // The other client's went to credit at once; the affiliate's own second account waits, whatever the days
+        $held = AffiliateCommission::query()->where('client_id', $own->id)->firstOrFail();
+        $this->assertTrue($held->held);
+        $this->assertSame(CommissionStatus::Pending, $held->status);
+        $this->assertSame(1000, (int) $this->partner->fresh()->credit_cents);
+        $this->assertDatabaseHas('activity_logs', ['event' => 'affiliate.commission_held', 'client_id' => $this->partner->id]);
+
+        $this->artisan('gaiacp:credit-affiliate-commissions', ['--date' => '2027-06-01'])->assertSuccessful();
+        $this->assertSame(1000, (int) $this->partner->fresh()->credit_cents);
+
+        // The admin's list names it, and Add to credit now is theirs to press
+        $this->actingAs(User::factory()->create());
+        Livewire::test(ListAffiliateCommissions::class)
+            ->assertSee('Held: signed up from the affiliate\'s own address')
+            ->filterTable('held')
+            ->assertCanSeeTableRecords([$held])
+            ->assertCountTableRecords(1)
+            ->callTableAction('credit', $held);
+        $this->assertSame(2000, (int) $this->partner->fresh()->credit_cents);
+    }
+
+    public function test_an_old_sign_in_from_that_address_does_not_count(): void
+    {
+        $affiliate = $this->affiliate();
+        ClientLogin::create(['client_id' => $this->partner->id, 'succeeded' => true, 'ip_address' => '198.51.100.7', 'created_at' => now()->subDays(Affiliates::SAME_ADDRESS_DAYS + 1)]);
+        ClientLogin::create(['client_id' => $this->partner->id, 'succeeded' => false, 'ip_address' => '198.51.100.8', 'created_at' => now()]);
+
+        $this->assertFalse(app(Affiliates::class)->sameAddress($affiliate, '198.51.100.7'));
+        $this->assertFalse(app(Affiliates::class)->sameAddress($affiliate, '198.51.100.8'), 'a failed login is anyone');
+        $this->assertFalse(app(Affiliates::class)->sameAddress($affiliate, null));
+    }
+
+    public function test_a_refund_after_it_was_credited_takes_it_back_as_far_as_the_credit_goes(): void
+    {
+        config(['gaiacp.affiliates.hold_days' => 0]);
+        $affiliate = $this->affiliate();
+        $first = $this->payNotice($this->referred($affiliate));
+        $second = $this->payNotice($this->referred($affiliate));
+        $this->assertSame(2000, (int) $this->partner->fresh()->credit_cents);
+
+        app(RefundPayment::class)->handle($first, RefundPayment::ELSEWHERE);
+
+        $this->assertSame(1000, (int) $this->partner->fresh()->credit_cents);
+        $this->assertSame(CommissionStatus::Cancelled, AffiliateCommission::query()->where('payment_id', $first->id)->firstOrFail()->status);
+        $this->assertDatabaseHas('credit_transactions', ['client_id' => $this->partner->id, 'type' => 'commission', 'amount_cents' => -1000]);
+
+        // Part of it already spent: what is left goes, never below zero, and the rest is in the log
+        app(ClientCredit::class)->record($this->partner, CreditType::Adjustment, -600, 'Spent');
+        app(ReversePayment::class)->handle($second);
+
+        $this->assertSame(0, (int) $this->partner->fresh()->credit_cents);
+        $log = ActivityLog::query()->where('event', 'affiliate.commission_taken_back')->latest('id')->firstOrFail();
+        $this->assertSame(['taken_cents' => 400, 'short_cents' => 600], Arr::only($log->properties, ['taken_cents', 'short_cents']));
     }
 
     public function test_a_paused_affiliate_or_a_client_not_referred_earns_nothing(): void

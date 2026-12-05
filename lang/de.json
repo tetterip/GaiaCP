@@ -4585,5 +4585,13 @@
     "affiliate": "Partner",
     "affiliate commission": "Partnerprovision",
     "affiliate commissions": "Partnerprovisionen",
-    "affiliates": "Partner"
+    "affiliates": "Partner",
+    "Commission of :amount cancelled after it was added to credit: :reason. :taken taken back off the credit": "Provision von :amount storniert, nachdem sie dem Guthaben gutgeschrieben wurde: :reason. :taken wurden vom Guthaben abgezogen",
+    "Commission of :amount is held for an admin: :client signed up from an address the affiliate signed in from": "Provision von :amount wird für einen Administrator zurückgehalten: :client hat sich von einer Adresse registriert, von der sich der Partner angemeldet hat",
+    "Held": "Zurückgehalten",
+    "Held for you": "Für Sie zurückgehalten",
+    "Held: signed up from the affiliate's own address. Add it to the credit or cancel it.": "Zurückgehalten: Registrierung von der eigenen Adresse des Partners. Schreiben Sie sie dem Guthaben gut oder stornieren Sie sie.",
+    "The referred client signed up from an address this affiliate signed in from, so it may be the affiliate's own account. Add it to the credit only if you know it is another person.": "Der geworbene Kunde hat sich von einer Adresse registriert, von der sich dieser Partner angemeldet hat. Es könnte also das eigene Konto des Partners sein. Schreiben Sie sie dem Guthaben nur gut, wenn Sie wissen, dass es eine andere Person ist.",
+    "Too many logins in a short time. Try again in a minute.": "Zu viele Anmeldungen in kurzer Zeit. Versuchen Sie es in einer Minute erneut.",
+    "We are checking it": "Wir prüfen sie"
 }

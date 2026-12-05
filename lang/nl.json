@@ -4585,5 +4585,13 @@
     "affiliate": "partner",
     "affiliate commission": "partnercommissie",
     "affiliate commissions": "partnercommissies",
-    "affiliates": "partners"
+    "affiliates": "partners",
+    "Commission of :amount cancelled after it was added to credit: :reason. :taken taken back off the credit": "Commissie van :amount geannuleerd nadat ze aan het tegoed was toegevoegd: :reason. :taken van het tegoed afgehaald",
+    "Commission of :amount is held for an admin: :client signed up from an address the affiliate signed in from": "Commissie van :amount wordt vastgehouden voor een beheerder: :client heeft zich aangemeld vanaf een adres waarvandaan de partner heeft ingelogd",
+    "Held": "Vastgehouden",
+    "Held for you": "Vastgehouden voor u",
+    "Held: signed up from the affiliate's own address. Add it to the credit or cancel it.": "Vastgehouden: aangemeld vanaf het eigen adres van de partner. Voeg ze toe aan het tegoed of annuleer ze.",
+    "The referred client signed up from an address this affiliate signed in from, so it may be the affiliate's own account. Add it to the credit only if you know it is another person.": "De aangebrachte klant heeft zich aangemeld vanaf een adres waarvandaan deze partner heeft ingelogd, dus het kan het eigen account van de partner zijn. Voeg ze alleen toe aan het tegoed als u weet dat het een andere persoon is.",
+    "Too many logins in a short time. Try again in a minute.": "Te veel logins in korte tijd. Probeer het over een minuut opnieuw.",
+    "We are checking it": "We controleren ze"
 }

@@ -12,6 +12,7 @@ use App\Provisioning\ProvisioningException;
 use Filament\Notifications\Notification;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 
 /**
  * The client area's "Log in to the control panel" and its Quick shortcuts (?to=): a fresh one-time panel session on each
@@ -19,6 +20,9 @@ use Illuminate\Http\Request;
  */
 class PanelLoginController extends Controller
 {
+    /** One-click logins one client login may ask for in a minute. */
+    public const PER_MINUTE = 10;
+
     public function __invoke(Request $request, int $service, ServiceLifecycle $lifecycle): RedirectResponse
     {
         /** @var Service $record */
@@ -30,6 +34,14 @@ class PanelLoginController extends Controller
         $to = $request->query('to');
         $shortcut = filled($to) ? $to : null;
         abort_if($shortcut !== null && (! is_string($shortcut) || ! array_key_exists($shortcut, HostingSelfService::shortcuts($record))), 404);
+
+        // Each call makes a session on the server: a few a minute is plenty for a person, and a page that
+        // opens this address in a loop (from another site, in the client's browser) stops here
+        if (! RateLimiter::attempt('panel-login:'.$request->user()?->getAuthIdentifier(), self::PER_MINUTE, fn () => true)) {
+            Notification::make()->title(__('Too many logins in a short time. Try again in a minute.'))->warning()->send();
+
+            return redirect(ViewService::getUrl(['record' => $record]));
+        }
 
         try {
             return redirect()->away($lifecycle->loginUrl($record, (string) $request->ip(), $shortcut));
