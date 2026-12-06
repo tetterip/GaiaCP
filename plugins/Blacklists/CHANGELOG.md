@@ -2,6 +2,10 @@
 
 Every version of this plugin, newest first. The version is in `plugin.json`; it ships with GaiaCP.
 
+## [1.0.7] - 2026-12-06
+
+- Reads the date format from `App\Support\Region::dateFormat()`. No change to how it works.
+
 ## [1.0.6] - 2026-11-07
 
 - The check's result reads as proper singular or plural in every language, instead of "listing(s)" and "address(es)"

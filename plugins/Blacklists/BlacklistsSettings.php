@@ -4,7 +4,7 @@ namespace Plugins\Blacklists;
 
 use App\Filament\Clusters\Settings\PluginSwitch;
 use App\Filament\Clusters\Settings\SettingsFormPage;
-use App\Providers\AppServiceProvider;
+use App\Support\Region;
 use BackedEnum;
 use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
@@ -93,7 +93,7 @@ class BlacklistsSettings extends SettingsFormPage
     {
         $listings = BlacklistCheck::listings();
         $last = Cache::get(BlacklistCheck::LAST_RUN);
-        $checked = $last ? __('Last check: :time.', ['time' => CarbonImmutable::parse($last['at'])->timezone(config('app.timezone'))->format(AppServiceProvider::dateFormat().' H:i')]) : __('Not checked yet.');
+        $checked = $last ? __('Last check: :time.', ['time' => CarbonImmutable::parse($last['at'])->timezone(config('app.timezone'))->format(Region::dateFormat().' H:i')]) : __('Not checked yet.');
 
         if ($listings->isEmpty()) {
             return __('No server is listed.').' '.$checked;
@@ -103,7 +103,7 @@ class BlacklistsSettings extends SettingsFormPage
             'server' => $l->server?->name,
             'ip' => $l->ip,
             'zone' => $l->zone,
-            'date' => $l->listed_at->timezone(config('app.timezone'))->format(AppServiceProvider::dateFormat().' H:i'),
+            'date' => $l->listed_at->timezone(config('app.timezone'))->format(Region::dateFormat().' H:i'),
         ]))->join(' · ').'. '.$checked;
     }
 }

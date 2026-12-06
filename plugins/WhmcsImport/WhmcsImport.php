@@ -27,13 +27,13 @@ use App\Models\Server;
 use App\Models\Service;
 use App\Models\User;
 use App\Plugins\PluginManager;
-use App\Providers\AppServiceProvider;
 use App\Support\ClientFields;
 use App\Support\ConnectionChanges;
 use App\Support\Currencies;
 use App\Support\DomainName;
 use App\Support\Locales;
 use App\Support\Money;
+use App\Support\Region;
 use App\Support\Tax;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Connection;
@@ -1022,9 +1022,9 @@ class WhmcsImport
                         'next_due_date' => $line['due_date'],
                         'override_suspend_until' => $service->override_suspend_until?->greaterThan($paidUntil) ? $service->override_suspend_until : $paidUntil,
                     ]);
-                    $this->report->problem("Invoice #{$number}: {$service->label} was due again on {$paidUntil->format(AppServiceProvider::dateFormat())} in WHMCS, but this invoice for {$line['due_date']->format(AppServiceProvider::dateFormat())} is unpaid, so it is due from {$line['due_date']->format(AppServiceProvider::dateFormat())} here. It is not suspended before {$paidUntil->format(AppServiceProvider::dateFormat())} (Do not suspend until).", 'invoices');
+                    $this->report->problem("Invoice #{$number}: {$service->label} was due again on {$paidUntil->format(Region::dateFormat())} in WHMCS, but this invoice for {$line['due_date']->format(Region::dateFormat())} is unpaid, so it is due from {$line['due_date']->format(Region::dateFormat())} here. It is not suspended before {$paidUntil->format(Region::dateFormat())} (Do not suspend until).", 'invoices');
                 } elseif ($service && ! $service->next_due_date->equalTo($line['due_date'])) {
-                    $this->report->problem("Invoice #{$number}: {$service->label} is due {$service->next_due_date->format(AppServiceProvider::dateFormat())}, the invoice line {$line['due_date']->format(AppServiceProvider::dateFormat())}; record that payment on the service.", 'invoices');
+                    $this->report->problem("Invoice #{$number}: {$service->label} is due {$service->next_due_date->format(Region::dateFormat())}, the invoice line {$line['due_date']->format(Region::dateFormat())}; record that payment on the service.", 'invoices');
                 }
             }
 

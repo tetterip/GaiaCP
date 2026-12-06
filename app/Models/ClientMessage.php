@@ -28,6 +28,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property array{clients?: list<int>, servers?: list<int>, products?: list<int>, tags?: list<int>, tlds?: list<string>, types?: list<string>, locales?: list<string>}|null $filters
  * @property CarbonImmutable|null $queued_at
  * @property CarbonImmutable|null $finished_at
+ * @property-read int|null $sent_count from withCount() on the list
+ * @property-read int|null $failed_count
  */
 #[Fillable([
     'kind', 'texts', 'filters', 'send_email', 'show_in_client_area', 'show_from', 'show_until', 'queued_at', 'finished_at', 'created_by',

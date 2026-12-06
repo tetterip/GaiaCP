@@ -117,7 +117,7 @@ final class SalesOpportunities
     /** The day it expired at the registrar, else its due date. */
     public static function expiry(Service $service): ?CarbonImmutable
     {
-        $date = $service->domainDetails?->expires_at ?? $service->next_due_date;
+        $date = $service->domainDetails->expires_at ?? $service->next_due_date;
 
         return $date ? CarbonImmutable::parse($date)->startOfDay() : null;
     }
@@ -125,7 +125,7 @@ final class SalesOpportunities
     /** The last day of its TLD's grace days, before redemption. */
     public static function lastDay(Service $service): CarbonImmutable
     {
-        $grace = Tld::match($service->domain, activeOnly: false)?->grace_days ?? self::DEFAULT_GRACE_DAYS;
+        $grace = Tld::match($service->domain, activeOnly: false)->grace_days ?? self::DEFAULT_GRACE_DAYS;
 
         return self::expiry($service)->addDays($grace);
     }

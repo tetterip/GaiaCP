@@ -2,6 +2,11 @@
 
 Every version of this plugin, newest first. The version is in `plugin.json`; it ships with GaiaCP.
 
+## [1.2.1] - 2026-12-06
+
+- Uses GaiaCP's shared checks of a payment notice (what is due, whether it can be paid, whether a taken payment still
+  matches it) in place of its own copy. No change to how it works.
+
 ## [1.2.0] - 2026-11-24
 
 - PayPal's fee of each payment (`paypal_fee` of the capture) is stored on the payment, for Billing → Payments and the income reports

@@ -197,7 +197,7 @@ class DataQuestions
     {
         $until = today()->addDays($days);
         $domains = Service::query()->where('type', ServiceType::Domain)->billable()->with(['client', 'domainDetails'])->get()
-            ->map(fn (Service $s) => [$s, $s->domainDetails?->expires_at ?? $s->next_due_date])
+            ->map(fn (Service $s) => [$s, $s->domainDetails->expires_at ?? $s->next_due_date])
             ->filter(fn (array $pair) => $pair[1] !== null && $pair[1]->lte($until))
             ->sortBy(fn (array $pair) => $pair[1]->timestamp);
 
@@ -235,7 +235,7 @@ class DataQuestions
             ['subject' => __('Subject'), 'client' => __('Client'), 'status' => __('Status')],
             $tickets->map(fn (Ticket $t) => [
                 'subject' => $t->subject,
-                'client' => $t->client?->name ?? $t->name,
+                'client' => $t->client->name ?? $t->name,
                 'status' => $t->status->getLabel(),
                 'url' => TicketResource::canAccess() ? TicketResource::getUrl('view', ['record' => $t]) : null,
             ]), (string) $tickets->count());

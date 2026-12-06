@@ -55,7 +55,11 @@ use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
-    /** How dates are written everywhere: Settings → General → Date format (App\Support\Region). */
+    /**
+     * How dates are written everywhere: Settings → General → Date format.
+     *
+     * @deprecated since 1.0, kept for plugins written before it: use App\Support\Region::dateFormat()
+     */
     public static function dateFormat(): string
     {
         return Region::dateFormat();

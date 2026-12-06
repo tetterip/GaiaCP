@@ -165,6 +165,7 @@ To try it on your own machine instead: `docker compose up -d --build`, then open
 | Running your business with GaiaCP | [Admin guide](docs/admin-guide/README.md) (English and [Ελληνικά](docs/admin-guide/el/01-getting-started.md); also in the panel under System → Help) |
 | Installing, updating, cron and settings | [docs/installation.md](docs/installation.md) |
 | How billing, panels, registrars and the WHMCS import work | [docs/reference.md](docs/reference.md) |
+| Every command and when it runs | [docs/commands.md](docs/commands.md) |
 | Writing a plugin | [Tutorial](docs/plugin-tutorial.md), [reference](docs/writing-plugins.md), [plugin API](docs/plugin-api.md), [plugin catalogue](docs/plugin-catalogue.md) |
 | Scripts and other sites | [REST API](docs/using-the-api.md) |
 | Trying it with Docker | [docs/docker.md](docs/docker.md) |

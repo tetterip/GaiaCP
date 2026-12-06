@@ -10,12 +10,6 @@ use App\Http\Controllers\SitemapController;
 use App\Support\Branding;
 use Illuminate\Support\Facades\Route;
 
-// These moved under Settings (/admin/settings/...) in October 2026; keep old bookmarks working.
-Route::get('/admin/{area}/{rest?}', fn (string $area, ?string $rest = null) => redirect('/admin/settings/'.$area.($rest ? '/'.$rest : ''), 301))
-    ->where(['area' => 'products|servers|registrars|email-templates|system-health', 'rest' => '.*']);
-// Settings → Billing became part of Settings → General.
-Route::redirect('/admin/settings/billing', '/admin/settings/general', 301);
-
 // The web installer: open only until GaiaCP is installed (App\Http\Middleware\PrepareInstaller), a 404 after
 // Every route has its own name, or `route:cache` (run by `optimize` on deploy) refuses the duplicates.
 Route::controller(InstallController::class)->prefix('install')->group(function () {

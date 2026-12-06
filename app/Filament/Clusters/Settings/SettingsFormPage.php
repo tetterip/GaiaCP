@@ -21,6 +21,8 @@ use Illuminate\Support\Arr;
  * One settings page: a form over some of App\Support\Settings::keys() with its own Save. Saving stores only this
  * page's keys, so the other pages' values are untouched. New editable setting: a default in config/gaiacp.php,
  * the key in Settings::keys() and in keys() of the page that edits it, and a field on that page.
+ *
+ * @property-read Schema $form
  */
 abstract class SettingsFormPage extends Page implements SettingsCard
 {

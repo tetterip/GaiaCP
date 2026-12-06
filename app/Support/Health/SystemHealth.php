@@ -384,7 +384,7 @@ class SystemHealth
             return null;
         }
 
-        $mode = strtolower((string) ($connection->selectOne('PRAGMA journal_mode')?->journal_mode ?? ''));
+        $mode = strtolower((string) ($connection->selectOne('PRAGMA journal_mode')->journal_mode ?? ''));
 
         return $mode === 'wal'
             ? new Check('Database', 'SQLite journal', Status::Ok, 'WAL')

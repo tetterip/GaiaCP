@@ -51,8 +51,7 @@ can be added.
   `App\Provisioning\LimitsUsernameLength`, `App\Provisioning\SharesPanelLogin`, `App\Provisioning\ProvisionsResellers`
   (reseller accounts: a hosting service with `reseller` on), `App\Provisioning\LinksClientArea`
   (the client area's links inside the client's panel, as cPanel's integration links), `App\Provisioning\ManagesWordPress` (with
-  `App\Provisioning\WordPressSite`, `App\Provisioning\WordPressInstall` and `App\Provisioning\WpToolkit`, the parts of
-  WP Toolkit's REST API that cPanel and Plesk share), `App\Provisioning\ReportsLoad` (with
+  `App\Provisioning\WordPressSite` and `App\Provisioning\WordPressInstall`), `App\Provisioning\ReportsLoad` (with
   `App\Provisioning\ServerLoad`: the CPU on the dashboard).
 
 ### Domain registrars
@@ -66,7 +65,10 @@ can be added.
 
 ### Payments, captcha, monitoring, SSL certificates, chat, AI and themes
 
-- `App\Payments\PaymentModule`; record what the gateway confirmed with `App\Actions\RecordInvoicePayment`, and send the
+- `App\Payments\PaymentModule`; record what the gateway confirmed with `App\Actions\RecordInvoicePayment`, whose
+  `amountDue($invoice)` is what to charge, `payable($invoice)` whether to offer the gateway now (add your own
+  conditions: set up, currency) and `mismatch($invoice, $amountCents)` why a payment the gateway took can no longer be
+  recorded on its notice (null when it can), so a payment plugin does not write these checks itself; send the
   client back to `App\Filament\Client\Resources\PaymentNotices\PaymentNoticeResource::getUrl('view', …, panel: 'client')`.
   Optional: a public `instructionsFor(App\Models\Invoice $invoice): ?string` gives the instructions for one payment
   notice (its page and emails) in place of `instructions()`, e.g. Bank transfer adds the notice number as the reference.
@@ -94,7 +96,8 @@ can be added.
   `App\Filament\Clusters\Settings\PaymentMethodPage`, `App\Filament\Clusters\Settings\PluginSwitch`,
   `App\Filament\Clusters\Settings\SettingsCard`.
 - `App\Filament\Concerns\LimitedToAdminArea` with `App\Enums\AdminArea`, and `App\Filament\Concerns\TranslatesPageLabels`.
-- `App\Providers\AppServiceProvider`: only `dateFormat()`, the date format of Settings → General → Region.
+- `App\Providers\AppServiceProvider`: only `dateFormat()`, and deprecated since 1.0: use `App\Support\Region::dateFormat()`,
+  the date format of Settings → General → Region. The old one keeps working until 2.0.
 
 ### Records and values
 

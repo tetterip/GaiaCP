@@ -81,7 +81,7 @@ class ClientController extends ApiController
         // Only the fields of Settings → Client fields; values of deleted fields stay
         if (array_key_exists('custom_fields', $data)) {
             $clean = array_filter(ClientFields::clean(ClientFields::all(), $data['custom_fields'] ?? []), fn ($value) => $value !== null);
-            $data['custom_fields'] = array_merge($client?->custom_fields ?? [], $clean) ?: null;
+            $data['custom_fields'] = array_merge($client->custom_fields ?? [], $clean) ?: null;
         }
 
         return $data;

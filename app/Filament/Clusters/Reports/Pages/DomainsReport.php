@@ -91,8 +91,8 @@ class DomainsReport extends ServiceReportPage
                 'column' => fn (TextColumn $c) => static::moneyColumn(fn (Service $record) => $record->price_cents)($c)->sortable()],
             'billing_cycle' => ['label' => __('Registration period'), 'default' => true, 'value' => fn (Service $s) => static::years($s->registrationYears()),
                 'column' => fn (TextColumn $c) => $c->state(fn (Service $record) => static::years($record->registrationYears()))],
-            'start_date' => ['label' => __('Registration date'), 'value' => fn (Service $s) => static::date($s->domainDetails?->registered_at ?? $s->start_date),
-                'column' => fn (TextColumn $c) => $c->state(fn (Service $record) => $record->domainDetails?->registered_at ?? $record->start_date)->date()->sortable()],
+            'start_date' => ['label' => __('Registration date'), 'value' => fn (Service $s) => static::date($s->domainDetails->registered_at ?? $s->start_date),
+                'column' => fn (TextColumn $c) => $c->state(fn (Service $record) => $record->domainDetails->registered_at ?? $record->start_date)->date()->sortable()],
             'domainDetails.expires_at' => ['label' => __('Expiry date'), 'default' => true, 'value' => fn (Service $s) => static::date($s->domainDetails?->expires_at),
                 'column' => fn (TextColumn $c) => $c->date()->color(fn (Service $record) => $record->domainDetails?->expires_at?->lessThan($record->next_due_date) ? 'danger' : null)],
             'next_due_date' => ['label' => __('Next due date'), 'default' => true, 'value' => fn (Service $s) => static::date($s->next_due_date),
@@ -101,8 +101,8 @@ class DomainsReport extends ServiceReportPage
             'status' => ['label' => __('Status'), 'default' => true, 'value' => fn (Service $s) => static::label($s->status), 'column' => fn (TextColumn $c) => $c->badge()],
             'auto_terminate' => ['label' => __('Auto renew'), 'value' => fn (Service $s) => static::yesNo($s->autoRenew),
                 'column' => fn (TextColumn $c) => $c->state(fn (Service $record) => static::yesNo($record->autoRenew))],
-            'domainDetails.nameservers' => ['label' => __('Nameservers'), 'value' => fn (Service $s) => implode(', ', $s->domainDetails?->nameservers ?? []),
-                'column' => fn (TextColumn $c) => $c->state(fn (Service $record) => implode(', ', $record->domainDetails?->nameservers ?? []))->wrap()],
+            'domainDetails.nameservers' => ['label' => __('Nameservers'), 'value' => fn (Service $s) => implode(', ', $s->domainDetails->nameservers ?? []),
+                'column' => fn (TextColumn $c) => $c->state(fn (Service $record) => implode(', ', $record->domainDetails->nameservers ?? []))->wrap()],
             'domainDetails.last_synced_at' => ['label' => __('Last synced'), 'value' => fn (Service $s) => $s->domainDetails?->last_synced_at?->format(AppServiceProvider::dateFormat().' H:i'),
                 'column' => fn (TextColumn $c) => $c->dateTime()],
             'notes' => ['label' => __('Notes'), 'value' => fn (Service $s) => $s->notes, 'column' => fn (TextColumn $c) => $c->limit(60)->wrap()],
@@ -161,7 +161,7 @@ class DomainsReport extends ServiceReportPage
                 if ($domain?->registration_type === DomainRegistrationType::External) {
                     return false;
                 }
-                $id = $domain?->registrar_id ?? self::tldRegistrar((string) $service->domain)?->id;
+                $id = $domain->registrar_id ?? self::tldRegistrar((string) $service->domain)?->id;
 
                 return in_array($id, $ids, true);
             })

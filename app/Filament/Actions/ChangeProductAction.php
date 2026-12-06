@@ -32,7 +32,7 @@ class ChangeProductAction
             ->color('gray')
             ->visible(fn (Service $record) => ChangeProduct::changeable($record))
             ->modalDescription(fn (Service $record) => __('Now :product at :price :cycle.', [
-                'product' => $record->product?->name ?? $record->label,
+                'product' => $record->product->name ?? $record->label,
                 'price' => Money::format($record->price_cents, $record->currency),
                 'cycle' => $record->billing_cycle->getLabel(),
             ]).' '.__('The new package is set on the server now. The new price is owed from the next due date (:date); a payment notice already issued for it is updated.', [

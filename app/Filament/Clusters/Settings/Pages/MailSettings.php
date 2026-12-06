@@ -126,7 +126,7 @@ class MailSettings extends SettingsFormPage
                                         ->label('Send to')
                                         ->email()
                                         ->required()
-                                        ->default(fn () => auth()->user()?->email ?? config('gaiacp.company.email')),
+                                        ->default(fn () => auth()->user()->email ?? config('gaiacp.company.email')),
                                 ])
                                 ->modalSubmitActionLabel(__('Send'))
                                 ->action(fn (array $data) => $this->sendTestEmail($data['to'])),

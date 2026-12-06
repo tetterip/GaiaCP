@@ -145,7 +145,7 @@ class ServiceResource extends Resource
     public static function package(Service $service): ?string
     {
         // An SSL service's package is the provider's product code, which means nothing to the client.
-        return $service->product?->name ?? ($service->type === ServiceType::Ssl ? $service->label : $service->package);
+        return $service->product->name ?? ($service->type === ServiceType::Ssl ? $service->label : $service->package);
     }
 
     public static function table(Table $table): Table

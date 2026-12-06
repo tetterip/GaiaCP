@@ -37,6 +37,8 @@ use Livewire\Attributes\On;
  * first payment and a Remove button, then notes, a coupon code (shown while a coupon is current; also kept from a
  * `?coupon=CODE` link, App\Support\Coupons), the terms and Place order, which places all of it as one order with one
  * payment notice (ClientOrder::place()). Opened from the cart icon in the top bar.
+ *
+ * @property-read Schema $form
  */
 class Cart extends Page
 {

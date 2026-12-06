@@ -1,6 +1,8 @@
 # Static analysis (Larastan): `composer analyse`, and in CI. The baseline holds the errors found when it was added
 # (mostly Filament's untyped closures and query scopes it cannot see); new code must pass without adding to it.
-# After fixing some of them, `composer analyse -- --generate-baseline=phpstan-baseline.neon` shrinks it.
+# After fixing some of them, take the baseline line out of `includes` for one run of
+# `vendor/bin/phpstan analyse --memory-limit=2G --generate-baseline=phpstan-baseline.neon` (with the include, nothing is
+# left to write), put it back and make the paths relative again.
 includes:
     - vendor/larastan/larastan/extension.neon
     - phpstan-baseline.neon
@@ -8,6 +10,17 @@ includes:
 parameters:
     level: 5
     parseModelCastsMethod: true
+    # Larastan reads the tables' columns from the migrations: a plugin with its own tables adds its folder here
+    databaseMigrationsPath:
+        - database/migrations
+        - plugins/Blacklists/database/migrations
+        - plugins/MastercardGateway/database/migrations
+        - plugins/NexiXpay/database/migrations
+        - plugins/PayPal/database/migrations
+        - plugins/Proxmox/database/migrations
+        - plugins/SiteChecks/database/migrations
+        - plugins/Vies/database/migrations
+        - plugins/Webhooks/database/migrations
     paths:
         - app
         - plugins

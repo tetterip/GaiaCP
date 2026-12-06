@@ -18,6 +18,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property CarbonImmutable|null $completed_at
  * @property CarbonImmutable|null $terms_accepted_at placed in the client area accepting the terms of service (TermsOfService), with terms_version
  * @property int|null $discount_cents what its coupon took off the first payment (set by PlaceOrder, with coupon_id)
+ * @property string|null $terms_version
  */
 #[Fillable(['client_id', 'status', 'notes', 'completed_at'])]
 class Order extends Model

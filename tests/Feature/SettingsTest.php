@@ -156,8 +156,8 @@ class SettingsTest extends TestCase
         $this->assertContains('Settings', $sidebar);
 
         $this->assertStringEndsWith('/admin/settings/servers', ServerResource::getUrl());
-        $this->get('/admin/servers')->assertRedirect('/admin/settings/servers');
-        $this->get('/admin/products/3/edit')->assertRedirect('/admin/settings/products/3/edit');
+        // The redirects from the addresses of before October 2026 are gone
+        $this->get('/admin/servers')->assertNotFound();
     }
 
     public function test_saved_settings_override_config_now_and_on_next_boot(): void

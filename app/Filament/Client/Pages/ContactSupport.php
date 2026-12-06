@@ -39,6 +39,8 @@ use UnitEnum;
  * Knowledge base articles matching the subject are offered first. Clients who are logged in open a ticket as usual.
  * The company's details (PublicArea::contactDetails(): the lines picked from Settings → Company, opening hours, a text and
  * an Open in maps button) show beside the form, also without it, and to clients in their Support menu.
+ *
+ * @property-read Schema $form
  */
 class ContactSupport extends Page
 {

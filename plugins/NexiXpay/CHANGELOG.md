@@ -2,6 +2,11 @@
 
 Every version of this plugin, newest first. The version is in `plugin.json`; it ships with GaiaCP.
 
+## [1.0.1] - 2026-12-06
+
+- Uses GaiaCP's shared checks of a payment notice (what is due, whether it can be paid, whether a taken payment still
+  matches it) in place of its own copy. No change to how it works.
+
 ## [1.0.0] - 2026-11-12
 
 - Card payments through Nexi XPay (the Nexi Payment Gateway API, for Alpha Bank merchants since mid-2022 and other

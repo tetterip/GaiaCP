@@ -47,8 +47,6 @@ class PanelSpeedTest extends TestCase
         $this->assertFalse($spa('admin', route('filament.admin.ticket-file', ['attachment' => 1])));
         $this->assertFalse($spa('admin', url('admin/sw.js')));
         $this->assertFalse($spa('admin', url('api/v1/clients')));
-        // The old bookmarks' redirect (/admin/{products|servers|…}) covers only its own words
-        $this->assertFalse($spa('admin', url('admin/products')));
         $this->assertTrue($spa('admin', url('admin/clients')));
 
         $this->assertFalse($spa('client', url('admin/clients')), 'the other panel opens as a normal page');

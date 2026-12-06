@@ -131,7 +131,7 @@ final class IncomeForecast
             ->groupBy(function (object $row) use (&$tlds) {
                 $ending = Str::after((string) $row->domain, '.');
 
-                return $tlds[$ending] ??= $this->tldOf((string) $row->domain)?->tld ?? '.'.Str::afterLast((string) $row->domain, '.');
+                return $tlds[$ending] ??= $this->tldOf((string) $row->domain)->tld ?? '.'.Str::afterLast((string) $row->domain, '.');
             })
             ->map(function (Collection $domains, string $tld) {
                 $months = fn (object $row) => BillingCycle::from($row->billing_cycle)->months();

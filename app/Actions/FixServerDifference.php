@@ -78,7 +78,7 @@ class FixServerDifference
             throw new InvalidArgumentException('Only hosting accounts are compared with a server.');
         }
 
-        $server = $service->server?->name ?? 'the server';
+        $server = $service->server->name ?? 'the server';
 
         match ($fix) {
             self::UNSUSPEND_ON_SERVER => $this->lifecycle->unsuspend($service),

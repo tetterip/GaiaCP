@@ -95,7 +95,7 @@ class PlaceOrder
                 $type = self::type($item);
                 // An add-on goes on an earlier item of the order, with its domain.
                 $parent = isset($item['parent']) ? ($created[$item['parent']] ?? null) : null;
-                $domain = $parent?->domain ?? (DomainName::normalize($item['domain'] ?? null) ?: ($type === ServiceType::Hosting && $domains->count() === 1 ? $domains->first() : null));
+                $domain = $parent->domain ?? (DomainName::normalize($item['domain'] ?? null) ?: ($type === ServiceType::Hosting && $domains->count() === 1 ? $domains->first() : null));
                 $product = filled($item['product_id'] ?? null) ? Product::find($item['product_id']) : null;
                 $cycle = $item['billing_cycle'] ?? BillingCycle::Annually;
 
@@ -117,7 +117,7 @@ class PlaceOrder
                     'status' => ServiceStatus::Pending,
                     // A domain that does not auto renew ends at its due date (Service::autoRenew()).
                     'auto_terminate' => $type === ServiceType::Domain && ! ($item['auto_renew'] ?? config('gaiacp.domains.auto_renew', true)),
-                    'auto_setup' => $product?->auto_setup ?? AutoSetup::OnAccept,
+                    'auto_setup' => $product->auto_setup ?? AutoSetup::OnAccept,
                 ]);
 
                 $created[$index] = $service;

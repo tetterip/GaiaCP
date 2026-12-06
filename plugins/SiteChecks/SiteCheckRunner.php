@@ -7,8 +7,8 @@ use App\Enums\ServiceType;
 use App\Models\ActivityLog;
 use App\Models\Server;
 use App\Models\Service;
-use App\Providers\AppServiceProvider;
 use App\Support\DomainName;
+use App\Support\Region;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Str;
@@ -186,8 +186,8 @@ class SiteCheckRunner
         return $check->domain.': '.match ($problem) {
             'dns:elsewhere' => 'points to '.implode(', ', $check->addresses ?? []).', not its server',
             'dns:none' => 'has no DNS records',
-            'ssl:expiring' => 'certificate expires on '.$check->ssl_valid_to?->format(AppServiceProvider::dateFormat()),
-            'ssl:expired' => 'certificate expired on '.$check->ssl_valid_to?->format(AppServiceProvider::dateFormat()),
+            'ssl:expiring' => 'certificate expires on '.$check->ssl_valid_to?->format(Region::dateFormat()),
+            'ssl:expired' => 'certificate expired on '.$check->ssl_valid_to?->format(Region::dateFormat()),
             'ssl:wrong_name' => 'certificate is for another name',
             'ssl:untrusted' => 'certificate is not trusted',
             'ssl:none' => 'no HTTPS',

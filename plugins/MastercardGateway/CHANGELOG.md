@@ -2,6 +2,11 @@
 
 Every version of this plugin, newest first. The version is in `plugin.json`; it ships with GaiaCP.
 
+## [1.0.2] - 2026-12-06
+
+- Uses GaiaCP's shared checks of a payment notice (what is due, whether it can be paid, whether a taken payment still
+  matches it) in place of its own copy. No change to how it works.
+
 ## [1.0.1] - 2026-11-20
 
 - The payment page's scripts carry the page's nonce, so they run under GaiaCP's Content-Security-Policy

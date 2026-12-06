@@ -7,7 +7,7 @@ use App\Filament\Clusters\Settings\SettingsCluster;
 use App\Filament\Concerns\LimitedToAdminArea;
 use App\Filament\Concerns\TranslatesPageLabels;
 use App\Plugins\PluginManager;
-use App\Providers\AppServiceProvider;
+use App\Support\Region;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\BulkAction;
@@ -72,7 +72,7 @@ class WebhookDeliveriesPage extends Page implements HasTable
             ->columns([
                 TextColumn::make('created_at')
                     ->label('Time')
-                    ->dateTime(AppServiceProvider::dateFormat().' H:i:s')
+                    ->dateTime(Region::dateFormat().' H:i:s')
                     ->sortable(),
                 TextColumn::make('endpoint.name')
                     ->label('Webhook'),

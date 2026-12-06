@@ -20,6 +20,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /**
  * A hosting panel. `type` is a ServerModule key from a plugin (Settings → Plugins), e.g. cpanel or plesk. It can be linked
  * to a monitor of a monitoring plugin (`monitor_module` / `monitor_ref`), whose status App\Monitoring\ServerMonitoring copies.
+ *
+ * @property-read int|null $pending_accounts_count from withCount() in Product::pickServer()
  */
 class Server extends Model
 {

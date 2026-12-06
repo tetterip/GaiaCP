@@ -48,7 +48,7 @@ class NexiXpayPayments
     /** What paying the notice now records: its unpaid lines, with the late fees. */
     public function amountDue(Invoice $invoice): int
     {
-        return (int) $this->payments->unpaid($invoice)->sum('total_cents');
+        return $this->payments->amountDue($invoice);
     }
 
     /** Whether the client can pay it with Nexi now: Nexi set up, the notice unpaid and every line still due. */
@@ -59,9 +59,7 @@ class NexiXpayPayments
             return false;
         }
 
-        $items = $this->payments->unpaid($invoice);
-
-        return $items->sum('total_cents') > 0 && $this->payments->stale($items)->isEmpty();
+        return $this->payments->payable($invoice);
     }
 
     /**
@@ -273,23 +271,7 @@ class NexiXpayPayments
             return 'Nexi took a different amount than the payment asked for';
         }
 
-        $invoice = $payment->invoice;
-
-        if ($invoice === null || $invoice->status !== InvoiceStatus::Unpaid) {
-            return 'The payment notice is no longer unpaid';
-        }
-
-        $items = $this->payments->unpaid($invoice);
-
-        if ((int) $items->sum('total_cents') !== $payment->amount_cents) {
-            return 'The payment notice now asks for a different amount';
-        }
-
-        if ($this->payments->stale($items)->isNotEmpty()) {
-            return 'Lines of the payment notice no longer match their service\'s due date';
-        }
-
-        return null;
+        return $this->payments->mismatch($payment->invoice, $payment->amount_cents);
     }
 
     private function unmatched(NexiXpayPayment $payment, string $why): NexiXpayPayment

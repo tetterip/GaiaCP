@@ -62,7 +62,7 @@ class ActivityLog extends Model
         }
 
         return self::create([
-            'client_id' => $client?->id ?? $service?->client_id,
+            'client_id' => $client->id ?? $service?->client_id,
             'service_id' => $service?->id,
             'user_id' => auth()->id(),
             'api_key_id' => ApiKey::current()?->id,

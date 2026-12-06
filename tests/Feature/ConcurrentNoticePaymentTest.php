@@ -6,6 +6,7 @@ use App\Actions\AlreadyPaid;
 use App\Actions\RecordInvoicePayment;
 use App\Actions\RecordPayment;
 use App\Credit\ClientCredit;
+use App\Enums\InvoiceStatus;
 use App\Invoices\GenerateInvoices;
 use App\Models\Client;
 use App\Models\Invoice;
@@ -125,5 +126,27 @@ class ConcurrentNoticePaymentTest extends TestCase
         $this->expectException(AlreadyPaid::class);
 
         app(RecordInvoicePayment::class)->payUpgrade($stale, 500, CarbonImmutable::parse('2026-10-09'), 'bank_transfer');
+    }
+
+    public function test_the_shared_checks_for_payment_plugins(): void
+    {
+        $notice = $this->notice();
+        $payments = app(RecordInvoicePayment::class);
+
+        $this->assertSame(8000, $payments->amountDue($notice));
+        $this->assertTrue($payments->payable($notice));
+        $this->assertNull($payments->mismatch($notice, 8000));
+        $this->assertNull($payments->mismatch($notice, null));
+        $this->assertSame('The payment notice now asks for a different amount', $payments->mismatch($notice, 5000));
+        $this->assertSame('The payment notice is no longer unpaid', $payments->mismatch(null, 8000));
+
+        // A line whose service was paid another way no longer matches its due date
+        Service::query()->where('label', 'First site')->update(['next_due_date' => '2027-10-20']);
+        $this->assertFalse($payments->payable($notice));
+        $this->assertSame('Lines of the payment notice no longer match their service\'s due date', $payments->mismatch($notice, 8000));
+
+        $notice->update(['status' => InvoiceStatus::Paid]);
+        $this->assertFalse($payments->payable($notice));
+        $this->assertSame('The payment notice is no longer unpaid', $payments->mismatch($notice, 8000));
     }
 }

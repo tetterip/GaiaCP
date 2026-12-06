@@ -41,7 +41,7 @@ class SendDailySummary extends Command
         }
 
         // Covers everything since the last one, so a missed day is not lost.
-        $since = $last?->created_at ?? $until->subDay();
+        $since = $last->created_at ?? $until->subDay();
         $summary = DailySummary::between($since, $until);
 
         $this->line(sprintf(
