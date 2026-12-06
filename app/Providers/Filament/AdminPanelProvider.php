@@ -123,6 +123,8 @@ class AdminPanelProvider extends PanelProvider
             ->renderHook(PanelsRenderHook::BODY_END, fn (): string => view('filament.selectable-rows')->render())
             // Dates can be typed as well as picked from the calendar
             ->renderHook(PanelsRenderHook::BODY_END, fn (): string => view('filament.typeable-dates')->render())
+            // A shadow at the top / foot of the menu while it has more to scroll that way
+            ->renderHook(PanelsRenderHook::BODY_END, fn (): string => filament()->auth()->check() ? view('filament.sidebar-scroll-shadows')->render() : '')
             // The theme says whether the admin's menu is in the top bar or at the foot of the sidebar
             ->userMenu(position: fn () => Themes::userMenuPosition())
             ->defaultAvatarProvider(InitialsAvatar::class)

@@ -5,6 +5,8 @@ Every release of GaiaCP, newest first. The version number is in the `VERSION` fi
 
 ## [Unreleased]
 
+- **Menu scroll shadows:** on a short window the admin's menu shows a soft shadow at its top and foot while it has
+  more to scroll that way, so the folded icon rail (which shows no scroll bar) no longer hides that the list goes on.
 - **Faster pages:** the client area's menu and the visitors' menu are built once per page instead of up to ten times,
   and the order catalogue, the client guide's optional parts, the dashboard's Needs attention and setup guide checks
   and several per-row lookups in admin lists are read once. A client area page runs about a third of the database
