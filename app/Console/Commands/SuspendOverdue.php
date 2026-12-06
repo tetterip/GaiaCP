@@ -36,11 +36,13 @@ class SuspendOverdue extends Command
             ->whereOnDate('next_due_date', '<=', $today->subDays($days))
             // "Do not suspend until" on the service
             ->where(fn ($q) => $q->whereNull('override_suspend_until')->orWhereOnDate('override_suspend_until', '<', $today))
-            ->get();
+            ->lazyById(200); // by id, so the ones suspended on the way are not skipped or read twice
 
+        $count = 0;
         $failed = 0;
 
         foreach ($services as $service) {
+            $count++;
             $line = "{$service->client->name}: {$service->label} ({$service->domain}), due {$service->next_due_date->toDateString()}";
 
             if ($this->option('dry-run')) {
@@ -58,7 +60,7 @@ class SuspendOverdue extends Command
             }
         }
 
-        $this->info(sprintf('%d service(s) %s, %d failed.', $services->count() - $failed, $this->option('dry-run') ? 'to suspend' : 'suspended', $failed));
+        $this->info(sprintf('%d service(s) %s, %d failed.', $count - $failed, $this->option('dry-run') ? 'to suspend' : 'suspended', $failed));
 
         return $failed > 0 ? self::FAILURE : self::SUCCESS;
     }

@@ -31,7 +31,7 @@ class ExpiringDomainAlerts
                 ->where('registration_type', '!=', DomainRegistrationType::External)
                 ->whereOnDate('expires_at', '>=', $today)
                 ->whereOnDate('expires_at', '<=', $today->addDays(self::DAYS)))
-            ->get();
+            ->lazyById(200);
 
         $count = 0;
         foreach ($services as $service) {

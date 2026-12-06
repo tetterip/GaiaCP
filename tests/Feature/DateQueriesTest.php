@@ -73,5 +73,12 @@ class DateQueriesTest extends TestCase
         $this->assertTrue(Schema::hasIndex('orders', ['status', 'created_at']));
         $this->assertTrue(Schema::hasIndex('invoices', ['status', 'due_date']));
         $this->assertTrue(Schema::hasIndex('services', ['status', 'next_due_date']));
+        $this->assertTrue(Schema::hasIndex('activity_logs', ['created_at']));
+    }
+
+    public function test_services_are_found_by_domain_and_username_through_an_index(): void
+    {
+        $this->assertTrue(Schema::hasIndex('services', ['domain']));
+        $this->assertTrue(Schema::hasIndex('services', ['username']));
     }
 }

@@ -383,7 +383,7 @@ final class Affiliates
         $due = AffiliateCommission::query()
             ->where('status', CommissionStatus::Pending)
             ->where('held', false) // held ones wait for an admin
-            ->whereDate('available_on', '<=', $on->toDateString())
+            ->whereOnDate('available_on', '<=', $on)
             ->with('affiliate.client')
             ->orderBy('id')
             ->get();

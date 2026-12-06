@@ -15,6 +15,9 @@ use Illuminate\Console\Command;
 #[Description('Read the expiry date and nameservers of every active or suspended domain from its registrar (read-only there)')]
 class SyncDomains extends Command
 {
+    /** Domains read from the database at a time */
+    public const BATCH = 200;
+
     public function handle(DomainLifecycle $domains): int
     {
         $services = Service::query()
@@ -24,14 +27,19 @@ class SyncDomains extends Command
             // Registered elsewhere: no registrar account holds them.
             ->whereDoesntHave('domainDetails', fn ($q) => $q->where('registration_type', DomainRegistrationType::External))
             ->with('domainDetails')
-            ->get();
+            ->lazyById(self::BATCH); // a few at a time: an install with thousands of domains keeps its memory flat
 
+        $synced = 0;
         $failed = 0;
 
-        // At a registrar that books nothing (Email Notifications) there is nothing to read.
-        $services = $services->filter(fn (Service $service) => $domains->readsRegistrar($service));
-
         foreach ($services as $service) {
+            // At a registrar that books nothing (Email Notifications) there is nothing to read.
+            if (! $domains->readsRegistrar($service)) {
+                continue;
+            }
+
+            $synced++;
+
             try {
                 $domains->sync($service);
                 $this->line("{$service->domain}: expires {$service->domainDetails->expires_at?->toDateString()}");
@@ -41,7 +49,7 @@ class SyncDomains extends Command
             }
         }
 
-        $this->info("Synced {$services->count()} domain(s), {$failed} failed.");
+        $this->info("Synced {$synced} domain(s), {$failed} failed.");
 
         return self::SUCCESS;
     }
