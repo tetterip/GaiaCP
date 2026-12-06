@@ -3,7 +3,7 @@
 namespace App\Monitoring;
 
 use App\Models\Server;
-use App\Providers\AppServiceProvider;
+use App\Support\Region;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
@@ -93,7 +93,7 @@ class UptimeHistory
 
         if ($range === '30d') {
             for ($day = $now->startOfDay()->subDays(self::RANGES['30d']['dots'] - 1); $day <= $now; $day = $day->addDay()) {
-                $slots[] = ['from' => $day, 'to' => $day->addDay(), 'label' => $day->format(AppServiceProvider::dateFormat())];
+                $slots[] = ['from' => $day, 'to' => $day->addDay(), 'label' => $day->format(Region::dateFormat())];
             }
 
             return $slots;

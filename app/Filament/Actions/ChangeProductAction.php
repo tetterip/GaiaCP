@@ -7,10 +7,10 @@ use App\Credit\ClientCredit;
 use App\Models\Invoice;
 use App\Models\Product;
 use App\Models\Service;
-use App\Providers\AppServiceProvider;
 use App\Provisioning\PackageOptions;
 use App\Provisioning\ProvisioningException;
 use App\Support\Money;
+use App\Support\Region;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
@@ -36,7 +36,7 @@ class ChangeProductAction
                 'price' => Money::format($record->price_cents, $record->currency),
                 'cycle' => $record->billing_cycle->getLabel(),
             ]).' '.__('The new package is set on the server now. The new price is owed from the next due date (:date); a payment notice already issued for it is updated.', [
-                'date' => $record->next_due_date->format(AppServiceProvider::dateFormat()),
+                'date' => $record->next_due_date->format(Region::dateFormat()),
             ]))
             ->schema(fn (Service $record) => [
                 Select::make('product_id')
@@ -104,8 +104,8 @@ class ChangeProductAction
         $amount = Money::format(abs($difference), $record->currency);
 
         return match (true) {
-            $difference > 0 => __('A payment notice for :amount (before tax), due today, for the days left until :date.', ['amount' => $amount, 'date' => $record->next_due_date->format(AppServiceProvider::dateFormat())]),
-            $difference < 0 && ClientCredit::enabled() => __(':amount goes into the client\'s credit for the days left until :date.', ['amount' => $amount, 'date' => $record->next_due_date->format(AppServiceProvider::dateFormat())]),
+            $difference > 0 => __('A payment notice for :amount (before tax), due today, for the days left until :date.', ['amount' => $amount, 'date' => $record->next_due_date->format(Region::dateFormat())]),
+            $difference < 0 && ClientCredit::enabled() => __(':amount goes into the client\'s credit for the days left until :date.', ['amount' => $amount, 'date' => $record->next_due_date->format(Region::dateFormat())]),
             $difference < 0 => __('The client is owed :amount for the days left; client credit is off, so nothing is refunded.', ['amount' => $amount]),
             default => __('No difference to charge.'),
         };

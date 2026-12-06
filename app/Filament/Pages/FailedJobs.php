@@ -7,7 +7,7 @@ use App\Filament\Clusters\Settings\SettingsCluster;
 use App\Filament\Concerns\LimitedToAdminArea;
 use App\Filament\Concerns\TranslatesPageLabels;
 use App\Models\FailedJob;
-use App\Providers\AppServiceProvider;
+use App\Support\Region;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
@@ -94,7 +94,7 @@ class FailedJobs extends Page implements HasTable, SettingsCard
             ->columns([
                 TextColumn::make('failed_at')
                     ->label('Failed')
-                    ->dateTime(AppServiceProvider::dateFormat().' H:i:s')
+                    ->dateTime(Region::dateFormat().' H:i:s')
                     ->sortable(),
                 TextColumn::make('payload')
                     ->label('Job')

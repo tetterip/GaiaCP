@@ -7,8 +7,8 @@ use App\Actions\RecordServicePayment;
 use App\Enums\ServiceStatus;
 use App\Models\Service;
 use App\Payments\PaymentMethods;
-use App\Providers\AppServiceProvider;
 use App\Support\Money;
+use App\Support\Region;
 use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
@@ -92,8 +92,8 @@ class RecordPaymentAction
         return Action::make($name)
             ->modalDescription(fn (Service $record) => __('Covers one billing cycle (:cycle): the due date moves from :from to :to.', [
                 'cycle' => mb_strtolower($record->billing_cycle->getLabel()),
-                'from' => $record->next_due_date->format(AppServiceProvider::dateFormat()),
-                'to' => $record->billing_cycle->advance($record->next_due_date, $record->anchorDay())->format(AppServiceProvider::dateFormat()),
+                'from' => $record->next_due_date->format(Region::dateFormat()),
+                'to' => $record->billing_cycle->advance($record->next_due_date, $record->anchorDay())->format(Region::dateFormat()),
             ]).(app(DomainLifecycle::class)->shouldRenewOnPayment($record)
                 ? ' '.trans_choice('It also renews :domain at the registrar for :count year, which charges your registrar account.|It also renews :domain at the registrar for :count years, which charges your registrar account.', $record->registrationYears(), ['domain' => $record->domain])
                 : ''))
@@ -145,7 +145,7 @@ class RecordPaymentAction
                 Notification::make()
                     ->title($service->payment ? __('Payment recorded') : __('Put in the client\'s balance'))
                     ->body(collect([
-                        __('Next due date: :date', ['date' => $record->next_due_date->format(AppServiceProvider::dateFormat())]),
+                        __('Next due date: :date', ['date' => $record->next_due_date->format(Region::dateFormat())]),
                         $service->credited > 0 ? __(':amount went into the client\'s balance.', ['amount' => Money::format($service->credited, $record->currency)]) : null,
                     ])->filter()->join(' '))
                     ->success()

@@ -4,7 +4,7 @@ namespace App\Mail;
 
 use App\Backups\BackupResult;
 use App\Backups\RunBackup;
-use App\Providers\AppServiceProvider;
+use App\Support\Region;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Attachment;
 use Illuminate\Mail\Mailables\Content;
@@ -21,8 +21,8 @@ class BackupMail extends Mailable
 
         return new Envelope(subject: match (true) {
             ! $this->result->created() => "[{$name}] ".__('Backup FAILED'),
-            ! $this->result->ok() => "[{$name}] ".__('Backup :date (with errors)', ['date' => now()->format(AppServiceProvider::dateFormat())]),
-            default => "[{$name}] ".__('Backup :date', ['date' => now()->format(AppServiceProvider::dateFormat())]),
+            ! $this->result->ok() => "[{$name}] ".__('Backup :date (with errors)', ['date' => now()->format(Region::dateFormat())]),
+            default => "[{$name}] ".__('Backup :date', ['date' => now()->format(Region::dateFormat())]),
         });
     }
 

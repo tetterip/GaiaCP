@@ -5,9 +5,9 @@ namespace App\Filament\Clusters\Reports\Pages;
 use App\Filament\Clusters\Reports\IncomeReportPage;
 use App\Models\Payment;
 use App\Payments\PaymentMethods;
-use App\Providers\AppServiceProvider;
 use App\Reports\Csv;
 use App\Reports\IncomeReport;
+use App\Support\Region;
 use BackedEnum;
 use Carbon\CarbonImmutable;
 use Filament\Support\Icons\Heroicon;
@@ -87,7 +87,7 @@ class MonthlyTransactions extends IncomeReportPage
 
         foreach ($days as $day => $row) {
             if ($row['count'] > 0) {
-                $rows[] = ['cells' => [$this->start()->setDay($day)->format(AppServiceProvider::dateFormat()), (string) $row['count'], static::bar($row['cents'], $max)]];
+                $rows[] = ['cells' => [$this->start()->setDay($day)->format(Region::dateFormat()), (string) $row['count'], static::bar($row['cents'], $max)]];
             }
         }
 
@@ -110,7 +110,7 @@ class MonthlyTransactions extends IncomeReportPage
         return Csv::download($this->csvName(),
             [__('Date'), __('Client'), __('Service'), __('Domain'), __('Method'), __('Reference'), __('Amount'), __('Provider fee')],
             $this->payments()->map(fn (Payment $p) => [
-                $p->paid_on->format(AppServiceProvider::dateFormat()),
+                $p->paid_on->format(Region::dateFormat()),
                 ($p->client ?? $p->service->client)->name,
                 $p->service->label,
                 $p->service->domain,

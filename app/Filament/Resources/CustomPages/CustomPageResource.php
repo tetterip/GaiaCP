@@ -12,9 +12,9 @@ use App\Filament\Resources\CustomPages\Pages\CreateCustomPage;
 use App\Filament\Resources\CustomPages\Pages\EditCustomPage;
 use App\Filament\Resources\CustomPages\Pages\ListCustomPages;
 use App\Models\CustomPage;
-use App\Providers\AppServiceProvider;
 use App\Support\Locales;
 use App\Support\PageImages;
+use App\Support\Region;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
@@ -180,7 +180,7 @@ class CustomPageResource extends Resource
                     ->boolean(),
                 TextColumn::make('updated_at')
                     ->label('Changed')
-                    ->date(AppServiceProvider::dateFormat())
+                    ->date(Region::dateFormat())
                     ->sortable(),
             ])
             ->defaultSort('updated_at', 'desc')

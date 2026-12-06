@@ -35,8 +35,8 @@
     <h1>{{ __('Quote :number', ['number' => $quote->number]) }}</h1>
     <div class="meta">
         <span>{{ $quote->recipientName() }}</span>
-        <span>{{ __('Date: :date', ['date' => ($quote->sent_at ?? $quote->created_at)->format(\App\Providers\AppServiceProvider::dateFormat())]) }}</span>
-        <span>{{ __('Valid until :date', ['date' => $quote->valid_until->format(\App\Providers\AppServiceProvider::dateFormat())]) }}</span>
+        <span>{{ __('Date: :date', ['date' => ($quote->sent_at ?? $quote->created_at)->format(\App\Support\Region::dateFormat())]) }}</span>
+        <span>{{ __('Valid until :date', ['date' => $quote->valid_until->format(\App\Support\Region::dateFormat())]) }}</span>
     </div>
 
     @if ($quote->intro)
@@ -75,7 +75,7 @@
 
     @if ($quote->status === \App\Enums\QuoteStatus::Accepted)
         <div class="notice">
-            {{ __('Thank you, you accepted this quote on :date. Your order is placed and its payment notice was emailed to you, with how to pay.', ['date' => $quote->accepted_at?->format(\App\Providers\AppServiceProvider::dateFormat())]) }}
+            {{ __('Thank you, you accepted this quote on :date. Your order is placed and its payment notice was emailed to you, with how to pay.', ['date' => $quote->accepted_at?->format(\App\Support\Region::dateFormat())]) }}
             <a href="{{ $clientAreaUrl }}">{{ __('Go to the client area') }}</a>
         </div>
     @elseif ($quote->status === \App\Enums\QuoteStatus::Declined)

@@ -1,7 +1,7 @@
 {{-- Profile → Passkeys (ManagesPasskeys, App\SignIn\Passkeys): add one on this device, and the ones added before. --}}
 @php
     /** @var \Illuminate\Support\Collection<int, \App\Models\Passkey> $passkeys */
-    $dateFormat = \App\Providers\AppServiceProvider::dateFormat();
+    $dateFormat = \App\Support\Region::dateFormat();
 @endphp
 <x-filament::section
     :heading="__('Passkeys')"

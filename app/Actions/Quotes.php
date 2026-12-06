@@ -15,11 +15,11 @@ use App\Models\ApiKey;
 use App\Models\Client;
 use App\Models\Quote;
 use App\Models\Service;
-use App\Providers\AppServiceProvider;
 use App\Support\Currencies;
 use App\Support\DomainName;
 use App\Support\Locales;
 use App\Support\MailTemplates;
+use App\Support\Region;
 use App\Support\TermsOfService;
 use BackedEnum;
 use Illuminate\Support\Collection;
@@ -123,7 +123,7 @@ class Quotes
 
         $sent = $this->mailer->send(MailTemplate::Quote, $quote->recipient(), fn () => [
             'quote_number' => $quote->number,
-            'quote_valid_until' => $quote->valid_until->format(AppServiceProvider::dateFormat()),
+            'quote_valid_until' => $quote->valid_until->format(Region::dateFormat()),
             'quote_intro' => $quote->intro,
             'quote_items' => MailTemplates::table([__('Item'), __('Billing cycle'), __('First payment'), __('Renews at')], collect($quote->lines())->map(fn (array $line) => [
                 $line['description'],

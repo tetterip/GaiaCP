@@ -5,7 +5,7 @@
         @foreach ($announcements as $announcement)
             <x-filament::section>
                 <a class="gcp-news-title" href="{{ $this->announcementUrl($announcement) }}" wire:navigate>{{ $announcement->title() }}</a>
-                <p class="gcp-kb-meta">{{ $announcement->published_at->timezone(config('app.timezone'))->format(\App\Providers\AppServiceProvider::dateFormat()) }}</p>
+                <p class="gcp-kb-meta">{{ $announcement->published_at->timezone(config('app.timezone'))->format(\App\Support\Region::dateFormat()) }}</p>
                 <p class="gcp-news-excerpt">{{ $announcement->excerpt() }}</p>
             </x-filament::section>
         @endforeach

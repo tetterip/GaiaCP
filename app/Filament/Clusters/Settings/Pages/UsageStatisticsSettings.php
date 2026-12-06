@@ -3,7 +3,7 @@
 namespace App\Filament\Clusters\Settings\Pages;
 
 use App\Filament\Clusters\Settings\SettingsFormPage;
-use App\Providers\AppServiceProvider;
+use App\Support\Region;
 use App\Support\UsageStatistics;
 use BackedEnum;
 use Filament\Forms\Components\Toggle;
@@ -61,7 +61,7 @@ class UsageStatisticsSettings extends SettingsFormPage
                         Toggle::make('usage_statistics.enabled')
                             ->label('Share anonymous usage statistics')
                             ->helperText($sent
-                                ? __('Last sent on :date.', ['date' => $sent->timezone(config('app.timezone'))->format(AppServiceProvider::dateFormat())])
+                                ? __('Last sent on :date.', ['date' => $sent->timezone(config('app.timezone'))->format(Region::dateFormat())])
                                 : null),
                         Text::make(new HtmlString('<a href="'.e(self::PUBLIC_PAGE).'" target="_blank" rel="noopener">'.e(__('The public statistics of all installs')).'</a>')),
                     ]),

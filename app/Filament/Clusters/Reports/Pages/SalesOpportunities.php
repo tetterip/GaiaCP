@@ -13,9 +13,9 @@ use App\Filament\Resources\Services\ServiceResource;
 use App\Mail\ClientMailer;
 use App\Models\ActivityLog;
 use App\Models\Service;
-use App\Providers\AppServiceProvider;
 use App\Reports\SalesOpportunities as Opportunities;
 use App\Support\MailTemplates;
+use App\Support\Region;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Textarea;
@@ -132,7 +132,7 @@ class SalesOpportunities extends Page implements HasTable, ReportCard
                     ->state(fn (Service $record) => Opportunities::detail($this->kind(), $record)),
                 TextColumn::make('offer_emailed_at')
                     ->label('Emailed')
-                    ->dateTime(AppServiceProvider::dateFormat().' H:i')
+                    ->dateTime(Region::dateFormat().' H:i')
                     ->placeholder(__('Not yet'))
                     ->sortable(),
             ])

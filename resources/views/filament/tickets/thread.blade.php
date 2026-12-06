@@ -9,7 +9,7 @@
     $messages = $ticket->messages()->with('user', 'attachments')
         ->when($panel === 'client', fn ($query) => $query->public())
         ->get();
-    $date = fn ($value) => $value?->timezone(config('app.timezone'))->format(\App\Providers\AppServiceProvider::dateFormat().' H:i');
+    $date = fn ($value) => $value?->timezone(config('app.timezone'))->format(\App\Support\Region::dateFormat().' H:i');
 @endphp
 
 @once

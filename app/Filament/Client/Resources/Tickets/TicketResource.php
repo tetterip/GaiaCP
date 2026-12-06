@@ -8,8 +8,8 @@ use App\Filament\Client\Resources\Tickets\Pages\CreateTicket;
 use App\Filament\Client\Resources\Tickets\Pages\ListTickets;
 use App\Filament\Client\Resources\Tickets\Pages\ViewTicket;
 use App\Models\Ticket;
-use App\Providers\AppServiceProvider;
 use App\Support\NavigationCount;
+use App\Support\Region;
 use BackedEnum;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Navigation\NavigationItem;
@@ -146,7 +146,7 @@ class TicketResource extends Resource
                                 ->placeholder('–'),
                             TextEntry::make('created_at')
                                 ->label('Opened')
-                                ->dateTime(AppServiceProvider::dateFormat().' H:i'),
+                                ->dateTime(Region::dateFormat().' H:i'),
                         ]),
                 ]),
         ]);

@@ -86,7 +86,7 @@
                 @foreach ($news as $announcement)
                     <div class="gcp-card gcp-public-product">
                         <a class="gcp-news-title" {{ \Filament\Support\generate_href_html(AnnouncementPage::getUrl(['slug' => $announcement->slug])) }}>{{ $announcement->title() }}</a>
-                        <p class="gcp-home-note">{{ $announcement->published_at->timezone(config('app.timezone'))->format(\App\Providers\AppServiceProvider::dateFormat()) }}</p>
+                        <p class="gcp-home-note">{{ $announcement->published_at->timezone(config('app.timezone'))->format(\App\Support\Region::dateFormat()) }}</p>
                         <p class="gcp-news-excerpt">{{ $announcement->excerpt(160) }}</p>
                     </div>
                 @endforeach

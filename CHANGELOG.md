@@ -19,6 +19,14 @@ Every release of GaiaCP, newest first. The version number is in the `VERSION` fi
   `/admin/servers`, `/admin/registrars`, `/admin/email-templates`, `/admin/system-health`, `/admin/settings/billing`)
   are gone; the list of commands moved from `CLAUDE.md` to `docs/commands.md`; the static analysis baseline went from
   455 hidden errors to 292.
+- **Card payments made after a cancel or a decline are recorded:** with Nexi XPay, a client who pressed Cancel (or
+  whose first card was declined) and then paid on Nexi's page had paid while the notice stayed unpaid; Mastercard
+  Gateway missed a second, accepted card when the client did not come back. Both now read such payments again.
+- AI assistant: a `<text>` tag written inside a text (for example in a ticket message) can no longer end the wrapper
+  the AI service is told to treat as text only, and Ask in plain words shows its usual message when the AI service
+  answers with a list where one word belongs.
+- GaiaCP's own code reads the date format from `Region::dateFormat()` everywhere; the deprecated
+  `AppServiceProvider::dateFormat()` stays only for plugins written before 1.0.
 - System health points out super admins who sign in without two-factor authentication (a warning on a live site).
 - **Safer affiliate program and one-click logins:** a referred client who signs up from an address the affiliate
   signed in from (last 180 days) has their commissions held until an admin adds them to the credit or cancels them

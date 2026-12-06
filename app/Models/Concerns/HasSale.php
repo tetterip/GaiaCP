@@ -2,7 +2,7 @@
 
 namespace App\Models\Concerns;
 
-use App\Providers\AppServiceProvider;
+use App\Support\Region;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 
@@ -29,7 +29,7 @@ trait HasSale
     public function saleUntil(): ?string
     {
         return $this->onSale() && $this->sale_ends_on
-            ? __('Sale until :date', ['date' => $this->sale_ends_on->format(AppServiceProvider::dateFormat())])
+            ? __('Sale until :date', ['date' => $this->sale_ends_on->format(Region::dateFormat())])
             : null;
     }
 

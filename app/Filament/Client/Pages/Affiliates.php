@@ -8,8 +8,8 @@ use App\Filament\Concerns\TranslatesPageLabels;
 use App\Models\Affiliate;
 use App\Models\AffiliateCommission;
 use App\Models\Client;
-use App\Providers\AppServiceProvider;
 use App\Support\Money;
+use App\Support\Region;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Pages\Page;
@@ -124,7 +124,7 @@ class Affiliates extends Page implements HasTable
                     ->description(fn (AffiliateCommission $record) => match (true) {
                         $record->status !== CommissionStatus::Pending => null,
                         $record->held => __('We are checking it'),
-                        default => __('On :date', ['date' => $record->available_on->format(AppServiceProvider::dateFormat())]),
+                        default => __('On :date', ['date' => $record->available_on->format(Region::dateFormat())]),
                     }),
                 TextColumn::make('percent')
                     ->label('Commission')

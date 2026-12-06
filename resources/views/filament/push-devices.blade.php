@@ -108,7 +108,7 @@
                     <li style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem">
                         <span>
                             {{ $device->device() }}
-                            <span style="opacity: 0.7">· {{ __('since :date', ['date' => $device->created_at->format(\App\Providers\AppServiceProvider::dateFormat())]) }}</span>
+                            <span style="opacity: 0.7">· {{ __('since :date', ['date' => $device->created_at->format(\App\Support\Region::dateFormat())]) }}</span>
                         </span>
                         <x-filament::link tag="button" color="danger" size="sm" wire:click="removePushDevice({{ $device->id }})">
                             {{ __('Remove') }}

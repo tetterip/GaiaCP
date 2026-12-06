@@ -11,7 +11,7 @@
                     <div style="font-size: .875rem; opacity: .7; overflow-wrap: anywhere;">{{ $login->ip_address ?? '—' }}</div>
                 </div>
                 <div style="text-align: end; flex-shrink: 0; white-space: nowrap;">
-                    <div>{{ $login->created_at->format(\App\Providers\AppServiceProvider::dateFormat().' H:i') }}</div>
+                    <div>{{ $login->created_at->format(\App\Support\Region::dateFormat().' H:i') }}</div>
                     <x-filament::badge :color="$login->succeeded ? 'success' : 'danger'" style="display: inline-flex;">
                         {{ $login->succeeded ? __('Signed in') : __('Wrong password') }}
                     </x-filament::badge>

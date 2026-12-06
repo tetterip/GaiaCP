@@ -6,8 +6,8 @@ use App\Filament\Actions\RecordPaymentAction;
 use App\Filament\Resources\Services\ServiceResource;
 use App\Filament\Widgets\Concerns\FitsDashboard;
 use App\Models\Service;
-use App\Providers\AppServiceProvider;
 use App\Support\Money;
+use App\Support\Region;
 use Filament\Actions\Action;
 use Filament\Actions\Concerns\InteractsWithActions;
 use Filament\Actions\Contracts\HasActions;
@@ -85,7 +85,7 @@ class UpcomingRenewals extends Widget implements HasActions, HasSchemas
                     'id' => $service->id,
                     'title' => $service->domain ?: $service->label,
                     'sub' => collect([$service->client?->name, $service->type->getLabel()])->filter()->join(' · '),
-                    'date' => $service->next_due_date->format(AppServiceProvider::dateFormat()),
+                    'date' => $service->next_due_date->format(Region::dateFormat()),
                     'amount' => Money::format($service->price_cents, $service->currency),
                     'url' => ServiceResource::getUrl('edit', ['record' => $service]),
                     'payable' => RecordPaymentAction::payable($service),

@@ -13,10 +13,10 @@ use App\Models\Product;
 use App\Models\Service;
 use App\Models\UpgradeRequest;
 use App\Models\User;
-use App\Providers\AppServiceProvider;
 use App\Provisioning\ProvisioningException;
 use App\Support\Locales;
 use App\Support\Money;
+use App\Support\Region;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -104,7 +104,7 @@ class UpgradeRequests
         $this->mailer->service(MailTemplate::UpgradeApproved, $service, fn () => [
             'new_product' => $request->product->name,
             'new_price' => Money::format($service->price_cents, $service->currency),
-            'effective_date' => $service->next_due_date->format(AppServiceProvider::dateFormat()),
+            'effective_date' => $service->next_due_date->format(Region::dateFormat()),
         ]);
 
         return $result;

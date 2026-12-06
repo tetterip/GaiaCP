@@ -7,8 +7,8 @@ use App\Filament\Client\Resources\Invoices\Pages\ListInvoices;
 use App\Filament\Resources\TaxInvoices\Pages\ViewTaxInvoice;
 use App\Invoicing\IssueInvoice;
 use App\Models\TaxInvoice;
-use App\Providers\AppServiceProvider;
 use App\Support\Money;
+use App\Support\Region;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Support\Icons\Heroicon;
@@ -61,7 +61,7 @@ class InvoiceResource extends Resource
                     ->sortable()
                     ->description(fn (TaxInvoice $record) => $record->isCreditNote() ? __('Credit note') : null),
                 TextColumn::make('date')
-                    ->date(AppServiceProvider::dateFormat())
+                    ->date(Region::dateFormat())
                     ->sortable(),
                 TextColumn::make('notice.number')
                     ->label('Payment notice'),

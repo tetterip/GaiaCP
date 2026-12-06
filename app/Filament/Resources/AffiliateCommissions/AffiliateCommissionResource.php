@@ -12,8 +12,8 @@ use App\Filament\Resources\Clients\ClientResource;
 use App\Filament\Resources\Services\ServiceResource;
 use App\Models\Affiliate;
 use App\Models\AffiliateCommission;
-use App\Providers\AppServiceProvider;
 use App\Support\Money;
+use App\Support\Region;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\TextInput;
@@ -86,7 +86,7 @@ class AffiliateCommissionResource extends Resource
                     ->description(fn (AffiliateCommission $record) => match ($record->status) {
                         CommissionStatus::Pending => $record->held
                             ? __('Held: signed up from the affiliate\'s own address. Add it to the credit or cancel it.')
-                            : __('On :date', ['date' => $record->available_on->format(AppServiceProvider::dateFormat())]),
+                            : __('On :date', ['date' => $record->available_on->format(Region::dateFormat())]),
                         CommissionStatus::Cancelled => Affiliates::reasonLabel($record->cancel_reason),
                         default => null,
                     }),

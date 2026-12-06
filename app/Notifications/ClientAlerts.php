@@ -14,8 +14,8 @@ use App\Models\ActivityLog;
 use App\Models\Invoice;
 use App\Models\Service;
 use App\Models\Ticket;
-use App\Providers\AppServiceProvider;
 use App\Support\Money;
+use App\Support\Region;
 use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
@@ -123,7 +123,7 @@ class ClientAlerts
             ],
             'service.cancellation_approved' => [
                 __('Cancellation approved: :name', ['name' => $name]),
-                $service?->status === ServiceStatus::Terminated ? null : __('It ends on :date.', ['date' => $service?->next_due_date?->format(AppServiceProvider::dateFormat())]),
+                $service?->status === ServiceStatus::Terminated ? null : __('It ends on :date.', ['date' => $service?->next_due_date?->format(Region::dateFormat())]),
                 'heroicon-o-x-circle', 'info', self::serviceUrl($service),
             ],
             'service.cancellation_rejected' => [
@@ -141,7 +141,7 @@ class ClientAlerts
             'service.price_change_scheduled' => [
                 __('New price for :name', ['name' => $name]),
                 isset($log->properties['to_cents'], $log->properties['from']) ? __('From :date: :amount', [
-                    'date' => CarbonImmutable::parse($log->properties['from'])->format(AppServiceProvider::dateFormat()),
+                    'date' => CarbonImmutable::parse($log->properties['from'])->format(Region::dateFormat()),
                     'amount' => Money::format((int) $log->properties['to_cents'], $service?->currency),
                 ]) : null,
                 'heroicon-o-tag', 'info', self::serviceUrl($service),
@@ -153,7 +153,7 @@ class ClientAlerts
             ],
             // The Upcoming Domain Renewal Notice, the day it is emailed
             'reminder.sent' => $service?->type === ServiceType::Domain ? [
-                __('Domain :name renews on :date', ['name' => $name, 'date' => $service->next_due_date?->format(AppServiceProvider::dateFormat())]),
+                __('Domain :name renews on :date', ['name' => $name, 'date' => $service->next_due_date?->format(Region::dateFormat())]),
                 __('Its payment notice follows before then.'),
                 'heroicon-o-globe-alt', 'info', self::serviceUrl($service),
             ] : [null, null, null, null, null],
@@ -189,7 +189,7 @@ class ClientAlerts
             ],
             'quote.sent' => [
                 __('New quote :number', ['number' => $log->properties['number'] ?? '']),
-                isset($log->properties['valid_until']) ? __('Valid until :date', ['date' => CarbonImmutable::parse($log->properties['valid_until'])->format(AppServiceProvider::dateFormat())]) : null,
+                isset($log->properties['valid_until']) ? __('Valid until :date', ['date' => CarbonImmutable::parse($log->properties['valid_until'])->format(Region::dateFormat())]) : null,
                 'heroicon-o-document-check', 'info', QuoteResource::getUrl(panel: 'client'),
             ],
             default => [null, null, null, null, null],
@@ -221,7 +221,7 @@ class ClientAlerts
         }
 
         $amount = Money::format($invoice->total_cents, $invoice->currency);
-        $due = $invoice->due_date->format(AppServiceProvider::dateFormat());
+        $due = $invoice->due_date->format(Region::dateFormat());
         $url = PaymentNoticeResource::getUrl('view', ['record' => $invoice], panel: 'client');
 
         return match ($log->event) {

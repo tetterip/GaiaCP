@@ -6,7 +6,7 @@ use App\Backups\FtpUploader;
 use App\Backups\RunBackup;
 use App\Filament\Clusters\Settings\SettingsFormPage;
 use App\Models\ActivityLog;
-use App\Providers\AppServiceProvider;
+use App\Support\Region;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
@@ -213,7 +213,7 @@ class BackupSettings extends SettingsFormPage
         $local = count(RunBackup::localBackups());
 
         return ($last
-            ? __('Last run :date: :result.', ['date' => $last->created_at->format(AppServiceProvider::dateFormat().' H:i'), 'result' => $last->description])
+            ? __('Last run :date: :result.', ['date' => $last->created_at->format(Region::dateFormat().' H:i'), 'result' => $last->description])
             : __('No backup yet.')).' '.__('Backups on this server: :count.', ['count' => $local]);
     }
 

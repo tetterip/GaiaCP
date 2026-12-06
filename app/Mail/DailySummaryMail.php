@@ -7,8 +7,8 @@ use App\Filament\Resources\Invoices\InvoiceResource;
 use App\Filament\Resources\ModuleQueue\ModuleQueueItemResource;
 use App\Filament\Resources\Services\ServiceResource;
 use App\Models\ActivityLog;
-use App\Providers\AppServiceProvider;
 use App\Reports\DailySummary;
+use App\Support\Region;
 use Carbon\CarbonImmutable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
@@ -23,7 +23,7 @@ class DailySummaryMail extends Mailable
     {
         $name = config('gaiacp.company.name') ?: config('app.name');
 
-        return new Envelope(subject: "[{$name}] ".__('Daily summary :date', ['date' => $this->summary->until->format(AppServiceProvider::dateFormat())]));
+        return new Envelope(subject: "[{$name}] ".__('Daily summary :date', ['date' => $this->summary->until->format(Region::dateFormat())]));
     }
 
     public function content(): Content
@@ -43,7 +43,7 @@ class DailySummaryMail extends Mailable
     public function describeChanges(ActivityLog $log): string
     {
         $changes = $log->properties['changes'] ?? [];
-        $date = fn (?string $date) => $date ? CarbonImmutable::parse($date)->format(AppServiceProvider::dateFormat()) : '–';
+        $date = fn (?string $date) => $date ? CarbonImmutable::parse($date)->format(Region::dateFormat()) : '–';
         $list = fn (array $nameservers) => implode(', ', $nameservers) ?: '–';
 
         return implode('; ', array_filter([

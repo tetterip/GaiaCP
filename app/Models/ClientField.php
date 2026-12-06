@@ -5,8 +5,8 @@ namespace App\Models;
 use App\Enums\ClientFieldAccess;
 use App\Enums\ClientFieldType;
 use App\Models\Concerns\StoresTimesInUtc;
-use App\Providers\AppServiceProvider;
 use App\Support\Locales;
+use App\Support\Region;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -74,7 +74,7 @@ class ClientField extends Model
 
         if ($this->type === ClientFieldType::Date) {
             try {
-                return CarbonImmutable::parse((string) $value)->format(AppServiceProvider::dateFormat());
+                return CarbonImmutable::parse((string) $value)->format(Region::dateFormat());
             } catch (Throwable) {
                 return (string) $value;
             }

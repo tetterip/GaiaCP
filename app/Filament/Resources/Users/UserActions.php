@@ -6,7 +6,7 @@ use App\Enums\UserRole;
 use App\Models\ActivityLog;
 use App\Models\Passkey;
 use App\Models\User;
-use App\Providers\AppServiceProvider;
+use App\Support\Region;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Notifications\Notification;
@@ -53,7 +53,7 @@ class UserActions
     /** What the confirmation lists: each passkey with when it was added and last used. */
     public static function passkeysDescription(User $user): string
     {
-        $format = AppServiceProvider::dateFormat();
+        $format = Region::dateFormat();
         $list = $user->passkeys()->latest()->get()
             ->map(fn (Passkey $passkey) => $passkey->name.' ('.__('added :date', ['date' => $passkey->created_at->format($format)])
                 .($passkey->last_used_at ? ', '.__('last used :date', ['date' => $passkey->last_used_at->format($format)]) : '').')')

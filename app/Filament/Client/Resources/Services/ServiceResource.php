@@ -20,10 +20,10 @@ use App\Models\CancellationRequest;
 use App\Models\Service;
 use App\Monitoring\MonitorStatus;
 use App\Monitoring\UptimeHistory;
-use App\Providers\AppServiceProvider;
 use App\Support\Money;
 use App\Support\NavigationCount;
 use App\Support\ProductOptions;
+use App\Support\Region;
 use BackedEnum;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Navigation\NavigationItem;
@@ -137,7 +137,7 @@ class ServiceResource extends Resource
     public static function newPrice(Service $service): ?string
     {
         return $service->new_price_from && ! $service->auto_terminate
-            ? __('From :date: :price', ['date' => $service->new_price_from->format(AppServiceProvider::dateFormat()), 'price' => Money::format((int) $service->new_price_cents, $service->currency)])
+            ? __('From :date: :price', ['date' => $service->new_price_from->format(Region::dateFormat()), 'price' => Money::format((int) $service->new_price_cents, $service->currency)])
             : null;
     }
 
@@ -172,7 +172,7 @@ class ServiceResource extends Resource
                     ->description(fn (Service $record) => static::newPrice($record)),
                 TextColumn::make('next_due_date')
                     ->label('Next due date')
-                    ->date(AppServiceProvider::dateFormat())
+                    ->date(Region::dateFormat())
                     ->color(fn (Service $record) => $record->isOverdue() ? 'danger' : null)
                     ->sortable(),
             ])
@@ -279,10 +279,10 @@ class ServiceResource extends Resource
                         ->badge(),
                     TextEntry::make('start_date')
                         ->label('Started')
-                        ->date(AppServiceProvider::dateFormat()),
+                        ->date(Region::dateFormat()),
                     TextEntry::make('next_due_date')
                         ->label('Next due date')
-                        ->date(AppServiceProvider::dateFormat())
+                        ->date(Region::dateFormat())
                         ->color(fn (Service $record) => $record->isOverdue() ? 'danger' : null)
                         ->helperText(fn (Service $record) => $record->auto_terminate ? __('Ends on this date: it will not renew.') : null),
                     TextEntry::make('username')
@@ -323,7 +323,7 @@ class ServiceResource extends Resource
                     TextEntry::make('upgrade')
                         ->hiddenLabel()
                         ->state(fn (Service $record) => ($request = RequestUpgrade::pending($record)) ? __('You asked on :date to move it to :product (:price). We will confirm by email.', [
-                            'date' => $request->created_at->format(AppServiceProvider::dateFormat()),
+                            'date' => $request->created_at->format(Region::dateFormat()),
                             'product' => $request->product->name,
                             'price' => Money::format($request->price_cents, $record->currency),
                         ]) : null),
@@ -381,10 +381,10 @@ class ServiceResource extends Resource
         }
 
         return __('You asked on :date to cancel it :when. We will confirm by email.', [
-            'date' => $request->created_at->format(AppServiceProvider::dateFormat()),
+            'date' => $request->created_at->format(Region::dateFormat()),
             'when' => $request->type === CancellationType::Immediate
                 ? __('immediately')
-                : __('at the end of the billing period (:date)', ['date' => $request->service->next_due_date?->format(AppServiceProvider::dateFormat())]),
+                : __('at the end of the billing period (:date)', ['date' => $request->service->next_due_date?->format(Region::dateFormat())]),
         ]);
     }
 

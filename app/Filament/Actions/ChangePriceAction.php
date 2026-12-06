@@ -7,8 +7,8 @@ use App\Enums\ServiceType;
 use App\Models\Product;
 use App\Models\Service;
 use App\Models\Tld;
-use App\Providers\AppServiceProvider;
 use App\Support\Money;
+use App\Support\Region;
 use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
 use Filament\Actions\BulkAction;
@@ -144,7 +144,7 @@ class ChangePriceAction
 
         Notification::make()
             ->{$summary['scheduled'] > 0 ? 'success' : 'warning'}()
-            ->title(trans_choice(':count service gets the new price from :date|:count services get the new price from :date', $summary['scheduled'], ['date' => CarbonImmutable::parse($data['from'])->format(AppServiceProvider::dateFormat())]))
+            ->title(trans_choice(':count service gets the new price from :date|:count services get the new price from :date', $summary['scheduled'], ['date' => CarbonImmutable::parse($data['from'])->format(Region::dateFormat())]))
             ->body(collect([
                 $summary['skipped'] ? __(':count left as they are (same price, no price for their cycle, or ending).', ['count' => $summary['skipped']]) : null,
                 $data['email'] ? trans_choice(':count client emailed.|:count clients emailed.', $summary['emailed']) : null,
@@ -155,7 +155,7 @@ class ChangePriceAction
     public static function scheduled(Service $service): string
     {
         return __('From :date: :price (scheduled).', [
-            'date' => $service->new_price_from->format(AppServiceProvider::dateFormat()),
+            'date' => $service->new_price_from->format(Region::dateFormat()),
             'price' => Money::format((int) $service->new_price_cents, $service->currency),
         ]);
     }

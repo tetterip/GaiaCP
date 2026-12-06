@@ -17,8 +17,8 @@ use App\Models\ActivityLog;
 use App\Models\Certificate;
 use App\Models\Service;
 use App\Plugins\PluginManager;
-use App\Providers\AppServiceProvider;
 use App\Provisioning\ProvisioningException;
+use App\Support\Region;
 use Closure;
 use Illuminate\Support\Facades\Cache;
 
@@ -142,7 +142,7 @@ class CertificateLifecycle
         if ($state->status === CertificateStatus::Issued && filled($certificate->certificate) && $certificate->certificate !== $wasIssued) {
             $certificate->update(['issued_at' => now()]);
             ActivityLog::record('ssl.issued', "SSL certificate for {$certificate->commonName()} issued, valid until {$certificate->expires_at?->format('Y-m-d')}", $service, properties: ['order_id' => $certificate->remote_id]);
-            $this->mailer->service(MailTemplate::SslIssued, $service, ['expiry_date' => $certificate->expires_at?->format(AppServiceProvider::dateFormat())]);
+            $this->mailer->service(MailTemplate::SslIssued, $service, ['expiry_date' => $certificate->expires_at?->format(Region::dateFormat())]);
             $this->hosting->install($service);
         }
     }

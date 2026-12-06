@@ -6,8 +6,8 @@ use App\Actions\CancellationRequests;
 use App\Enums\CancellationType;
 use App\Models\CancellationRequest;
 use App\Models\Service;
-use App\Providers\AppServiceProvider;
 use App\Support\Money;
+use App\Support\Region;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Textarea;
@@ -52,7 +52,7 @@ class RequestCancellation
                     ->label('When')
                     ->options([
                         CancellationType::EndOfPeriod->value => __('At the end of the billing period (:date)', [
-                            'date' => $record->next_due_date?->format(AppServiceProvider::dateFormat()),
+                            'date' => $record->next_due_date?->format(Region::dateFormat()),
                         ]),
                         CancellationType::Immediate->value => __('Immediately (the service and its data are deleted)'),
                     ])
@@ -61,7 +61,7 @@ class RequestCancellation
                 ($domain = CancellationRequests::domainOf($record)) ? Toggle::make('with_domain')
                     ->label(__('Do not renew the domain :domain either', ['domain' => $domain->domain]))
                     ->helperText(__('It renews on :date for :amount. If you leave this off, you keep the domain.', [
-                        'date' => $domain->next_due_date?->format(AppServiceProvider::dateFormat()),
+                        'date' => $domain->next_due_date?->format(Region::dateFormat()),
                         'amount' => Money::format($domain->price_cents, $domain->currency),
                     ])) : null,
             ])))

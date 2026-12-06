@@ -7,7 +7,7 @@ use App\Enums\QuoteStatus;
 use App\Filament\Client\Concerns\ScopedToClient;
 use App\Filament\Client\Resources\Quotes\Pages\ListQuotes;
 use App\Models\Quote;
-use App\Providers\AppServiceProvider;
+use App\Support\Region;
 use App\Support\TermsOfService;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -70,13 +70,13 @@ class QuoteResource extends Resource
                 TextColumn::make('number'),
                 TextColumn::make('sent_at')
                     ->label('Date')
-                    ->date(AppServiceProvider::dateFormat())
+                    ->date(Region::dateFormat())
                     ->sortable(),
                 TextColumn::make('total')
                     ->label('First payment')
                     ->state(fn (Quote $record) => $record->money($record->totals()['total'])),
                 TextColumn::make('valid_until')
-                    ->date(AppServiceProvider::dateFormat()),
+                    ->date(Region::dateFormat()),
                 TextColumn::make('status')
                     ->badge(),
             ])

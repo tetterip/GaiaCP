@@ -12,9 +12,9 @@ use App\Models\Invoice;
 use App\Models\InvoiceItem;
 use App\Models\Order;
 use App\Models\Service;
-use App\Providers\AppServiceProvider;
 use App\Support\Money;
 use App\Support\ProductOptions;
+use App\Support\Region;
 use App\Support\Tax;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
@@ -171,6 +171,6 @@ class GenerateInvoices
             return '';
         }
 
-        return $item->due_date->format(AppServiceProvider::dateFormat()).' - '.$item->period_end->subDay()->format(AppServiceProvider::dateFormat());
+        return $item->due_date->format(Region::dateFormat()).' - '.$item->period_end->subDay()->format(Region::dateFormat());
     }
 }

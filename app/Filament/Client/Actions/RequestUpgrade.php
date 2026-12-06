@@ -7,8 +7,8 @@ use App\Actions\UpgradeRequests;
 use App\Models\Product;
 use App\Models\Service;
 use App\Models\UpgradeRequest;
-use App\Providers\AppServiceProvider;
 use App\Support\Money;
+use App\Support\Region;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Textarea;
@@ -46,7 +46,7 @@ class RequestUpgrade
                 'product' => $record->product->name ?? $record->label,
                 'price' => Money::format($record->price_cents, $record->currency),
                 'cycle' => $record->billing_cycle->getLabel(),
-                'date' => $record->next_due_date->format(AppServiceProvider::dateFormat()),
+                'date' => $record->next_due_date->format(Region::dateFormat()),
             ]))
             ->schema(fn (Service $record) => [
                 Radio::make('product_id')

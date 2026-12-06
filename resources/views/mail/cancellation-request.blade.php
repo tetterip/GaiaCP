@@ -3,7 +3,7 @@
 
 {{ __('From the client area. Nothing changes until you approve it under Cancellation requests.') }}
 
-**{{ __('When') }}:** {{ $request->type->getLabel() }}@if ($request->type === \App\Enums\CancellationType::EndOfPeriod) ({{ $request->service->next_due_date?->format(\App\Providers\AppServiceProvider::dateFormat()) }})@endif
+**{{ __('When') }}:** {{ $request->type->getLabel() }}@if ($request->type === \App\Enums\CancellationType::EndOfPeriod) ({{ $request->service->next_due_date?->format(\App\Support\Region::dateFormat()) }})@endif
 
 @if ($request->domainService)
 **{{ __('Domain') }}:** {{ __('Do not renew :domain', ['domain' => $request->domainService->domain]) }}

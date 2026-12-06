@@ -9,8 +9,8 @@ use App\Invoicing\InvoicePdf;
 use App\Models\Invoice;
 use App\Payments\PaymentMethods;
 use App\Plugins\PluginManager;
-use App\Providers\AppServiceProvider;
 use App\Support\Money;
+use App\Support\Region;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Notifications\Notification;
@@ -62,7 +62,7 @@ class ViewPaymentNotice extends ViewRecord
         }
 
         return __('You told us on :date that you paid by :method. The notice shows as paid once we find the payment.', [
-            'date' => $record->payment_claimed_at->format(AppServiceProvider::dateFormat().' H:i'),
+            'date' => $record->payment_claimed_at->format(Region::dateFormat().' H:i'),
             'method' => PaymentMethods::label($record->payment_claim_method),
         ]);
     }

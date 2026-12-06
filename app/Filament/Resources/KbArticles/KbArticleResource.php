@@ -12,8 +12,8 @@ use App\Filament\Resources\KbArticles\Pages\EditKbArticle;
 use App\Filament\Resources\KbArticles\Pages\ListKbArticles;
 use App\Models\KbArticle;
 use App\Models\KbCategory;
-use App\Providers\AppServiceProvider;
 use App\Support\Locales;
+use App\Support\Region;
 use BackedEnum;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -160,7 +160,7 @@ class KbArticleResource extends Resource
                     ->placeholder('—'),
                 TextColumn::make('updated_at')
                     ->label('Updated')
-                    ->date(AppServiceProvider::dateFormat())
+                    ->date(Region::dateFormat())
                     ->sortable(),
             ])
             ->defaultSort(fn ($query) => $query->orderBy('kb_category_id')->orderBy('sort')->orderBy('id'))

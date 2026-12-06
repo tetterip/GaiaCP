@@ -4,7 +4,7 @@ namespace App\Filament\Client\Pages;
 
 use App\Filament\Client\Concerns\OpenToVisitors;
 use App\Models\Announcement;
-use App\Providers\AppServiceProvider;
+use App\Support\Region;
 use Filament\Pages\Page;
 use Filament\Panel;
 use Filament\Support\Enums\Width;
@@ -56,7 +56,7 @@ class AnnouncementPage extends Page
 
     public function getSubheading(): ?string
     {
-        return $this->announcement->published_at?->timezone(config('app.timezone'))->format(AppServiceProvider::dateFormat());
+        return $this->announcement->published_at?->timezone(config('app.timezone'))->format(Region::dateFormat());
     }
 
     /** @return array<string, string> */

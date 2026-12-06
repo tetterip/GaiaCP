@@ -222,6 +222,31 @@ class MastercardPaymentsTest extends TestCase
         $this->assertSame(MastercardPayment::PAID, $payment->fresh()->status);
     }
 
+    public function test_the_hourly_recheck_reads_a_declined_payment_again_for_a_day(): void
+    {
+        $payment = $this->start();
+        $this->captured(status: 'FAILED', result: 'FAILURE');
+        $this->back($payment);
+        $this->assertSame(MastercardPayment::FAILED, $payment->fresh()->status);
+
+        // A second card accepted on the same page and the client never came back: the hourly look records it.
+        $this->travel(20)->minutes();
+        app(MastercardPayments::class)->recheck();
+        $this->assertSame(MastercardPayment::FAILED, $payment->fresh()->status);
+
+        $this->captured();
+        app(MastercardPayments::class)->recheck();
+        $this->assertSame(MastercardPayment::PAID, $payment->fresh()->status);
+        $this->assertSame(1, Payment::count());
+
+        // After a day a failed one is no longer read, and it is never turned to expired.
+        $old = MastercardPayment::create(['invoice_id' => $this->notice->id, 'order_id' => 'OLDFAILED1', 'amount_cents' => 6000, 'currency' => 'EUR', 'status' => MastercardPayment::FAILED]);
+        $this->travel(25)->hours();
+        app(MastercardPayments::class)->recheck();
+        Http::assertNotSent(fn (Request $request) => str_contains($request->url(), 'OLDFAILED1'));
+        $this->assertSame(MastercardPayment::FAILED, $old->fresh()->status);
+    }
+
     public function test_another_amount_is_left_for_an_admin(): void
     {
         $payment = $this->start();

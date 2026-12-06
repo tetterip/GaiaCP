@@ -5,7 +5,7 @@ namespace App\Notifications;
 use App\Filament\Resources\ActivityLogs\ActivityLogResource;
 use App\Mail\SecurityNoticeMail;
 use App\Models\User;
-use App\Providers\AppServiceProvider;
+use App\Support\Region;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
@@ -32,7 +32,7 @@ class ConnectionDetailsChanged extends Notification
     /** @param  User  $notifiable */
     public function toMail(object $notifiable): SecurityNoticeMail
     {
-        $when = now()->timezone(config('app.timezone'))->format(AppServiceProvider::dateFormat().' H:i');
+        $when = now()->timezone(config('app.timezone'))->format(Region::dateFormat().' H:i');
         $values = ['name' => $this->name, 'admin' => $this->by->email, 'ip' => $this->ip, 'date' => $when];
 
         $subject = match ([$this->kind, $this->added]) {

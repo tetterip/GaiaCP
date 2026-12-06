@@ -5,8 +5,8 @@ namespace App\Filament\Resources\TaxInvoices\RelationManagers;
 use App\Filament\Concerns\TranslatesRelationManagerTitle;
 use App\Filament\Resources\Services\ServiceResource;
 use App\Models\TaxInvoiceItem;
-use App\Providers\AppServiceProvider;
 use App\Support\Money;
+use App\Support\Region;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
@@ -33,7 +33,7 @@ class ItemsRelationManager extends RelationManager
                     ->wrap(),
                 TextColumn::make('period')
                     ->state(fn (TaxInvoiceItem $record) => $record->period_start && $record->period_end
-                        ? $record->period_start->format(AppServiceProvider::dateFormat()).' - '.$record->period_end->format(AppServiceProvider::dateFormat())
+                        ? $record->period_start->format(Region::dateFormat()).' - '.$record->period_end->format(Region::dateFormat())
                         : null)
                     ->placeholder('—'),
                 TextColumn::make('amount_cents')

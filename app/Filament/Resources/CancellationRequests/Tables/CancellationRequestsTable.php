@@ -8,8 +8,8 @@ use App\Enums\ChangeRequestStatus;
 use App\Filament\Actions\ChangeRequestBulkActions;
 use App\Filament\Resources\Services\ServiceResource;
 use App\Models\CancellationRequest;
-use App\Providers\AppServiceProvider;
 use App\Provisioning\ProvisioningException;
+use App\Support\Region;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Filament\Support\Icons\Heroicon;
@@ -51,12 +51,12 @@ class CancellationRequestsTable
                 TextColumn::make('ends')
                     ->label('Ends on')
                     ->state(fn (CancellationRequest $record) => $record->type === CancellationType::EndOfPeriod
-                        ? $record->service->next_due_date?->format(AppServiceProvider::dateFormat())
+                        ? $record->service->next_due_date?->format(Region::dateFormat())
                         : __('When approved')),
                 TextColumn::make('status')
                     ->badge()
                     ->description(fn (CancellationRequest $record) => $record->decided_at
-                        ? trim($record->decided_at->format(AppServiceProvider::dateFormat()).' '.$record->decidedBy?->name)
+                        ? trim($record->decided_at->format(Region::dateFormat()).' '.$record->decidedBy?->name)
                         : null),
             ])
             ->defaultSort('created_at', 'desc')
@@ -103,7 +103,7 @@ class CancellationRequestsTable
         $text = $record->type === CancellationType::Immediate
             ? __('It is terminated now, on its server too, and taken off unpaid payment notices.')
             : __('It is marked Auto-terminate: no more payment notices, and it is terminated on :date.', [
-                'date' => $record->service->next_due_date?->format(AppServiceProvider::dateFormat()),
+                'date' => $record->service->next_due_date?->format(Region::dateFormat()),
             ]);
 
         if ($record->domainService) {

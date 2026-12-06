@@ -15,8 +15,8 @@ use App\Plugins\PluginInstaller;
 use App\Plugins\PluginInstallException;
 use App\Plugins\PluginManager;
 use App\Plugins\PluginState;
-use App\Providers\AppServiceProvider;
 use App\Support\Demo;
+use App\Support\Region;
 use App\Support\Translations;
 use App\Support\Version;
 use BackedEnum;
@@ -458,7 +458,7 @@ class Plugins extends Page implements HasTable, SettingsCard
         }
 
         $installed = $this->plugins()->installed($plugin);
-        $date = $installed?->changedAt?->timezone(config('app.timezone'))->format(AppServiceProvider::dateFormat());
+        $date = $installed?->changedAt?->timezone(config('app.timezone'))->format(Region::dateFormat());
 
         return match (true) {
             $date === null => null,

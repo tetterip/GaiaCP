@@ -5,7 +5,7 @@ namespace App\Filament\Resources\ClientMessages\RelationManagers;
 use App\Filament\Concerns\TranslatesRelationManagerTitle;
 use App\Filament\Resources\Clients\ClientResource;
 use App\Models\ClientMessageRecipient;
-use App\Providers\AppServiceProvider;
+use App\Support\Region;
 use BackedEnum;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Support\Icons\Heroicon;
@@ -63,7 +63,7 @@ class RecipientsRelationManager extends RelationManager
                     ->description(fn (ClientMessageRecipient $record) => $record->error),
                 TextColumn::make('sent_at')
                     ->label('Sent')
-                    ->dateTime(AppServiceProvider::dateFormat().' H:i')
+                    ->dateTime(Region::dateFormat().' H:i')
                     ->placeholder('—'),
             ])
             ->filters([

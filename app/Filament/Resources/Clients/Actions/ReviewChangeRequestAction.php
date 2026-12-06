@@ -6,7 +6,7 @@ use App\Actions\ClientChangeRequests;
 use App\Mail\ClientChangeRequestMail;
 use App\Models\Client;
 use App\Models\ClientChangeRequest;
-use App\Providers\AppServiceProvider;
+use App\Support\Region;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
@@ -25,7 +25,7 @@ class ReviewChangeRequestAction
             ->visible(fn (Client $record) => self::pending($record) !== null)
             ->modalHeading(__('Requested changes'))
             ->modalDescription(fn (Client $record) => __('Asked from the client area on :date. Approve saves them on the client.', [
-                'date' => self::pending($record)?->updated_at->format(AppServiceProvider::dateFormat().' H:i'),
+                'date' => self::pending($record)?->updated_at->format(Region::dateFormat().' H:i'),
             ]))
             ->modalContent(fn (Client $record) => self::table(self::pending($record)))
             ->modalSubmitAction(fn (Action $action) => $action->label(__('Approve'))->color('success'))

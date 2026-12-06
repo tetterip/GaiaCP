@@ -2,7 +2,7 @@
 @include('filament.logs.styles')
 <div class="gaiacp-log">
     <div class="gaiacp-log-meta">
-        {{ $entry->created_at->format(\App\Providers\AppServiceProvider::dateFormat().' H:i:s') }}
+        {{ $entry->created_at->format(\App\Support\Region::dateFormat().' H:i:s') }}
         · {{ $entry->duration_ms }} ms · {{ $entry->url }}
     </div>
 

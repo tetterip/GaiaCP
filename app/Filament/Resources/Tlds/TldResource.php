@@ -12,10 +12,10 @@ use App\Filament\Resources\Tlds\Pages\ManageTlds;
 use App\Models\ActivityLog;
 use App\Models\Registrar;
 use App\Models\Tld;
-use App\Providers\AppServiceProvider;
 use App\Support\Currencies;
 use App\Support\DomainSearch;
 use App\Support\Money;
+use App\Support\Region;
 use BackedEnum;
 use Closure;
 use Filament\Actions\BulkAction;
@@ -257,7 +257,7 @@ class TldResource extends Resource implements SettingsCard
                     ->listWithLineBreaks(),
                 TextColumn::make('sale_ends_on')
                     ->label('Sale')
-                    ->state(fn (Tld $record) => $record->onSale() ? ($record->sale_ends_on ? __('Until :date', ['date' => $record->sale_ends_on->format(AppServiceProvider::dateFormat())]) : __('On sale')) : null)
+                    ->state(fn (Tld $record) => $record->onSale() ? ($record->sale_ends_on ? __('Until :date', ['date' => $record->sale_ends_on->format(Region::dateFormat())]) : __('On sale')) : null)
                     ->badge()
                     ->color('danger')
                     ->toggleable(),

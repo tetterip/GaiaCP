@@ -7,8 +7,8 @@ use App\Filament\Actions\ChangePriceAction;
 use App\Models\Product;
 use App\Models\ProductGroup;
 use App\Models\ProductTag;
-use App\Providers\AppServiceProvider;
 use App\Support\Money;
+use App\Support\Region;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\EditAction;
 use Filament\Tables\Columns\IconColumn;
@@ -54,7 +54,7 @@ class ProductsTable
                     ->placeholder(__('No prices')),
                 TextColumn::make('sale_ends_on')
                     ->label('Sale')
-                    ->state(fn (Product $record) => $record->onSale() ? ($record->sale_ends_on ? __('Until :date', ['date' => $record->sale_ends_on->format(AppServiceProvider::dateFormat())]) : __('On sale')) : null)
+                    ->state(fn (Product $record) => $record->onSale() ? ($record->sale_ends_on ? __('Until :date', ['date' => $record->sale_ends_on->format(Region::dateFormat())]) : __('On sale')) : null)
                     ->badge()
                     ->color('danger')
                     ->toggleable(),

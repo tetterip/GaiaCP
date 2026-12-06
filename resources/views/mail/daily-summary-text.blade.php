@@ -1,11 +1,11 @@
 @php
     use App\Notifications\AdminAlerts;
-    use App\Providers\AppServiceProvider;
+    use App\Support\Region;
     use App\Support\Money;
     use Illuminate\Support\Str;
 
     /** @var \App\Reports\DailySummary $summary */
-    $dateFormat = AppServiceProvider::dateFormat();
+    $dateFormat = Region::dateFormat();
 @endphp
 {{ __('Daily summary :date', ['date' => $summary->until->format($dateFormat)]) }}
 

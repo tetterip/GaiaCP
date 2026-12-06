@@ -10,7 +10,7 @@
         $unpaid = $this->unpaidNotices();
         $overdue = $unpaid->filter(fn ($notice) => $notice->isOverdue());
         $upcoming = $this->upcoming();
-        $date = fn ($value) => $value->format(\App\Providers\AppServiceProvider::dateFormat());
+        $date = fn ($value) => $value->format(\App\Support\Region::dateFormat());
         // Notices in more than one currency show one amount per currency.
         $sum = fn ($notices) => $notices->isEmpty()
             ? \App\Support\Money::format(0, \App\Support\Currencies::forClient($client))

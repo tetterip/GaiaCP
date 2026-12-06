@@ -14,9 +14,9 @@ use App\Models\ActivityLog;
 use App\Models\CancellationRequest;
 use App\Models\Service;
 use App\Models\User;
-use App\Providers\AppServiceProvider;
 use App\Provisioning\ProvisioningException;
 use App\Support\Locales;
+use App\Support\Region;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use InvalidArgumentException;
@@ -125,7 +125,7 @@ class CancellationRequests
         return [
             'cancellation_type' => $request->type->getLabel(),
             'cancellation_date' => ($request->type === CancellationType::Immediate ? now() : $request->service->next_due_date)
-                ->format(AppServiceProvider::dateFormat()),
+                ->format(Region::dateFormat()),
         ];
     }
 

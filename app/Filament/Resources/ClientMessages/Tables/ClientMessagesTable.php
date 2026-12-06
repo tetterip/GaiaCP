@@ -4,7 +4,7 @@ namespace App\Filament\Resources\ClientMessages\Tables;
 
 use App\Filament\Resources\ClientMessages\ClientMessageActions;
 use App\Models\ClientMessage;
-use App\Providers\AppServiceProvider;
+use App\Support\Region;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -43,7 +43,7 @@ class ClientMessagesTable
                     ->placeholder('—'),
                 TextColumn::make('created_at')
                     ->label('Created')
-                    ->date(AppServiceProvider::dateFormat())
+                    ->date(Region::dateFormat())
                     ->sortable(),
             ])
             ->recordActions([
@@ -74,7 +74,7 @@ class ClientMessagesTable
             return null;
         }
 
-        $date = fn ($d) => $d?->format(AppServiceProvider::dateFormat());
+        $date = fn ($d) => $d?->format(Region::dateFormat());
 
         return match (true) {
             $record->show_until !== null && $record->show_until->lt(today()) => __('Ended :date', ['date' => $date($record->show_until)]),

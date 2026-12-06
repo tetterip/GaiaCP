@@ -8,10 +8,10 @@ use App\Models\ActivityLog;
 use App\Models\Invoice;
 use App\Models\InvoiceItem;
 use App\Models\InvoiceReminder;
-use App\Providers\AppServiceProvider;
 use App\Reminders\ReminderPlanner;
 use App\Support\MailTemplates;
 use App\Support\Money;
+use App\Support\Region;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Support\HtmlString;
@@ -140,8 +140,8 @@ class SendInvoiceEmails
 
         return [
             'invoice_number' => $invoice->number,
-            'invoice_date' => $invoice->date->format(AppServiceProvider::dateFormat()),
-            'invoice_due_date' => $invoice->due_date->format(AppServiceProvider::dateFormat()),
+            'invoice_date' => $invoice->date->format(Region::dateFormat()),
+            'invoice_due_date' => $invoice->due_date->format(Region::dateFormat()),
             'invoice_items' => MailTemplates::table([__('Description'), __('Period'), __('Amount')], $rows),
             'invoice_subtotal' => $money($invoice->subtotal_cents),
             'invoice_tax' => $tax,

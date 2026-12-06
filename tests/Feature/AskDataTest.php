@@ -104,6 +104,10 @@ class AskDataTest extends TestCase
         $this->assertSame(__('Domains expiring in the next :days days', ['days' => 365]), $answer['title']);
         $this->assertSame([], app(DataQuestions::class)->run('new_clients', ['from' => 'DROP TABLE clients', 'to' => '2026-13-45'], auth()->user())['rows']);
 
+        // A list or an object where one word belongs counts as not given
+        $this->assertIsArray(app(DataQuestions::class)->run('services_count', ['type' => ['hosting'], 'status' => ['a' => 1]], auth()->user())['rows']);
+        $this->assertIsArray(app(DataQuestions::class)->run('open_tickets', ['status' => ['open']], auth()->user())['rows']);
+
         // Every question runs with no parameters at all
         Service::factory()->create(['type' => ServiceType::Domain, 'domain' => 'soon.gr', 'next_due_date' => today()->addDays(5)]);
         foreach (array_keys(DataQuestions::catalogue()) as $question) {

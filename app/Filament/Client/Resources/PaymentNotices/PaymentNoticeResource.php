@@ -7,8 +7,8 @@ use App\Filament\Client\Concerns\ScopedToClient;
 use App\Filament\Client\Resources\PaymentNotices\Pages\ListPaymentNotices;
 use App\Filament\Client\Resources\PaymentNotices\Pages\ViewPaymentNotice;
 use App\Models\Invoice;
-use App\Providers\AppServiceProvider;
 use App\Support\Money;
+use App\Support\Region;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\View;
@@ -78,11 +78,11 @@ class PaymentNoticeResource extends Resource
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('date')
-                    ->date(AppServiceProvider::dateFormat())
+                    ->date(Region::dateFormat())
                     ->sortable(),
                 TextColumn::make('due_date')
                     ->label('Due')
-                    ->date(AppServiceProvider::dateFormat())
+                    ->date(Region::dateFormat())
                     ->color(fn (Invoice $record) => $record->isOverdue() ? 'danger' : null)
                     ->sortable(),
                 TextColumn::make('total_cents')

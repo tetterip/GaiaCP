@@ -173,14 +173,14 @@ class AppServiceProvider extends ServiceProvider
         }
 
         Table::configureUsing(fn (Table $table) => $table
-            ->defaultDateDisplayFormat(self::dateFormat())
-            ->defaultDateTimeDisplayFormat(self::dateFormat().' H:i'));
+            ->defaultDateDisplayFormat(Region::dateFormat())
+            ->defaultDateTimeDisplayFormat(Region::dateFormat().' H:i'));
 
         // The calendar opens as before, and the date can also be typed in the display format
         // (resources/views/filament/typeable-dates.blade.php reads data-typeable-date).
         DatePicker::configureUsing(fn (DatePicker $picker) => $picker
             ->native(false)
-            ->displayFormat(self::dateFormat())
+            ->displayFormat(Region::dateFormat())
             ->firstDayOfWeek(1)
             ->extraTriggerAttributes(fn (DatePicker $picker): array => $picker->isDisabled() || $picker->isReadOnly() ? [] : [
                 'data-typeable-date' => convert_date_format($picker->getDisplayFormat())->to('day.js'),

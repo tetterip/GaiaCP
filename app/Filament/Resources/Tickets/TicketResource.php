@@ -13,8 +13,8 @@ use App\Filament\Resources\Tickets\Pages\ViewTicket;
 use App\Filament\Resources\Tickets\Tables\TicketsTable;
 use App\Models\Invoice;
 use App\Models\Ticket;
-use App\Providers\AppServiceProvider;
 use App\Support\Money;
+use App\Support\Region;
 use BackedEnum;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\Resource;
@@ -128,7 +128,7 @@ class TicketResource extends Resource
                                 ->placeholder('–'),
                             TextEntry::make('created_at')
                                 ->label('Opened')
-                                ->dateTime(AppServiceProvider::dateFormat().' H:i'),
+                                ->dateTime(Region::dateFormat().' H:i'),
                         ]),
                 ]),
         ]);

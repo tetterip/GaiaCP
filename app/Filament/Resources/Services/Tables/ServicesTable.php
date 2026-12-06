@@ -12,9 +12,9 @@ use App\Filament\Widgets\NeedsAttention;
 use App\Models\ProductTag;
 use App\Models\Service;
 use App\Plugins\PluginManager;
-use App\Providers\AppServiceProvider;
 use App\Support\Money;
 use App\Support\Quarantine;
+use App\Support\Region;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -69,7 +69,7 @@ class ServicesTable
                     ->label('Price')
                     ->formatStateUsing(fn (Service $record) => Money::format($record->price_cents, $record->currency))
                     ->description(fn (Service $record) => $record->new_price_from
-                        ? __(':cycle · from :date :price', ['cycle' => $record->billing_cycle->getLabel(), 'date' => $record->new_price_from->format(AppServiceProvider::dateFormat()), 'price' => Money::format((int) $record->new_price_cents, $record->currency)])
+                        ? __(':cycle · from :date :price', ['cycle' => $record->billing_cycle->getLabel(), 'date' => $record->new_price_from->format(Region::dateFormat()), 'price' => Money::format((int) $record->new_price_cents, $record->currency)])
                         : $record->billing_cycle->getLabel())
                     ->alignEnd()
                     ->sortable(),

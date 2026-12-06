@@ -12,9 +12,9 @@ use App\Filament\Resources\Coupons\Tables\CouponBulkActions;
 use App\Models\Coupon;
 use App\Models\Product;
 use App\Models\Tld;
-use App\Providers\AppServiceProvider;
 use App\Support\Currencies;
 use App\Support\Money;
+use App\Support\Region;
 use BackedEnum;
 use Carbon\CarbonImmutable;
 use Filament\Actions\DeleteAction;
@@ -217,7 +217,7 @@ class CouponResource extends Resource
 
     private static function validity(Coupon $record): string
     {
-        $format = fn (CarbonImmutable $date) => $date->format(AppServiceProvider::dateFormat());
+        $format = fn (CarbonImmutable $date) => $date->format(Region::dateFormat());
 
         return match (true) {
             $record->starts_on && $record->ends_on => __(':from - :until', ['from' => $format($record->starts_on), 'until' => $format($record->ends_on)]),
