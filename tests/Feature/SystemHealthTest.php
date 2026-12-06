@@ -153,6 +153,23 @@ class SystemHealthTest extends TestCase
         $this->assertSame(Status::Error, $this->check('Debug mode')->status);
     }
 
+    public function test_super_admins_without_two_factor_sign_in_are_pointed_out(): void
+    {
+        $super = User::factory()->create(); // the factory makes super admins
+        User::factory()->create()->forceFill(['super_admin' => false])->save(); // a plain admin does not count
+        User::factory()->create(['active' => false])->forceFill(['super_admin' => true])->save();
+
+        $check = $this->check('Two-factor sign-in');
+        $this->assertSame(Status::Info, $check->status);
+        $this->assertSame('Off for 1 super admin(s)', $check->value);
+
+        $this->app['env'] = 'production';
+        $this->assertSame(Status::Warning, $this->check('Two-factor sign-in')->status);
+
+        $super->forceFill(['app_authentication_secret' => 'SECRETSECRETSECR'])->save();
+        $this->assertSame(Status::Ok, $this->check('Two-factor sign-in')->status);
+    }
+
     public function test_backups_without_a_zip_password_and_plugin_uploads_are_pointed_out(): void
     {
         config(['gaiacp.backups.enabled' => true, 'gaiacp.backups.zip_password' => null, 'gaiacp.plugins.uploads' => true]);

@@ -121,7 +121,7 @@ runs on, can do whatever those logins allow. Limit what that is:
 - **Run GaiaCP on its own server**, not on one of the hosting servers it manages, and keep it up to date (System →
   Updates; updates are signed).
 - **Require two-factor authentication** for every admin, and list your offices under **Admin panel addresses** if your
-  addresses are fixed.
+  addresses are fixed. System health points out super admins who still sign in with a password alone.
 - **Give staff only their areas**: a super admin is needed only for servers, registrars, plugins and the system settings.
 - **Keep `APP_KEY` safe**: the stored logins are encrypted with the key in GaiaCP's `.env`, so a stolen database or
   backup alone doesn't reveal them, but the database together with `.env` does. Keep a copy of `.env` somewhere safe

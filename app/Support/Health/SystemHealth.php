@@ -6,10 +6,12 @@ use App\Models\ActivityLog;
 use App\Models\Domain;
 use App\Models\Registrar;
 use App\Models\Server;
+use App\Models\User;
 use App\Providers\AppServiceProvider;
 use App\Provisioning\ProvisionerFactory;
 use App\Provisioning\RegistrarFactory;
 use App\Support\Branding;
+use App\Support\Demo;
 use App\Support\StoredTime;
 use App\Support\SvgLogo;
 use App\Support\Version;
@@ -310,7 +312,8 @@ class SystemHealth
 
     /**
      * Settings that are allowed but worth knowing about: backups (a full copy of the database) without a zip password,
-     * and plugin uploads (a super admin can run any code with them).
+     * super admins who sign in without two-factor authentication, and plugin uploads (a super admin can run any code
+     * with them).
      *
      * @return list<Check>
      */
@@ -324,6 +327,14 @@ class SystemHealth
                 : new Check('Application', 'Backup encryption', Status::Warning, 'Not encrypted',
                     'Backups hold the whole database (clients, notices, encrypted credentials): set a zip password under Settings → Backups, above all when they are sent by FTP or email.');
         }
+
+        // A super admin reaches the servers' logins, plugins and backups: say so while one signs in with a password alone
+        $without = Demo::enabled() ? 0 : User::query()->admins()->where('super_admin', true)->where('active', true)->get()
+            ->reject(fn (User $admin) => $admin->hasTwoFactor())->count();
+        $checks[] = $without === 0
+            ? new Check('Application', 'Two-factor sign-in', Status::Ok, 'On for every super admin')
+            : new Check('Application', 'Two-factor sign-in', $production ? Status::Warning : Status::Info, "Off for {$without} super admin(s)",
+                'A super admin reaches the servers\' logins, plugins and backups with a password alone. Turn it on in your profile, or ask for it under Settings → Login security → Require two-factor authentication.');
 
         $checks[] = config('gaiacp.plugins.uploads')
             ? new Check('Application', 'Plugin uploads', $production ? Status::Info : Status::Ok, 'On',
