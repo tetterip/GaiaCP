@@ -4,11 +4,14 @@ namespace Tests\Feature\Registrar;
 
 use App\Actions\DomainLifecycle;
 use App\Actions\RecordPayment;
+use App\Console\Commands\SyncDomains;
 use App\Enums\DomainRegistrationType;
 use App\Enums\ServiceStatus;
 use App\Filament\Resources\Services\Pages\EditService;
 use App\Filament\Resources\Services\Pages\ListServices;
 use App\Models\ActivityLog;
+use App\Models\Client;
+use App\Models\Domain;
 use App\Models\Registrar;
 use App\Models\Service;
 use App\Models\User;
@@ -340,6 +343,21 @@ class DomainLifecycleTest extends TestCase
         $this->artisan('gaiacp:sync-domains')->assertSuccessful();
 
         $this->assertSame('2027-01-02', $service->refresh()->domainDetails->expires_at->toDateString());
+    }
+
+    public function test_the_daily_sync_reads_the_domains_in_batches_and_misses_none(): void
+    {
+        $count = SyncDomains::BATCH + 5;
+        $client = Client::factory()->create();
+
+        foreach (range(1, $count) as $i) {
+            Service::factory()->domain()->for($client)->create(['domain' => "site{$i}.gr"]);
+            $this->registrarDomains["site{$i}.gr"] = ['expires' => '2027-01-02'];
+        }
+
+        $this->artisan('gaiacp:sync-domains')->expectsOutputToContain("Synced {$count} domain(s), 0 failed.")->assertSuccessful();
+
+        $this->assertSame($count, Domain::query()->whereOnDate('expires_at', '2027-01-02')->count());
     }
 
     public function test_a_tracked_domain_is_never_renewed_or_synced(): void

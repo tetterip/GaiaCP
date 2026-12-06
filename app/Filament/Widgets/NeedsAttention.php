@@ -272,7 +272,7 @@ class NeedsAttention extends Widget implements HasActions, HasSchemas
                 $list = ActivityLogResource::getUrl(parameters: ['filters' => ['event' => ['value' => $log->event]]]);
                 $domains = $log->event === 'provisioning.failed' && $count > 1
                     ? Service::query()->whereIn('id', (clone $failures)->where('event', $log->event)->whereNotNull('service_id')->latest('id')->limit(20)->pluck('service_id'))
-                        ->whereNotNull('domain')->limit(3)->pluck('domain')
+                        ->whereNotNull('domain')->orderBy('id')->limit(3)->pluck('domain') // in a fixed order: the database may read them by the domain's index
                     : collect();
 
                 $items[] = [

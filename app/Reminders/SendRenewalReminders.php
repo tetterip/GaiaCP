@@ -44,7 +44,7 @@ class SendRenewalReminders
             ->where('auto_terminate', false)
             ->whereOnDate('next_due_date', '<=', $today->addDays($this->planner->horizonDays()))
             ->with(['client', 'reminders'])
-            ->get();
+            ->lazyById(200); // only the ones that get a reminder today are kept, grouped per client
 
         /** @var Collection<int, list<array{service: Service, kind: string}>> $byClient */
         $byClient = collect();
@@ -137,7 +137,7 @@ class SendRenewalReminders
             ->where('type', ServiceType::Domain)
             ->whereHas('domainDetails', fn ($q) => $q->whereOnDate('expires_at', '<', $today)->where('registration_type', '!=', DomainRegistrationType::External))
             ->with(['client', 'domainDetails'])
-            ->get();
+            ->lazyById(200);
 
         foreach ($services as $service) {
             $expires = $service->domainDetails->expires_at;
