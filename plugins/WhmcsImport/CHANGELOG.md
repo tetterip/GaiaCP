@@ -2,6 +2,10 @@
 
 Every version of this plugin, newest first. The version is in `plugin.json`; it ships with GaiaCP.
 
+## [1.1.2] - 2026-12-06
+
+- Reads the date format from `App\Support\Region::dateFormat()`. No change to how it works.
+
 ## [1.1.1] - 2026-11-22
 
 - The client login problems of a dry run or import show in the admin's language

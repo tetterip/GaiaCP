@@ -36,6 +36,10 @@ Every release of GaiaCP, newest first. The version number is in the `VERSION` fi
   (Plesk) or reseller package (DirectAdmin) you pick, with a WHM privilege list (ACL) on cPanel. Suspending a reseller
   suspends all of its accounts and terminating it deletes them; Log in opens WHM or the reseller's panel. Upgrades and
   downgrades move only between reseller products. Not yet tried on real servers.
+- Plugin API, before the 1.0 freeze: `AppServiceProvider::dateFormat()` is deprecated in favour of
+  `App\Support\Region::dateFormat()` (it keeps working until 2.0), and `App\Provisioning\WpToolkit` (the WP Toolkit
+  calls cPanel and Plesk share) is no longer part of the stable list: a panel plugin of your own implements
+  `ManagesWordPress` with its own calls.
 - Plugin API: `App\Actions\RecordInvoicePayment` has `amountDue()`, `payable()` and `mismatch()`, the checks every
   payment plugin wrote for itself; Stripe, PayPal, Nexi XPay and Mastercard Gateway use them.
 - Plugin API: new optional `App\Provisioning\ProvisionsResellers` for server panels that can make reseller accounts.

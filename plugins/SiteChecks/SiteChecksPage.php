@@ -8,7 +8,7 @@ use App\Filament\Concerns\TranslatesPageLabels;
 use App\Filament\Resources\Clients\ClientResource;
 use App\Filament\Resources\Services\ServiceResource;
 use App\Plugins\PluginManager;
-use App\Providers\AppServiceProvider;
+use App\Support\Region;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
@@ -102,11 +102,11 @@ class SiteChecksPage extends Page implements HasTable
                     ->label('HTTPS')
                     ->badge()
                     ->description(fn (SiteCheck $record) => $record->ssl_valid_to
-                        ? __('Until :date', ['date' => $record->ssl_valid_to->format(AppServiceProvider::dateFormat())]).($record->ssl_issuer ? " · {$record->ssl_issuer}" : '')
+                        ? __('Until :date', ['date' => $record->ssl_valid_to->format(Region::dateFormat())]).($record->ssl_issuer ? " · {$record->ssl_issuer}" : '')
                         : $record->ssl_error),
                 TextColumn::make('ssl_valid_to')
                     ->label('Expires')
-                    ->date(AppServiceProvider::dateFormat())
+                    ->date(Region::dateFormat())
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('checked_at')

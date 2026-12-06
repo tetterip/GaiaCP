@@ -163,7 +163,6 @@ final class PluginApi
         ManagesWordPress::class,
         WordPressSite::class,
         WordPressInstall::class,
-        WpToolkit::class,
         SharesPanelLogin::class,
         ProvisionsResellers::class,
         LinksClientArea::class,
@@ -234,7 +233,7 @@ final class PluginApi
         LimitedToAdminArea::class,
         TranslatesPageLabels::class,
         AdminArea::class,
-        AppServiceProvider::class, // only dateFormat()
+        AppServiceProvider::class, // only dateFormat(), deprecated: Region::dateFormat()
 
         // Records and values
         Client::class,
@@ -284,6 +283,7 @@ final class PluginApi
         TicketDepartment::class,
         TicketMessage::class,
         UptimeHistory::class,
+        WpToolkit::class,
         SignIn::class,
         ClientFields::class,
         ConnectionChanges::class,

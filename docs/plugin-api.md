@@ -51,8 +51,7 @@ can be added.
   `App\Provisioning\LimitsUsernameLength`, `App\Provisioning\SharesPanelLogin`, `App\Provisioning\ProvisionsResellers`
   (reseller accounts: a hosting service with `reseller` on), `App\Provisioning\LinksClientArea`
   (the client area's links inside the client's panel, as cPanel's integration links), `App\Provisioning\ManagesWordPress` (with
-  `App\Provisioning\WordPressSite`, `App\Provisioning\WordPressInstall` and `App\Provisioning\WpToolkit`, the parts of
-  WP Toolkit's REST API that cPanel and Plesk share), `App\Provisioning\ReportsLoad` (with
+  `App\Provisioning\WordPressSite` and `App\Provisioning\WordPressInstall`), `App\Provisioning\ReportsLoad` (with
   `App\Provisioning\ServerLoad`: the CPU on the dashboard).
 
 ### Domain registrars
@@ -97,7 +96,8 @@ can be added.
   `App\Filament\Clusters\Settings\PaymentMethodPage`, `App\Filament\Clusters\Settings\PluginSwitch`,
   `App\Filament\Clusters\Settings\SettingsCard`.
 - `App\Filament\Concerns\LimitedToAdminArea` with `App\Enums\AdminArea`, and `App\Filament\Concerns\TranslatesPageLabels`.
-- `App\Providers\AppServiceProvider`: only `dateFormat()`, the date format of Settings → General → Region.
+- `App\Providers\AppServiceProvider`: only `dateFormat()`, and deprecated since 1.0: use `App\Support\Region::dateFormat()`,
+  the date format of Settings → General → Region. The old one keeps working until 2.0.
 
 ### Records and values
 
