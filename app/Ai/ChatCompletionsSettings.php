@@ -21,6 +21,8 @@ use UnitEnum;
  * The settings page of a ChatCompletionsPlugin (DeepSeek, Kimi): its On switch, the API key (encrypted, never sent
  * back; blank keeps it), the model (suggested ones, or those Test connection read) and Test connection. Super
  * admins only.
+ *
+ * @property-read Schema $form
  */
 abstract class ChatCompletionsSettings extends SettingsFormPage
 {

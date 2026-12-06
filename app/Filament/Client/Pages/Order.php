@@ -24,6 +24,8 @@ use Illuminate\Validation\ValidationException;
  * The client area's Order page (Settings → Client area → Clients can order): one product from the catalogue, its
  * billing cycle and its domain (picking its group first while there are several), or a domain on its own, added to the cart (Cart), where the client adds more and
  * places them as one order. ClientOrder checks and prices each.
+ *
+ * @property-read Schema $form
  */
 class Order extends Page
 {

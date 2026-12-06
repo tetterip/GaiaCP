@@ -33,6 +33,8 @@ use Illuminate\Validation\ValidationException;
  * links from a website;
  * the domain search adds `domain_option=transfer&domain=…`. Shown with the public area's side menu (PublicArea).
  * Registered as a route of its own (ClientPanelProvider), so it needs no login.
+ *
+ * @property-read Schema $form
  */
 class PublicOrder extends Page
 {

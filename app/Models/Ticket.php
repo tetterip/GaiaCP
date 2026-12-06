@@ -86,7 +86,7 @@ class Ticket extends Model
     /** The client's name, else the name (or address) it was emailed from. */
     public function requesterName(): string
     {
-        return $this->client?->name ?? ($this->name ?: (string) $this->email);
+        return $this->client->name ?? ($this->name ?: (string) $this->email);
     }
 
     /**

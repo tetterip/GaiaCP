@@ -26,6 +26,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * renewals keep the renew price. Other currencies get them at their rate.
  *
  * @property array<string, int|null>|null $sale_prices
+ * @property string $tld
+ * @property int|null $renew_1y_cents
  */
 #[Fillable([
     'tld', 'registrar_id', 'active', 'epp_required',

@@ -62,7 +62,7 @@ class SignInsRelationManager extends RelationManager
     /** @return Builder<ClientSession> */
     private static function sessions(Client $client)
     {
-        return ClientSession::query()->where('user_id', $client->user?->id ?? 0);
+        return ClientSession::query()->where('user_id', $client->user->id ?? 0);
     }
 
     public function table(Table $table): Table

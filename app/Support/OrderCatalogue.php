@@ -60,7 +60,7 @@ final class OrderCatalogue
 
         $product = ClientOrder::products()->firstWhere('id', (int) $product);
 
-        return $product === null ? null : ($product->group?->slug ?? self::OTHER);
+        return $product === null ? null : ($product->group->slug ?? self::OTHER);
     }
 
     /** Its lowest price a month in the base currency, to put a group's products in order. */

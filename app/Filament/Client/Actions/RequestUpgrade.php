@@ -43,7 +43,7 @@ class RequestUpgrade
             ->visible(fn (Service $record) => UpgradeRequests::canRequest($record))
             ->modalHeading(fn (Service $record) => __('Change the package of :service', ['service' => $record->domain ?: $record->label]))
             ->modalDescription(fn (Service $record) => __('Now :product at :price :cycle. Once we approve it, the new package applies at once and the new price from your next due date (:date).', [
-                'product' => $record->product?->name ?? $record->label,
+                'product' => $record->product->name ?? $record->label,
                 'price' => Money::format($record->price_cents, $record->currency),
                 'cycle' => $record->billing_cycle->getLabel(),
                 'date' => $record->next_due_date->format(AppServiceProvider::dateFormat()),

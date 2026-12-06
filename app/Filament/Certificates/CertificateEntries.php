@@ -20,7 +20,7 @@ class CertificateEntries
         return [
             TextEntry::make('certificate_status')
                 ->label('Certificate')
-                ->state(fn (?Service $record) => self::certificate($record)?->status ?? CertificateStatus::NotOrdered)
+                ->state(fn (?Service $record) => self::certificate($record)->status ?? CertificateStatus::NotOrdered)
                 ->badge()
                 ->helperText(fn (?Service $record) => $client ? null : self::certificate($record)?->error),
             TextEntry::make('certificate_name')

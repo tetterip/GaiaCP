@@ -8,6 +8,7 @@ use App\Models\Concerns\StoresTimesInUtc;
 use App\Support\Currencies;
 use App\Support\Locales;
 use App\Support\Region;
+use Carbon\CarbonImmutable;
 use Database\Factories\ClientFactory;
 use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -23,6 +24,8 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * so the address is kept structured (address1/2, city, state, postcode, ISO country).
  *
  * @property-read string $name
+ * @property string|null $terms_version
+ * @property CarbonImmutable|null $terms_accepted_at
  */
 #[Fillable([
     'first_name', 'last_name', 'company', 'email', 'locale', 'currency', 'phone',

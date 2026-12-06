@@ -84,7 +84,7 @@ final class Currencies
     /** How many of $code one base unit buys (1 for the base or an unknown currency). */
     public static function rate(?string $code): float
     {
-        $rate = (float) (self::get($code)?->rate ?? 1);
+        $rate = (float) (self::get($code)->rate ?? 1);
 
         return $rate > 0 ? $rate : 1.0;
     }

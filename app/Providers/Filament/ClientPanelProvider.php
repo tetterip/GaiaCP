@@ -163,7 +163,7 @@ class ClientPanelProvider extends PanelProvider
             ->renderHook(PanelsRenderHook::GLOBAL_SEARCH_AFTER, fn (): string => filament()->auth()->check() ? '' : view('filament.client.public-topbar')->render())
             // The bell (App\Notifications\ClientAlerts): Settings → Client area → Notifications, and each login's profile.
             // Hidden while an admin looks through the client's login, so nothing is marked read for them.
-            ->databaseNotifications(fn (): bool => config('gaiacp.client_area.notifications') && (bool) (filament()->auth()->user()?->panel_notifications ?? true) && ! ClientAreaAccess::viewing(), livewireComponent: PanelNotifications::class, position: DatabaseNotificationsPosition::Topbar)
+            ->databaseNotifications(fn (): bool => config('gaiacp.client_area.notifications') && (bool) (filament()->auth()->user()->panel_notifications ?? true) && ! ClientAreaAccess::viewing(), livewireComponent: PanelNotifications::class, position: DatabaseNotificationsPosition::Topbar)
             ->databaseNotificationsPolling('60s')
             ->renderHook(PanelsRenderHook::BODY_END, fn (): string => filament()->auth()->check() ? view('filament.bell-ring')->render() : '')
             // Swipe a notification away, by touch or mouse (the bell's list and pop-ups)

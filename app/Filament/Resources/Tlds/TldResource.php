@@ -293,7 +293,7 @@ class TldResource extends Resource implements SettingsCard
                         ->deselectRecordsAfterCompletion()
                         ->action(function (Collection $records, array $data) {
                             $records->each(fn (Tld $tld) => $tld->update(['registrar_id' => $data['registrar_id'] ?? null]));
-                            ActivityLog::record('tld.registrar_changed', 'Preferred registrar of '.$records->pluck('tld')->join(', ').' set to '.(Registrar::find($data['registrar_id'] ?? null)?->name ?? 'none'));
+                            ActivityLog::record('tld.registrar_changed', 'Preferred registrar of '.$records->pluck('tld')->join(', ').' set to '.(Registrar::find($data['registrar_id'] ?? null)->name ?? 'none'));
                             Notification::make()->success()->title(__('Saved'))->send();
                         }),
                     DeleteBulkAction::make(),

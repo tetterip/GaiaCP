@@ -176,7 +176,7 @@ class QuoteResource extends Resource
                         'name' => 'aiWrite',
                         'label' => __('Write the terms from the quote'),
                         'feature' => 'improve',
-                        'ask' => fn (Assistant $ai, string $draft, Get $get) => $ai->quoteFooter(self::footerDetails($get), Client::query()->find($get('client_id'))?->locale ?? Locales::default(), $draft),
+                        'ask' => fn (Assistant $ai, string $draft, Get $get) => $ai->quoteFooter(self::footerDetails($get), Client::query()->find($get('client_id'))->locale ?? Locales::default(), $draft),
                     ]]),
                 Textarea::make('notes')
                     ->label('Notes for the admins')

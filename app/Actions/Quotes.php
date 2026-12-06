@@ -57,7 +57,7 @@ class Quotes
             'client_id' => $client?->id,
             'lead_id' => $client ? null : ($data['lead_id'] ?? null),
             'currency' => Currencies::forClient($client),
-            'locale' => $client?->locale ?? Locales::default(),
+            'locale' => $client->locale ?? Locales::default(),
             'items' => collect($data['items'] ?? [])->values()->map(fn (array $item) => self::plain($item))->all(),
             'extras' => collect($data['extras'] ?? [])->values()
                 ->filter(fn (array $extra) => filled($extra['description'] ?? null) && filled($extra['amount_cents'] ?? null))

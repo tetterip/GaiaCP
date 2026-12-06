@@ -53,7 +53,7 @@ class ServerMonitoring
                 $monitor = $monitors[$server->monitor_ref] ?? null;
                 $result['servers']++;
                 $result['changed'] += (int) $this->apply($server, $monitor, $module);
-                $checks[] = ['server_id' => $server->id, 'status' => ($monitor?->status ?? MonitorStatus::Unknown)->value, 'checked_at' => now()->utc()];
+                $checks[] = ['server_id' => $server->id, 'status' => ($monitor->status ?? MonitorStatus::Unknown)->value, 'checked_at' => now()->utc()];
 
                 if (($monitor?->uptime ?: null) !== $server->monitor_uptime) {
                     $server->forceFill(['monitor_uptime' => $monitor?->uptime ?: null])->saveQuietly();
@@ -72,7 +72,7 @@ class ServerMonitoring
     /** Stores the monitor's status on the server; true when it changed. */
     private function apply(Server $server, ?Monitor $monitor, MonitoringModule $module): bool
     {
-        $status = $monitor?->status ?? MonitorStatus::Unknown;
+        $status = $monitor->status ?? MonitorStatus::Unknown;
         $previous = $server->monitor_status;
 
         if ($previous === $status) {
@@ -81,7 +81,7 @@ class ServerMonitoring
 
         $since = $server->monitor_status_since;
         $server->forceFill(['monitor_status' => $status, 'monitor_status_since' => now()])->save();
-        $properties = ['server_id' => $server->id, 'module' => $module->monitoringKey(), 'monitor' => $monitor?->name ?? $server->monitor_ref];
+        $properties = ['server_id' => $server->id, 'module' => $module->monitoringKey(), 'monitor' => $monitor->name ?? $server->monitor_ref];
 
         if ($status === MonitorStatus::Down) {
             ActivityLog::record('server.down', "Server {$server->name} is down ({$module->monitoringLabel()})", properties: $properties);

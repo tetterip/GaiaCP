@@ -59,7 +59,7 @@ final class SpaLinks
 
     /**
      * The route's address as patterns: a parameter is "*", or each of its words when its where() is a list of words
-     * (the old /admin/{area} bookmarks: products|servers|…, which must not cover every admin page); an optional one
+     * (so that such a route does not cover every page under its prefix); an optional one
      * also left out.
      *
      * @return list<string>

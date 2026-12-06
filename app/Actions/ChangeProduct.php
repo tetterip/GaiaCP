@@ -132,7 +132,7 @@ class ChangeProduct
             ]);
 
             ActivityLog::record('service.product_changed', sprintf('Moved from %s to %s; price %s → %s',
-                $from?->name ?? 'no product', $to->name, Money::format($oldPrice, $service->currency), Money::format($priceCents, $service->currency),
+                $from->name ?? 'no product', $to->name, Money::format($oldPrice, $service->currency), Money::format($priceCents, $service->currency),
             ), $service, properties: ['from_product_id' => $from?->id, 'to_product_id' => $to->id, 'from_cents' => $oldPrice, 'to_cents' => $priceCents, 'difference_cents' => $difference]);
 
             // An unpaid notice already issued for the next due date bills the new price (and options).
@@ -178,7 +178,7 @@ class ChangeProduct
             'invoice_id' => $invoice->id,
             'service_id' => $service->id,
             'fee' => InvoiceItem::UPGRADE,
-            'description' => mb_substr(__('Change from :from to :to', ['from' => $from?->name ?? $service->label, 'to' => $to->name], $client->preferredLocale()).' · '.$service->label, 0, 255),
+            'description' => mb_substr(__('Change from :from to :to', ['from' => $from->name ?? $service->label, 'to' => $to->name], $client->preferredLocale()).' · '.$service->label, 0, 255),
             'due_date' => $today,
             'period_end' => $service->next_due_date,
             'amount_cents' => $amount,

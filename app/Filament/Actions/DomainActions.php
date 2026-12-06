@@ -146,7 +146,7 @@ class DomainActions
     private static function activateDescription(Service $record): string
     {
         $details = $record->registration();
-        $registrar = $details->registrarAccount()?->name ?? __('(no registrar for this TLD!)');
+        $registrar = $details->registrarAccount()->name ?? __('(no registrar for this TLD!)');
 
         return match ($details->registration_type) {
             DomainRegistrationType::Register => trans_choice('Registers :domain for :count year at :registrar, which charges your registrar account.|Registers :domain for :count years at :registrar, which charges your registrar account.', $record->registrationYears(), ['domain' => $record->domain, 'registrar' => $registrar]),

@@ -222,7 +222,7 @@ class ProductForm
                                 ->helperText(fn (Get $get) => filled($get('product_group_id')) ? null : __('Put it in a group first (Order page above): its page sits inside the group\'s address.')),
                             TextInput::make('slug')
                                 ->label('Link')
-                                ->prefix(fn (Get $get) => rtrim(url('/'), '/').'/'.(ProductGroup::query()->find($get('product_group_id'))?->slug ?? '…').'/')
+                                ->prefix(fn (Get $get) => rtrim(url('/'), '/').'/'.(ProductGroup::query()->find($get('product_group_id'))->slug ?? '…').'/')
                                 ->maxLength(100)
                                 ->unique(ignoreRecord: true)
                                 ->helperText(__('Empty: made from the name.'))
@@ -292,7 +292,7 @@ class ProductForm
                     ->description(__('A lower price for orders placed between these days, for their first period; renewals are at the price above. Clients see the price above struck through and a Sale badge. Leave a price empty when that cycle is not on sale.'))
                     ->columnSpanFull()
                     ->collapsible()
-                    ->collapsed(fn (?Product $record) => ! collect($record?->prices ?? [])->contains(fn (array $price) => filled($price['sale_cents'] ?? null)))
+                    ->collapsed(fn (?Product $record) => ! collect($record->prices ?? [])->contains(fn (array $price) => filled($price['sale_cents'] ?? null)))
                     ->columns(['default' => 1, 'sm' => 2])
                     ->schema([
                         DatePicker::make('sale_starts_on')

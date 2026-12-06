@@ -58,7 +58,7 @@ class NoticeLedger
                 $payment->paid_on->format('Y-m-d').sprintf('%010d', $payment->id),
                 $payment->paid_on->format(AppServiceProvider::dateFormat()),
                 __('Payment'),
-                $lines->map(fn (InvoiceItem $item) => $item->service?->label ?? $item->description)->unique()->join(', '),
+                $lines->map(fn (InvoiceItem $item) => $item->service->label ?? $item->description)->unique()->join(', '),
                 PaymentMethods::label($payment->method) ?? $payment->method,
                 $payment->reference,
                 $payment->amount_cents,

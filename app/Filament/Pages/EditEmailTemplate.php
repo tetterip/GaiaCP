@@ -29,7 +29,11 @@ use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\Arr;
 use Illuminate\Support\HtmlString;
 
-/** One email template: on/off, subject and body, with a preview and a reset to the built-in text. */
+/**
+ * One email template: on/off, subject and body, with a preview and a reset to the built-in text.
+ *
+ * @property-read Schema $form
+ */
 class EditEmailTemplate extends Page
 {
     use LimitedToAdminArea;

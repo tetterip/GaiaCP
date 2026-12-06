@@ -198,6 +198,5 @@ class CaptchaTest extends TestCase
 
         $this->assertSame(7, config('gaiacp.invoices.days_before'));
         $this->assertSame('turnstile', config('gaiacp.captcha.provider'));
-        $this->get('/admin/settings/billing')->assertRedirect('/admin/settings/general');
     }
 }

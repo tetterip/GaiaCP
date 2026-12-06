@@ -413,7 +413,7 @@ class DemoSeeder extends Seeder
             'client_id' => $client->id,
             'type' => ServiceType::Domain,
             'domain' => $domain,
-            'price_cents' => $tld?->renew_1y_cents ?? 1500,
+            'price_cents' => $tld->renew_1y_cents ?? 1500,
             'currency' => 'EUR',
             'billing_cycle' => BillingCycle::Annually,
             'start_date' => $start,

@@ -180,4 +180,49 @@ class RecordInvoicePayment
     {
         return $invoice->items()->unpaid()->with('service')->get();
     }
+
+    /** What the notice still asks for: the total of its unpaid lines. A payment plugin charges exactly this. */
+    public function amountDue(Invoice $invoice): int
+    {
+        return (int) $this->unpaid($invoice)->sum('total_cents');
+    }
+
+    /**
+     * Whether a gateway may be offered for the notice now: it is unpaid, something is due and every line still matches
+     * its service. A payment plugin adds its own conditions (set up, the notice's currency) before asking.
+     */
+    public function payable(Invoice $invoice): bool
+    {
+        if ($invoice->status !== InvoiceStatus::Unpaid) {
+            return false;
+        }
+
+        $items = $this->unpaid($invoice);
+
+        return $items->sum('total_cents') > 0 && $this->stale($items)->isEmpty();
+    }
+
+    /**
+     * Why a payment a gateway took for the notice cannot be recorded as it is, or null when it can: the notice is
+     * gone or no longer unpaid, it now asks for another amount than the $amountCents the payment was opened for
+     * (null skips that), or a line no longer matches its service's due date. The texts are for the activity log.
+     */
+    public function mismatch(?Invoice $invoice, ?int $amountCents): ?string
+    {
+        if ($invoice === null || $invoice->status !== InvoiceStatus::Unpaid) {
+            return 'The payment notice is no longer unpaid';
+        }
+
+        $items = $this->unpaid($invoice);
+
+        if ($amountCents !== null && (int) $items->sum('total_cents') !== $amountCents) {
+            return 'The payment notice now asks for a different amount';
+        }
+
+        if ($this->stale($items)->isNotEmpty()) {
+            return 'Lines of the payment notice no longer match their service\'s due date';
+        }
+
+        return null;
+    }
 }

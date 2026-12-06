@@ -303,7 +303,7 @@ class ModuleQueue
     private static function module(Service $service, ActivityLog $log): ?string
     {
         return match ($service->type) {
-            ServiceType::Domain => Registrar::query()->find($log->properties['registrar_id'] ?? null)?->name
+            ServiceType::Domain => Registrar::query()->find($log->properties['registrar_id'] ?? null)->name
                 ?? rescue(fn () => $service->registration()->registrarAccount()?->name, null, false),
             ServiceType::Ssl => $service->certificateDetails?->provider,
             default => $service->server?->name,

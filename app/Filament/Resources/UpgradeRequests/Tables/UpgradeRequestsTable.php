@@ -46,7 +46,7 @@ class UpgradeRequestsTable
                     ->wrap(),
                 TextColumn::make('product.name')
                     ->label('Asked for')
-                    ->description(fn (UpgradeRequest $record) => __('From :product', ['product' => $record->service->product?->name ?? '-']))
+                    ->description(fn (UpgradeRequest $record) => __('From :product', ['product' => $record->service->product->name ?? '-']))
                     ->wrap(),
                 TextColumn::make('price_cents')
                     ->label('Price per cycle')

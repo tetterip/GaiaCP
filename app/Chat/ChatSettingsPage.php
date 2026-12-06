@@ -19,6 +19,8 @@ use UnitEnum;
 /**
  * A chat plugin's settings page (Slack, Discord): its On switch, the webhook URL (encrypted, never sent back; blank
  * keeps it), the events it posts and a Test button. Super admins only, since messages carry client names.
+ *
+ * @property-read Schema $form
  */
 abstract class ChatSettingsPage extends SettingsFormPage
 {

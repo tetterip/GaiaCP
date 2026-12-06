@@ -119,7 +119,7 @@ class Dashboard extends BaseDashboard
 
     public function getHeading(): string|Htmlable
     {
-        $name = str(filament()->auth()->user()?->name ?? '')->before(' ')->toString();
+        $name = str(filament()->auth()->user()->name ?? '')->before(' ')->toString();
         if ($name === '') {
             return $this->getTitle();
         }

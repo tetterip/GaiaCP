@@ -28,6 +28,9 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  *
  * @property CarbonImmutable $start_date
  * @property CarbonImmutable $next_due_date
+ * @property bool $auto_renew a domain's Auto renew: the opposite of auto_terminate (autoRenew())
+ * @property-read bool|null $payments_exists from withExists() on an order's items
+ * @property-read int|string|null $payments_sum_amount_cents from withSum() in the services report
  */
 #[Fillable([
     'client_id', 'order_id', 'coupon_id', 'parent_service_id', 'type', 'product_id', 'server_id', 'label', 'domain', 'username', 'password', 'package', 'reseller', 'reseller_acl', 'options',
@@ -51,7 +54,7 @@ class Service extends Model
         // "Show in client area" comes from the product; on for a service without one.
         static::creating(function (Service $service) {
             if (! array_key_exists('client_visible', $service->getAttributes())) {
-                $service->client_visible = $service->product?->client_visible ?? true;
+                $service->client_visible = $service->product->client_visible ?? true;
             }
 
             // A reseller account, and its privileges, as its product says (a hosting product's "Reseller account")

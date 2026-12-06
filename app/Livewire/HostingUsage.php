@@ -121,7 +121,7 @@ class HostingUsage extends Component
                 ['label' => __('Memory (RAM)'), 'icon' => 'heroicon-o-rectangle-stack', 'value' => $size($machine->memory), 'limit' => '', 'percent' => null, 'color' => 'primary'],
                 ['label' => __('Disk size'), 'icon' => 'heroicon-o-server', 'value' => $size($machine->disk), 'limit' => '', 'percent' => null, 'color' => 'primary'],
             ] : [],
-            'addresses' => $machine?->addresses ?? [],
+            'addresses' => $machine->addresses ?? [],
             'machine' => $machine,
             'login' => $machine && $panel instanceof DescribesMachine ? [
                 'user' => $panel->machineUser(),

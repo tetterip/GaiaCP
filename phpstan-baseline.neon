@@ -1,12 +1,6 @@
 parameters:
 	ignoreErrors:
 		-
-			message: '#^Access to an undefined property App\\Models\\Service\:\:\$auto_renew\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Actions/CancellationRequests.php
-
-		-
 			message: '#^Parameter \#1 \$array \(array\{0\?\: array\{label\: \(array\|string\), value\: non\-empty\-string\}\}\) of array_values is already a list, call has no effect\.$#'
 			identifier: arrayValues.list
 			count: 1
@@ -25,24 +19,6 @@ parameters:
 			path: app/Actions/ChangePrice.php
 
 		-
-			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 2
-			path: app/Actions/ChangeProduct.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Order\:\:\$terms_version\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Actions/ClientOrder.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Client\:\:\$terms_version\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Actions/ClientSignup.php
-
-		-
 			message: '#^PHPDoc tag @return with type T is not subtype of native type object\.$#'
 			identifier: return.phpDocType
 			count: 1
@@ -55,58 +31,16 @@ parameters:
 			path: app/Actions/DomainLifecycle.php
 
 		-
-			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Actions/FixServerDifference.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Tld\:\:\$tld\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Actions/ImportTldPrices.php
-
-		-
 			message: '#^Match expression does not handle remaining value\: string$#'
 			identifier: match.unhandled
 			count: 1
 			path: app/Actions/ModuleQueue.php
 
 		-
-			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Actions/ModuleQueue.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>auto_setup" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Actions/PlaceOrder.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>domain" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Actions/PlaceOrder.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>locale" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Actions/Quotes.php
-
-		-
 			message: '#^Called ''Model\:\:make\(\)'' which performs unnecessary work, use ''new Model\(\)''\.$#'
 			identifier: larastan.noModelMake
 			count: 1
 			path: app/Actions/SendClientMessages.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Service\:\:\$auto_renew\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Actions/SetDomainAutoRenew.php
 
 		-
 			message: '#^Called ''Model\:\:make\(\)'' which performs unnecessary work, use ''new Model\(\)''\.$#'
@@ -125,12 +59,6 @@ parameters:
 			identifier: arrayValues.list
 			count: 1
 			path: app/Ai/Assistant.php
-
-		-
-			message: '#^Access to an undefined property App\\Ai\\ChatCompletionsSettings\:\:\$form\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Ai/ChatCompletionsSettings.php
 
 		-
 			message: '#^Ternary operator condition is always true\.$#'
@@ -199,18 +127,6 @@ parameters:
 			path: app/Ai/DataQuestions.php
 
 		-
-			message: '#^Using nullsafe property access "\?\-\>expires_at" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Ai/DataQuestions.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Ai/DataQuestions.php
-
-		-
 			message: '#^Offset 0 on non\-empty\-list\<string\> on left side of \?\? always exists and is not nullable\.$#'
 			identifier: nullCoalesce.offset
 			count: 1
@@ -235,46 +151,10 @@ parameters:
 			path: app/Backups/FtpUploader.php
 
 		-
-			message: '#^Access to an undefined property App\\Chat\\ChatSettingsPage\:\:\$form\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Chat/ChatSettingsPage.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>created_at" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Console/Commands/SendDailySummary.php
-
-		-
 			message: '#^Using nullsafe method call on non\-nullable type Carbon\\CarbonImmutable\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
 			path: app/Events/GaiaEvent.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>dcv_method" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Filament/Actions/CertificateActions.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Tld\:\:\$tld\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Filament/Actions/ChangePriceAction.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Filament/Actions/ChangeProductAction.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Filament/Actions/DomainActions.php
 
 		-
 			message: '#^Match expression does not handle remaining value\: string$#'
@@ -295,22 +175,10 @@ parameters:
 			path: app/Filament/Certificates/CertificateEntries.php
 
 		-
-			message: '#^Using nullsafe property access "\?\-\>status" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Filament/Certificates/CertificateEntries.php
-
-		-
 			message: '#^Using nullsafe property access on non\-nullable type App\\Models\\Certificate\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
 			path: app/Filament/Certificates/CertificateEntries.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Service\:\:\$auto_renew\.$#'
-			identifier: property.notFound
-			count: 7
-			path: app/Filament/Client/Actions/DomainSelfService.php
 
 		-
 			message: '#^Cannot call method color\(\) on array\<string, mixed\>\.$#'
@@ -347,12 +215,6 @@ parameters:
 			identifier: nullsafe.neverNull
 			count: 2
 			path: app/Filament/Client/Actions/RequestCancellation.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Filament/Client/Actions/RequestUpgrade.php
 
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
@@ -397,18 +259,6 @@ parameters:
 			path: app/Filament/Client/Pages/Auth/RequestPasswordReset.php
 
 		-
-			message: '#^Access to an undefined property App\\Filament\\Client\\Pages\\Cart\:\:\$form\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Filament/Client/Pages/Cart.php
-
-		-
-			message: '#^Access to an undefined property App\\Filament\\Client\\Pages\\ContactSupport\:\:\$form\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Filament/Client/Pages/ContactSupport.php
-
-		-
 			message: '#^Access to an undefined property App\\Filament\\Client\\Pages\\ContactSupport\:\:\$userUndertakingMultiFactorAuthentication\.$#'
 			identifier: property.notFound
 			count: 1
@@ -421,12 +271,6 @@ parameters:
 			path: app/Filament/Client/Pages/Dashboard.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\Tld\:\:\$tld\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Filament/Client/Pages/DomainPrices.php
-
-		-
 			message: '#^Method App\\Filament\\Client\\Pages\\Downloads\:\:groups\(\) should return Illuminate\\Support\\Collection\<int, array\{name\: string\|null, downloads\: Illuminate\\Support\\Collection\<int, App\\Models\\Download\>\}\> but returns Illuminate\\Support\\Collection\<int, array\{name\: string, downloads\: Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Download\>\|null\}\>\.$#'
 			identifier: return.type
 			count: 1
@@ -437,12 +281,6 @@ parameters:
 			identifier: return.type
 			count: 1
 			path: app/Filament/Client/Pages/KnowledgeBase.php
-
-		-
-			message: '#^Access to an undefined property App\\Filament\\Client\\Pages\\Order\:\:\$form\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Filament/Client/Pages/Order.php
 
 		-
 			message: '#^Cannot assign offset ''domain'' to Illuminate\\Support\\Collection\<int, array\<string, Illuminate\\Support\\HtmlString\>\>\.$#'
@@ -529,12 +367,6 @@ parameters:
 			path: app/Filament/Client/Pages/PublicHome.php
 
 		-
-			message: '#^Access to an undefined property App\\Filament\\Client\\Pages\\PublicOrder\:\:\$form\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Filament/Client/Pages/PublicOrder.php
-
-		-
 			message: '#^Cannot assign offset ''domain'' to Illuminate\\Support\\Collection\<int, array\<string, Illuminate\\Support\\HtmlString\>\>\.$#'
 			identifier: offsetAssign.dimType
 			count: 1
@@ -557,12 +389,6 @@ parameters:
 			identifier: return.type
 			count: 1
 			path: app/Filament/Client/Pages/ServerStatus.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Service\:\:\$auto_renew\.$#'
-			identifier: property.notFound
-			count: 3
-			path: app/Filament/Client/Resources/Domains/DomainResource.php
 
 		-
 			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\<Illuminate\\Database\\Eloquent\\Model\>\:\:clientVisible\(\)\.$#'
@@ -607,12 +433,6 @@ parameters:
 			path: app/Filament/Client/Resources/Services/ServiceResource.php
 
 		-
-			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Filament/Client/Resources/Services/ServiceResource.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\Service\:\:\$autoRenew\.$#'
 			identifier: property.notFound
 			count: 2
@@ -635,30 +455,6 @@ parameters:
 			identifier: nullsafe.neverNull
 			count: 1
 			path: app/Filament/Clusters/Reports/Pages/DomainsReport.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>nameservers" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 2
-			path: app/Filament/Clusters/Reports/Pages/DomainsReport.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>registered_at" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 2
-			path: app/Filament/Clusters/Reports/Pages/DomainsReport.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>registrar_id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Filament/Clusters/Reports/Pages/DomainsReport.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Service\:\:\$payments_sum_amount_cents\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Filament/Clusters/Reports/Pages/ServicesReport.php
 
 		-
 			message: '#^Call to an undefined static method App\\Filament\\Clusters\\Reports\\ReportCard\:\:canAccess\(\)\.$#'
@@ -697,12 +493,6 @@ parameters:
 			path: app/Filament/Clusters/Reports/ReportsCluster.php
 
 		-
-			message: '#^Method App\\Filament\\Clusters\\Reports\\ReportsCluster\:\:cards\(\) should return Illuminate\\Support\\Collection\<string, Illuminate\\Support\\Collection\<int, array\{label\: string, description\: string, icon\: mixed, url\: string\}\>\> but returns Illuminate\\Support\\Collection\<\(int\|string\), Illuminate\\Support\\Collection\<int, array\{group\: mixed, label\: mixed, description\: string, icon\: mixed, url\: mixed\}\>\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Filament/Clusters/Reports/ReportsCluster.php
-
-		-
 			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<\(int\|string\),Illuminate\\Support\\Collection\<int, array\<string, mixed\>\>\>\:\:sortBy\(\) contains unresolvable type\.$#'
 			identifier: argument.unresolvableType
 			count: 1
@@ -725,12 +515,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: app/Filament/Clusters/Reports/ServiceReportPage.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>email" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Filament/Clusters/Settings/Pages/MailSettings.php
 
 		-
 			message: '#^Match expression does not handle remaining value\: string$#'
@@ -781,12 +565,6 @@ parameters:
 			path: app/Filament/Clusters/Settings/SettingsCluster.php
 
 		-
-			message: '#^Method App\\Filament\\Clusters\\Settings\\SettingsCluster\:\:cards\(\) should return Illuminate\\Support\\Collection\<string, Illuminate\\Support\\Collection\<int, array\{label\: string, description\: string, icon\: mixed, url\: string\}\>\> but returns Illuminate\\Support\\Collection\<\(int\|string\), Illuminate\\Support\\Collection\<int, array\{group\: mixed, label\: mixed, description\: string, icon\: mixed, url\: mixed\}\>\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Filament/Clusters/Settings/SettingsCluster.php
-
-		-
 			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<\(int\|string\),Illuminate\\Support\\Collection\<int, array\<string, mixed\>\>\>\:\:sortBy\(\) contains unresolvable type\.$#'
 			identifier: argument.unresolvableType
 			count: 1
@@ -797,12 +575,6 @@ parameters:
 			identifier: argument.unresolvableType
 			count: 1
 			path: app/Filament/Clusters/Settings/SettingsCluster.php
-
-		-
-			message: '#^Access to an undefined property App\\Filament\\Clusters\\Settings\\SettingsFormPage\:\:\$form\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Filament/Clusters/Settings/SettingsFormPage.php
 
 		-
 			message: '#^Parameter \#1 \$array \(array\{0\: Filament\\Actions\\Action, 1\?\: Filament\\Actions\\Action\}\) of array_values is already a list, call has no effect\.$#'
@@ -859,35 +631,16 @@ parameters:
 			path: app/Filament/Pages/Dashboard.php
 
 		-
-			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Filament/Pages/Dashboard.php
-
-		-
-			message: '#^Access to an undefined property App\\Filament\\Pages\\EditEmailTemplate\:\:\$form\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Filament/Pages/EditEmailTemplate.php
-
-		-
 			message: '#^Parameter \#1 \$boolean of function abort_unless expects bool, App\\Enums\\MailTemplate\|null given\.$#'
 			identifier: argument.type
 			count: 1
 			path: app/Filament/Pages/EditEmailTemplate.php
-
 
 		-
 			message: '#^Parameter \#1 \$items of method Illuminate\\Support\\Collection\<int,\(array\|string\)\>\:\:merge\(\) expects Illuminate\\Contracts\\Support\\Arrayable\<int, \(array\|string\)\>\|iterable\<int, \(array\|string\)\>, Illuminate\\Support\\Collection\<string, \(array\|string\)\> given\.$#'
 			identifier: argument.type
 			count: 1
 			path: app/Filament/Pages/Plugins.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Filament/Resources/ActivityLogs/Tables/ActivityLogsTable.php
 
 		-
 			message: '#^Using nullsafe method call on non\-nullable type Carbon\\CarbonImmutable\. Use \-\> instead\.$#'
@@ -906,18 +659,6 @@ parameters:
 			identifier: larastan.noModelMake
 			count: 1
 			path: app/Filament/Resources/ClientMessages/Schemas/ClientMessageForm.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\ClientMessage\:\:\$failed_count\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Filament/Resources/ClientMessages/Tables/ClientMessagesTable.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\ClientMessage\:\:\$sent_count\.$#'
-			identifier: property.notFound
-			count: 3
-			path: app/Filament/Resources/ClientMessages/Tables/ClientMessagesTable.php
 
 		-
 			message: '#^Method App\\Filament\\Resources\\Clients\\ClientResource\:\:getGlobalSearchResultDetails\(\) should return array\<string, string\> but returns array\<int, string\>\.$#'
@@ -986,48 +727,6 @@ parameters:
 			path: app/Filament/Resources/Clients/RelationManagers/SignInsRelationManager.php
 
 		-
-			message: '#^Using nullsafe property access "\?\-\>id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Filament/Resources/Clients/RelationManagers/SignInsRelationManager.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Client\:\:\$terms_accepted_at\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Filament/Resources/Clients/Schemas/ClientForm.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Client\:\:\$terms_version\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Filament/Resources/Clients/Schemas/ClientForm.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Currency\:\:\$code\.$#'
-			identifier: property.notFound
-			count: 3
-			path: app/Filament/Resources/Currencies/CurrencyResource.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Currency\:\:\$code\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Filament/Resources/Currencies/Pages/ManageCurrencies.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>file_name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Filament/Resources/Downloads/DownloadResource.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>size" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Filament/Resources/Downloads/DownloadResource.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$number\.$#'
 			identifier: property.notFound
 			count: 1
@@ -1082,40 +781,10 @@ parameters:
 			path: app/Filament/Resources/ModuleLogs/Pages/ListModuleLogs.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\Service\:\:\$payments_exists\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Filament/Resources/Orders/RelationManagers/ItemsRelationManager.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Order\:\:\$terms_version\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Filament/Resources/Orders/Schemas/OrderInfolist.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>prices" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Filament/Resources/Products/Schemas/ProductForm.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>slug" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Filament/Resources/Products/Schemas/ProductForm.php
-
-		-
 			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\:\:open\(\)\.$#'
 			identifier: method.notFound
 			count: 1
 			path: app/Filament/Resources/Quotes/Pages/ListQuotes.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>locale" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Filament/Resources/Quotes/QuoteResource.php
 
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
@@ -1358,18 +1027,6 @@ parameters:
 			path: app/Filament/Resources/Tlds/TldResource.php
 
 		-
-			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Filament/Resources/Tlds/TldResource.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Filament/Resources/UpgradeRequests/Tables/UpgradeRequestsTable.php
-
-		-
 			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: non\-falsy\-string, Closure\(App\\Models\\Passkey\)\: non\-falsy\-string given\.$#'
 			identifier: argument.type
 			count: 1
@@ -1402,12 +1059,6 @@ parameters:
 		-
 			message: '#^Parameter \#1 \$query of method App\\Http\\Controllers\\Api\\ApiController\:\:filter\(\) expects Illuminate\\Database\\Eloquent\\Builder\<Illuminate\\Database\\Eloquent\\Model\>, Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\Client\> given\.$#'
 			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/Api/ClientController.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>custom_fields" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
 			count: 1
 			path: app/Http/Controllers/Api/ClientController.php
 
@@ -1562,12 +1213,6 @@ parameters:
 			path: app/Invoices/GenerateInvoices.php
 
 		-
-			message: '#^Using nullsafe property access "\?\-\>label" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Invoices/NoticeLedger.php
-
-		-
 			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\:\:unpaid\(\)\.$#'
 			identifier: method.notFound
 			count: 1
@@ -1576,12 +1221,6 @@ parameters:
 		-
 			message: '#^Match expression does not handle remaining value\: string$#'
 			identifier: match.unhandled
-			count: 1
-			path: app/Livewire/HostingUsage.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>addresses" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
 			count: 1
 			path: app/Livewire/HostingUsage.php
 
@@ -1614,24 +1253,6 @@ parameters:
 			identifier: larastan.noModelMake
 			count: 1
 			path: app/Mail/RenewalReminderMail.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Models/ActivityLog.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Tld\:\:\$tld\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Models/Coupon.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Currency\:\:\$code\.$#'
-			identifier: property.notFound
-			count: 5
-			path: app/Models/Currency.php
 
 		-
 			message: '#^Parameter \#1 \$array \(list\<int\>\) of array_values is already a list, call has no effect\.$#'
@@ -1742,24 +1363,6 @@ parameters:
 			path: app/Models/Quote.php
 
 		-
-			message: '#^Using nullsafe property access "\?\-\>client_visible" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Models/Service.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Models/Ticket.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 3
-			path: app/Models/TicketMessage.php
-
-		-
 			message: '#^Offset non\-empty\-string on string\|null on left side of \?\? does not exist\.$#'
 			identifier: nullCoalesce.offset
 			count: 1
@@ -1826,18 +1429,6 @@ parameters:
 			path: app/Models/Tld.php
 
 		-
-			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Monitoring/ServerMonitoring.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>status" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 2
-			path: app/Monitoring/ServerMonitoring.php
-
-		-
 			message: '#^Using nullsafe method call on non\-nullable type Carbon\\CarbonImmutable\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
@@ -1848,18 +1439,6 @@ parameters:
 			identifier: nullCoalesce.expr
 			count: 1
 			path: app/Providers/AppServiceProvider.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>panel_notifications" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Providers/Filament/AdminPanelProvider.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>panel_notifications" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Providers/Filament/ClientPanelProvider.php
 
 		-
 			message: '#^Parameter \#1 \$subscription of method App\\Push\\WebPush\:\:send\(\) expects App\\Models\\PushSubscription, Illuminate\\Database\\Eloquent\\Model given\.$#'
@@ -1878,18 +1457,6 @@ parameters:
 			identifier: notIdentical.alwaysTrue
 			count: 1
 			path: app/Reports/ClientHealth.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Tld\:\:\$tld\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Reports/IncomeForecast.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>tld" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Reports/IncomeForecast.php
 
 		-
 			message: '#^Method App\\Reports\\IncomeReport\:\:byProduct\(\) should return Illuminate\\Support\\Collection\<int, array\{product\: string, type\: string, count\: int, cents\: int\}\> but returns Illuminate\\Support\\Collection\<int, array\{product\: mixed, type\: string, count\: \(float\|int\), cents\: \(float\|int\)\}\>\.$#'
@@ -1924,18 +1491,6 @@ parameters:
 		-
 			message: '#^Ternary operator condition is always true\.$#'
 			identifier: ternary.alwaysTrue
-			count: 1
-			path: app/Reports/SalesOpportunities.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>expires_at" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Reports/SalesOpportunities.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>grace_days" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
 			count: 1
 			path: app/Reports/SalesOpportunities.php
 
@@ -1982,18 +1537,6 @@ parameters:
 			path: app/Support/ClientMenu.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\Currency\:\:\$code\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Support/Currencies.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>rate" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Support/Currencies.php
-
-		-
 			message: '#^Parameter \#1 \$array \(list\<array\{widget\: string, column\: int, visible\: bool\}\>\) of array_values is already a list, call has no effect\.$#'
 			identifier: arrayValues.list
 			count: 1
@@ -2004,30 +1547,6 @@ parameters:
 			identifier: argument.unresolvableType
 			count: 1
 			path: app/Support/DashboardLayout.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>expires_at" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Support/Demo.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Tld\:\:\$tld\.$#'
-			identifier: property.notFound
-			count: 4
-			path: app/Support/DomainSearch.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Currency\:\:\$code\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Support/ExchangeRates.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>journal_mode" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Support/Health/SystemHealth.php
 
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$path\.$#'
@@ -2044,12 +1563,6 @@ parameters:
 		-
 			message: '#^Call to an undefined method Illuminate\\Support\\Collection\<int, App\\Models\\Product\>\:\:load\(\)\.$#'
 			identifier: method.notFound
-			count: 1
-			path: app/Support/OrderCatalogue.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>slug" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
 			count: 1
 			path: app/Support/OrderCatalogue.php
 
@@ -2084,22 +1597,10 @@ parameters:
 			path: app/Support/SetupGuide.php
 
 		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,array\<string, mixed\>\>\:\:map\(\) contains unresolvable type\.$#'
-			identifier: argument.unresolvableType
-			count: 1
-			path: app/Support/SetupGuide.php
-
-		-
 			message: '#^Method App\\Support\\StatusPage\:\:servers\(\) should return Illuminate\\Support\\Collection\<int, array\{name\: string, status\: App\\Monitoring\\MonitorStatus, since\: Carbon\\CarbonImmutable\|null, uptime\: array\{''30d''\: array\<string, mixed\>, ''24h''\: array\<string, mixed\>\}\}\> but returns Illuminate\\Support\\Collection\<int, array\{name\: string, status\: App\\Monitoring\\MonitorStatus, since\: Carbon\\CarbonImmutable\|null, uptime\: array\{''30d''\: array\{dots\: list\<array\{label\: string, status\: App\\Monitoring\\MonitorStatus\|null, uptime\: float\|null\}\>, uptime\: float\|null\}, ''24h''\: array\{dots\: list\<array\{label\: string, status\: App\\Monitoring\\MonitorStatus\|null, uptime\: float\|null\}\>, uptime\: float\|null\}\}\}\>\.$#'
 			identifier: return.type
 			count: 1
 			path: app/Support/StatusPage.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Tld\:\:\$tld\.$#'
-			identifier: property.notFound
-			count: 3
-			path: app/Support/TldLookup.php
 
 		-
 			message: '#^Match arm comparison between ''beta'' and ''alpha'' is always false\.$#'
@@ -2114,70 +1615,10 @@ parameters:
 			path: app/Support/Version.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\Tld\:\:\$renew_1y_cents\.$#'
-			identifier: property.notFound
-			count: 1
-			path: database/seeders/DemoSeeder.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>renew_1y_cents" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: database/seeders/DemoSeeder.php
-
-		-
-			message: '#^Access to an undefined property Plugins\\BetterStack\\BetterStackSettings\:\:\$form\.$#'
-			identifier: property.notFound
-			count: 1
-			path: plugins/BetterStack/BetterStackSettings.php
-
-		-
-			message: '#^Access to an undefined property Plugins\\Blacklists\\BlacklistListing\:\:\$ip\.$#'
-			identifier: property.notFound
-			count: 2
-			path: plugins/Blacklists/BlacklistCheck.php
-
-		-
-			message: '#^Access to an undefined property Plugins\\Blacklists\\BlacklistListing\:\:\$server_id\.$#'
-			identifier: property.notFound
-			count: 2
-			path: plugins/Blacklists/BlacklistCheck.php
-
-		-
-			message: '#^Access to an undefined property Plugins\\Blacklists\\BlacklistListing\:\:\$zone\.$#'
-			identifier: property.notFound
-			count: 2
-			path: plugins/Blacklists/BlacklistCheck.php
-
-		-
 			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
 			path: plugins/Blacklists/BlacklistCheck.php
-
-		-
-			message: '#^Access to an undefined property Plugins\\Blacklists\\BlacklistListing\:\:\$ip\.$#'
-			identifier: property.notFound
-			count: 1
-			path: plugins/Blacklists/BlacklistsSettings.php
-
-		-
-			message: '#^Access to an undefined property Plugins\\Blacklists\\BlacklistListing\:\:\$listed_at\.$#'
-			identifier: property.notFound
-			count: 1
-			path: plugins/Blacklists/BlacklistsSettings.php
-
-		-
-			message: '#^Access to an undefined property Plugins\\Blacklists\\BlacklistListing\:\:\$zone\.$#'
-			identifier: property.notFound
-			count: 1
-			path: plugins/Blacklists/BlacklistsSettings.php
-
-		-
-			message: '#^Access to an undefined property Plugins\\Claude\\ClaudeSettings\:\:\$form\.$#'
-			identifier: property.notFound
-			count: 1
-			path: plugins/Claude/ClaudeSettings.php
 
 		-
 			message: '#^Method Plugins\\Demo\\DemoPlugin\:\:monitors\(\) should return array\<string, App\\Monitoring\\Monitor\> but returns array\<int, App\\Monitoring\\Monitor\>\.$#'
@@ -2198,88 +1639,16 @@ parameters:
 			path: plugins/Demo/DemoRegistrar.php
 
 		-
-			message: '#^Access to an undefined property Plugins\\GoGetSsl\\GoGetSslSettings\:\:\$form\.$#'
-			identifier: property.notFound
-			count: 1
-			path: plugins/GoGetSsl/GoGetSslSettings.php
-
-		-
 			message: '#^Parameter \#1 \$array \(list\<string\>\) of array_values is already a list, call has no effect\.$#'
 			identifier: arrayValues.list
 			count: 1
 			path: plugins/Hestia/HestiaClient.php
 
 		-
-			message: '#^Access to an undefined property Plugins\\HetrixTools\\HetrixToolsSettings\:\:\$form\.$#'
-			identifier: property.notFound
-			count: 1
-			path: plugins/HetrixTools/HetrixToolsSettings.php
-
-		-
-			message: '#^Called ''env'' outside of the config directory which returns null when the config is cached, use ''config''\.$#'
-			identifier: larastan.noEnvCallsOutsideOfConfig
-			count: 1
-			path: plugins/Kimi/config.php
-
-		-
-			message: '#^Called ''env'' outside of the config directory which returns null when the config is cached, use ''config''\.$#'
-			identifier: larastan.noEnvCallsOutsideOfConfig
-			count: 1
-			path: plugins/Ollama/config.php
-
-		-
 			message: '#^Called ''env'' outside of the config directory which returns null when the config is cached, use ''config''\.$#'
 			identifier: larastan.noEnvCallsOutsideOfConfig
 			count: 1
 			path: plugins/OpenAi/config.php
-
-		-
-			message: '#^Access to an undefined property Plugins\\PayPal\\PayPalOrder\:\:\$invoice_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: plugins/PayPal/PayPalController.php
-
-		-
-			message: '#^Access to an undefined property Plugins\\PayPal\\PayPalOrder\:\:\$status\.$#'
-			identifier: property.notFound
-			count: 1
-			path: plugins/PayPal/PayPalController.php
-
-		-
-			message: '#^Access to an undefined property Plugins\\PayPal\\PayPalOrder\:\:\$amount_cents\.$#'
-			identifier: property.notFound
-			count: 5
-			path: plugins/PayPal/PayPalPayments.php
-
-		-
-			message: '#^Access to an undefined property Plugins\\PayPal\\PayPalOrder\:\:\$capture_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: plugins/PayPal/PayPalPayments.php
-
-		-
-			message: '#^Access to an undefined property Plugins\\PayPal\\PayPalOrder\:\:\$currency\.$#'
-			identifier: property.notFound
-			count: 3
-			path: plugins/PayPal/PayPalPayments.php
-
-		-
-			message: '#^Access to an undefined property Plugins\\PayPal\\PayPalOrder\:\:\$invoice_id\.$#'
-			identifier: property.notFound
-			count: 3
-			path: plugins/PayPal/PayPalPayments.php
-
-		-
-			message: '#^Access to an undefined property Plugins\\PayPal\\PayPalOrder\:\:\$order_id\.$#'
-			identifier: property.notFound
-			count: 6
-			path: plugins/PayPal/PayPalPayments.php
-
-		-
-			message: '#^Access to an undefined property Plugins\\PayPal\\PayPalOrder\:\:\$status\.$#'
-			identifier: property.notFound
-			count: 1
-			path: plugins/PayPal/PayPalPayments.php
 
 		-
 			message: '#^Using nullsafe property access "\?\-\>number" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
@@ -2312,88 +1681,10 @@ parameters:
 			path: plugins/Proxmox/ProxmoxProvisioner.php
 
 		-
-			message: '#^Access to an undefined property Plugins\\SiteChecks\\SiteCheck\:\:\$dns_status\.$#'
-			identifier: property.notFound
-			count: 2
-			path: plugins/SiteChecks/SiteCheck.php
-
-		-
-			message: '#^Access to an undefined property Plugins\\SiteChecks\\SiteCheck\:\:\$ssl_status\.$#'
-			identifier: property.notFound
-			count: 2
-			path: plugins/SiteChecks/SiteCheck.php
-
-		-
-			message: '#^Access to an undefined property Plugins\\SiteChecks\\SiteCheck\:\:\$alerted\.$#'
-			identifier: property.notFound
-			count: 1
-			path: plugins/SiteChecks/SiteCheckRunner.php
-
-		-
-			message: '#^Access to an undefined property Plugins\\SiteChecks\\SiteCheck\:\:\$domain\.$#'
-			identifier: property.notFound
-			count: 1
-			path: plugins/SiteChecks/SiteCheckRunner.php
-
-		-
-			message: '#^Access to an undefined property Plugins\\SiteChecks\\SiteCheck\:\:\$ssl_valid_to\.$#'
-			identifier: property.notFound
-			count: 2
-			path: plugins/SiteChecks/SiteCheckRunner.php
-
-		-
-			message: '#^Access to an undefined property Plugins\\SiteChecks\\SiteCheck\:\:\$dns_status\.$#'
-			identifier: property.notFound
-			count: 2
-			path: plugins/SiteChecks/SiteChecksPage.php
-
-		-
-			message: '#^Access to an undefined property Plugins\\SiteChecks\\SiteCheck\:\:\$domain\.$#'
-			identifier: property.notFound
-			count: 1
-			path: plugins/SiteChecks/SiteChecksPage.php
-
-		-
-			message: '#^Access to an undefined property Plugins\\SiteChecks\\SiteCheck\:\:\$service_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: plugins/SiteChecks/SiteChecksPage.php
-
-		-
-			message: '#^Access to an undefined property Plugins\\SiteChecks\\SiteCheck\:\:\$ssl_error\.$#'
-			identifier: property.notFound
-			count: 1
-			path: plugins/SiteChecks/SiteChecksPage.php
-
-		-
-			message: '#^Access to an undefined property Plugins\\SiteChecks\\SiteCheck\:\:\$ssl_issuer\.$#'
-			identifier: property.notFound
-			count: 1
-			path: plugins/SiteChecks/SiteChecksPage.php
-
-		-
-			message: '#^Access to an undefined property Plugins\\SiteChecks\\SiteCheck\:\:\$ssl_status\.$#'
-			identifier: property.notFound
-			count: 1
-			path: plugins/SiteChecks/SiteChecksPage.php
-
-		-
-			message: '#^Access to an undefined property Plugins\\SiteChecks\\SiteCheck\:\:\$ssl_valid_to\.$#'
-			identifier: property.notFound
-			count: 1
-			path: plugins/SiteChecks/SiteChecksPage.php
-
-		-
 			message: '#^Using nullsafe property access "\?\-\>number" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
 			path: plugins/Stripe/StripeCheckouts.php
-
-		-
-			message: '#^Access to an undefined property Plugins\\Telegram\\TelegramSettings\:\:\$form\.$#'
-			identifier: property.notFound
-			count: 1
-			path: plugins/Telegram/TelegramSettings.php
 
 		-
 			message: '#^Call to an undefined method DirectoryTree\\ImapEngine\\Connection\\ImapQueryBuilder\:\:withHeaders\(\)\.$#'
@@ -2402,286 +1693,16 @@ parameters:
 			path: plugins/TicketMail/FetchTicketMail.php
 
 		-
-			message: '#^Access to an undefined property Plugins\\TicketMail\\TicketMailSettings\:\:\$form\.$#'
-			identifier: property.notFound
-			count: 1
-			path: plugins/TicketMail/TicketMailSettings.php
-
-		-
 			message: '#^Call to an undefined method DirectoryTree\\ImapEngine\\Connection\\ImapQueryBuilder\:\:count\(\)\.$#'
 			identifier: method.notFound
 			count: 1
 			path: plugins/TicketMail/TicketMailSettings.php
 
 		-
-			message: '#^Access to an undefined property Plugins\\UptimeKuma\\UptimeKumaSettings\:\:\$form\.$#'
-			identifier: property.notFound
-			count: 1
-			path: plugins/UptimeKuma/UptimeKumaSettings.php
-
-		-
-			message: '#^Access to an undefined property Plugins\\UptimeRobot\\UptimeRobotSettings\:\:\$form\.$#'
-			identifier: property.notFound
-			count: 1
-			path: plugins/UptimeRobot/UptimeRobotSettings.php
-
-		-
-			message: '#^Access to an undefined property Plugins\\Vies\\ViesCheck\:\:\$address\.$#'
-			identifier: property.notFound
-			count: 1
-			path: plugins/Vies/CheckAction.php
-
-		-
-			message: '#^Access to an undefined property Plugins\\Vies\\ViesCheck\:\:\$country_code\.$#'
-			identifier: property.notFound
-			count: 2
-			path: plugins/Vies/CheckAction.php
-
-		-
-			message: '#^Access to an undefined property Plugins\\Vies\\ViesCheck\:\:\$name\.$#'
-			identifier: property.notFound
-			count: 2
-			path: plugins/Vies/CheckAction.php
-
-		-
-			message: '#^Access to an undefined property Plugins\\Vies\\ViesCheck\:\:\$request_identifier\.$#'
-			identifier: property.notFound
-			count: 1
-			path: plugins/Vies/CheckAction.php
-
-		-
-			message: '#^Access to an undefined property Plugins\\Vies\\ViesCheck\:\:\$valid\.$#'
-			identifier: property.notFound
-			count: 1
-			path: plugins/Vies/CheckAction.php
-
-		-
-			message: '#^Access to an undefined property Plugins\\Vies\\ViesCheck\:\:\$vat_number\.$#'
-			identifier: property.notFound
-			count: 2
-			path: plugins/Vies/CheckAction.php
-
-		-
-			message: '#^Access to an undefined property Plugins\\Vies\\ViesCheck\:\:\$request_identifier\.$#'
-			identifier: property.notFound
-			count: 1
-			path: plugins/Vies/Vies.php
-
-		-
-			message: '#^Access to an undefined property Plugins\\Vies\\ViesCheck\:\:\$valid\.$#'
-			identifier: property.notFound
-			count: 2
-			path: plugins/Vies/Vies.php
-
-		-
-			message: '#^Access to an undefined property Plugins\\Vies\\ViesCheck\:\:\$country_code\.$#'
-			identifier: property.notFound
-			count: 2
-			path: plugins/Vies/ViesSettings.php
-
-		-
-			message: '#^Access to an undefined property Plugins\\Vies\\ViesCheck\:\:\$name\.$#'
-			identifier: property.notFound
-			count: 1
-			path: plugins/Vies/ViesSettings.php
-
-		-
-			message: '#^Access to an undefined property Plugins\\Vies\\ViesCheck\:\:\$request_identifier\.$#'
-			identifier: property.notFound
-			count: 1
-			path: plugins/Vies/ViesSettings.php
-
-		-
-			message: '#^Access to an undefined property Plugins\\Vies\\ViesCheck\:\:\$valid\.$#'
-			identifier: property.notFound
-			count: 1
-			path: plugins/Vies/ViesSettings.php
-
-		-
-			message: '#^Access to an undefined property Plugins\\Vies\\ViesCheck\:\:\$vat_number\.$#'
-			identifier: property.notFound
-			count: 2
-			path: plugins/Vies/ViesSettings.php
-
-		-
 			message: '#^Parameter \#1 \$array \(list\<string\>\) of array_values is already a list, call has no effect\.$#'
 			identifier: arrayValues.list
 			count: 1
 			path: plugins/Webhooks/WebhookAddress.php
-
-		-
-			message: '#^Access to an undefined property Plugins\\Webhooks\\WebhookDelivery\:\:\$attempts\.$#'
-			identifier: property.notFound
-			count: 1
-			path: plugins/Webhooks/WebhookDeliveriesPage.php
-
-		-
-			message: '#^Access to an undefined property Plugins\\Webhooks\\WebhookDelivery\:\:\$error\.$#'
-			identifier: property.notFound
-			count: 2
-			path: plugins/Webhooks/WebhookDeliveriesPage.php
-
-		-
-			message: '#^Access to an undefined property Plugins\\Webhooks\\WebhookDelivery\:\:\$event\.$#'
-			identifier: property.notFound
-			count: 2
-			path: plugins/Webhooks/WebhookDeliveriesPage.php
-
-		-
-			message: '#^Access to an undefined property Plugins\\Webhooks\\WebhookDelivery\:\:\$next_attempt_at\.$#'
-			identifier: property.notFound
-			count: 1
-			path: plugins/Webhooks/WebhookDeliveriesPage.php
-
-		-
-			message: '#^Access to an undefined property Plugins\\Webhooks\\WebhookDelivery\:\:\$payload\.$#'
-			identifier: property.notFound
-			count: 2
-			path: plugins/Webhooks/WebhookDeliveriesPage.php
-
-		-
-			message: '#^Access to an undefined property Plugins\\Webhooks\\WebhookDelivery\:\:\$response_body\.$#'
-			identifier: property.notFound
-			count: 2
-			path: plugins/Webhooks/WebhookDeliveriesPage.php
-
-		-
-			message: '#^Access to an undefined property Plugins\\Webhooks\\WebhookDelivery\:\:\$response_code\.$#'
-			identifier: property.notFound
-			count: 3
-			path: plugins/Webhooks/WebhookDeliveriesPage.php
-
-		-
-			message: '#^Access to an undefined property Plugins\\Webhooks\\WebhookDelivery\:\:\$status\.$#'
-			identifier: property.notFound
-			count: 4
-			path: plugins/Webhooks/WebhookDeliveriesPage.php
-
-		-
-			message: '#^Access to an undefined property Plugins\\Webhooks\\WebhookDelivery\:\:\$uuid\.$#'
-			identifier: property.notFound
-			count: 1
-			path: plugins/Webhooks/WebhookDeliveriesPage.php
-
-		-
-			message: '#^Access to an undefined property Plugins\\Webhooks\\WebhookEndpoint\:\:\$active\.$#'
-			identifier: property.notFound
-			count: 1
-			path: plugins/Webhooks/WebhookDeliveriesPage.php
-
-		-
-			message: '#^Access to an undefined property Plugins\\Webhooks\\WebhookDelivery\:\:\$attempts\.$#'
-			identifier: property.notFound
-			count: 1
-			path: plugins/Webhooks/WebhookSender.php
-
-		-
-			message: '#^Access to an undefined property Plugins\\Webhooks\\WebhookDelivery\:\:\$event\.$#'
-			identifier: property.notFound
-			count: 3
-			path: plugins/Webhooks/WebhookSender.php
-
-		-
-			message: '#^Access to an undefined property Plugins\\Webhooks\\WebhookDelivery\:\:\$payload\.$#'
-			identifier: property.notFound
-			count: 1
-			path: plugins/Webhooks/WebhookSender.php
-
-		-
-			message: '#^Access to an undefined property Plugins\\Webhooks\\WebhookDelivery\:\:\$uuid\.$#'
-			identifier: property.notFound
-			count: 1
-			path: plugins/Webhooks/WebhookSender.php
-
-		-
-			message: '#^Access to an undefined property Plugins\\Webhooks\\WebhookEndpoint\:\:\$active\.$#'
-			identifier: property.notFound
-			count: 1
-			path: plugins/Webhooks/WebhookSender.php
-
-		-
-			message: '#^Access to an undefined property Plugins\\Webhooks\\WebhookEndpoint\:\:\$alerted_at\.$#'
-			identifier: property.notFound
-			count: 1
-			path: plugins/Webhooks/WebhookSender.php
-
-		-
-			message: '#^Access to an undefined property Plugins\\Webhooks\\WebhookEndpoint\:\:\$failures\.$#'
-			identifier: property.notFound
-			count: 2
-			path: plugins/Webhooks/WebhookSender.php
-
-		-
-			message: '#^Access to an undefined property Plugins\\Webhooks\\WebhookEndpoint\:\:\$name\.$#'
-			identifier: property.notFound
-			count: 3
-			path: plugins/Webhooks/WebhookSender.php
-
-		-
-			message: '#^Access to an undefined property Plugins\\Webhooks\\WebhookEndpoint\:\:\$secret\.$#'
-			identifier: property.notFound
-			count: 2
-			path: plugins/Webhooks/WebhookSender.php
-
-		-
-			message: '#^Access to an undefined property Plugins\\Webhooks\\WebhookEndpoint\:\:\$url\.$#'
-			identifier: property.notFound
-			count: 3
-			path: plugins/Webhooks/WebhookSender.php
-
-		-
-			message: '#^Access to an undefined property Plugins\\Webhooks\\WebhookDelivery\:\:\$error\.$#'
-			identifier: property.notFound
-			count: 1
-			path: plugins/Webhooks/WebhooksPage.php
-
-		-
-			message: '#^Access to an undefined property Plugins\\Webhooks\\WebhookDelivery\:\:\$response_code\.$#'
-			identifier: property.notFound
-			count: 1
-			path: plugins/Webhooks/WebhooksPage.php
-
-		-
-			message: '#^Access to an undefined property Plugins\\Webhooks\\WebhookDelivery\:\:\$status\.$#'
-			identifier: property.notFound
-			count: 1
-			path: plugins/Webhooks/WebhooksPage.php
-
-		-
-			message: '#^Access to an undefined property Plugins\\Webhooks\\WebhookEndpoint\:\:\$active\.$#'
-			identifier: property.notFound
-			count: 2
-			path: plugins/Webhooks/WebhooksPage.php
-
-		-
-			message: '#^Access to an undefined property Plugins\\Webhooks\\WebhookEndpoint\:\:\$failures\.$#'
-			identifier: property.notFound
-			count: 3
-			path: plugins/Webhooks/WebhooksPage.php
-
-		-
-			message: '#^Access to an undefined property Plugins\\Webhooks\\WebhookEndpoint\:\:\$last_failure_at\.$#'
-			identifier: property.notFound
-			count: 1
-			path: plugins/Webhooks/WebhooksPage.php
-
-		-
-			message: '#^Access to an undefined property Plugins\\Webhooks\\WebhookEndpoint\:\:\$last_success_at\.$#'
-			identifier: property.notFound
-			count: 3
-			path: plugins/Webhooks/WebhooksPage.php
-
-		-
-			message: '#^Access to an undefined property Plugins\\Webhooks\\WebhookEndpoint\:\:\$name\.$#'
-			identifier: property.notFound
-			count: 2
-			path: plugins/Webhooks/WebhooksPage.php
-
-		-
-			message: '#^Access to an undefined property Plugins\\Webhooks\\WebhookEndpoint\:\:\$url\.$#'
-			identifier: property.notFound
-			count: 2
-			path: plugins/Webhooks/WebhooksPage.php
 
 		-
 			message: '#^Called ''env'' outside of the config directory which returns null when the config is cached, use ''config''\.$#'

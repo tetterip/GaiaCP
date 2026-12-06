@@ -180,7 +180,7 @@ class CertificateActions
         return Select::make('method')
             ->label('Validation')
             ->options(collect(CertificateLifecycle::METHODS)->mapWithKeys(fn (string $method) => [$method => CertificateLifecycle::methodLabel($method)])->all())
-            ->default(fn (Service $record) => $record->certificateDetails?->dcv_method ?? app(CertificateHosting::class)->method($record, CertificateLifecycle::METHODS) ?? 'dns')
+            ->default(fn (Service $record) => $record->certificateDetails->dcv_method ?? app(CertificateHosting::class)->method($record, CertificateLifecycle::METHODS) ?? 'dns')
             ->helperText(fn (Service $record) => ($hosting = app(CertificateHosting::class)->find($record))
                 ? __('The domain is the client\'s hosting account :domain: GaiaCP validates with a file (cPanel) or a DNS record (Plesk) there and installs the certificate once it is issued.', ['domain' => $hosting[0]->domain])
                 : null)

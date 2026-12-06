@@ -12,6 +12,8 @@ use Illuminate\Database\Eloquent\Model;
 /**
  * A currency clients can be billed in (Settings → Currencies). `rate` is how many of it one unit of the base
  * currency (gaiacp.currency) buys; the base currency's is always 1.
+ *
+ * @property string $code
  */
 #[Fillable(['code', 'prefix', 'suffix', 'format', 'rate'])]
 class Currency extends Model

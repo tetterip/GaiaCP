@@ -15,6 +15,10 @@ Every release of GaiaCP, newest first. The version number is in the `VERSION` fi
   installer already set them.
 - Larger installs: indexes for finding a service by its domain or username and the activity log by date, and the
   daily domain sync, renewal reminders, expiry alerts and auto-suspension read their rows in batches.
+- Clean-up before 1.0: the redirects from the admin addresses of before October 2026 (`/admin/products`,
+  `/admin/servers`, `/admin/registrars`, `/admin/email-templates`, `/admin/system-health`, `/admin/settings/billing`)
+  are gone; the list of commands moved from `CLAUDE.md` to `docs/commands.md`; the static analysis baseline went from
+  455 hidden errors to 292.
 - System health points out super admins who sign in without two-factor authentication (a warning on a live site).
 - **Safer affiliate program and one-click logins:** a referred client who signs up from an address the affiliate
   signed in from (last 180 days) has their commissions held until an admin adds them to the credit or cancels them
@@ -32,6 +36,8 @@ Every release of GaiaCP, newest first. The version number is in the `VERSION` fi
   (Plesk) or reseller package (DirectAdmin) you pick, with a WHM privilege list (ACL) on cPanel. Suspending a reseller
   suspends all of its accounts and terminating it deletes them; Log in opens WHM or the reseller's panel. Upgrades and
   downgrades move only between reseller products. Not yet tried on real servers.
+- Plugin API: `App\Actions\RecordInvoicePayment` has `amountDue()`, `payable()` and `mismatch()`, the checks every
+  payment plugin wrote for itself; Stripe, PayPal, Nexi XPay and Mastercard Gateway use them.
 - Plugin API: new optional `App\Provisioning\ProvisionsResellers` for server panels that can make reseller accounts.
 - **Product images:** upload your own picture for a product (its Order page section, Image). It shows at the top of its
   order card, its card on the public home page and its group's page, and on its own page, in place of the icon.

@@ -113,7 +113,7 @@ class AdminPanelProvider extends PanelProvider
                 NavigationGroup::make()->label(fn (): string => __('System'))->collapsible(false),
             ])
             // The bell after New order (App\Notifications\AdminAlerts), for admins who keep it on in their profile
-            ->databaseNotifications(fn (): bool => (bool) (filament()->auth()->user()?->panel_notifications ?? true), livewireComponent: PanelNotifications::class, position: DatabaseNotificationsPosition::Topbar)
+            ->databaseNotifications(fn (): bool => (bool) (filament()->auth()->user()->panel_notifications ?? true), livewireComponent: PanelNotifications::class, position: DatabaseNotificationsPosition::Topbar)
             ->databaseNotificationsPolling('60s')
             // The bell rings once when unread notifications appear: on the first page of the visit, and when more arrive
             ->renderHook(PanelsRenderHook::BODY_END, fn (): string => filament()->auth()->check() ? view('filament.bell-ring')->render() : '')

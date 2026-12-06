@@ -66,7 +66,10 @@ can be added.
 
 ### Payments, captcha, monitoring, SSL certificates, chat, AI and themes
 
-- `App\Payments\PaymentModule`; record what the gateway confirmed with `App\Actions\RecordInvoicePayment`, and send the
+- `App\Payments\PaymentModule`; record what the gateway confirmed with `App\Actions\RecordInvoicePayment`, whose
+  `amountDue($invoice)` is what to charge, `payable($invoice)` whether to offer the gateway now (add your own
+  conditions: set up, currency) and `mismatch($invoice, $amountCents)` why a payment the gateway took can no longer be
+  recorded on its notice (null when it can), so a payment plugin does not write these checks itself; send the
   client back to `App\Filament\Client\Resources\PaymentNotices\PaymentNoticeResource::getUrl('view', …, panel: 'client')`.
   Optional: a public `instructionsFor(App\Models\Invoice $invoice): ?string` gives the instructions for one payment
   notice (its page and emails) in place of `instructions()`, e.g. Bank transfer adds the notice number as the reference.

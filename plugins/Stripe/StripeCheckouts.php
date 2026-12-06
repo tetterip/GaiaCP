@@ -33,7 +33,7 @@ class StripeCheckouts
     /** What paying the notice now records: its unpaid lines, with the late fees. */
     public function amountDue(Invoice $invoice): int
     {
-        return (int) $this->payments->unpaid($invoice)->sum('total_cents');
+        return $this->payments->amountDue($invoice);
     }
 
     /**
@@ -65,9 +65,7 @@ class StripeCheckouts
             return false;
         }
 
-        $items = $this->payments->unpaid($invoice);
-
-        return $items->sum('total_cents') > 0 && $this->payments->stale($items)->isEmpty();
+        return $this->payments->payable($invoice);
     }
 
     /**
@@ -304,21 +302,7 @@ class StripeCheckouts
             return 'Stripe charged a different amount than the payment page asked for';
         }
 
-        if ($invoice === null || $invoice->status !== InvoiceStatus::Unpaid) {
-            return 'The payment notice is no longer unpaid';
-        }
-
-        $items = $this->payments->unpaid($invoice);
-
-        if ((int) $items->sum('total_cents') !== $checkout->amount_cents) {
-            return 'The payment notice now asks for a different amount';
-        }
-
-        if ($this->payments->stale($items)->isNotEmpty()) {
-            return 'Lines of the payment notice no longer match their service\'s due date';
-        }
-
-        return null;
+        return $this->payments->mismatch($invoice, $checkout->amount_cents);
     }
 
     private function unmatched(StripeCheckout $checkout, string $why): StripeCheckout

@@ -201,8 +201,8 @@ class DownloadResource extends Resource
         }
 
         $data['path'] = $path;
-        $data['file_name'] = basename(str_replace('\\', '/', (string) ($data['file_name'] ?? ''))) ?: ($record?->file_name ?? basename($path));
-        $data['size'] = Storage::disk('local')->exists($path) ? Storage::disk('local')->size($path) : ($record?->size ?? 0);
+        $data['file_name'] = basename(str_replace('\\', '/', (string) ($data['file_name'] ?? ''))) ?: ($record->file_name ?? basename($path));
+        $data['size'] = Storage::disk('local')->exists($path) ? Storage::disk('local')->size($path) : ($record->size ?? 0);
 
         return $data;
     }

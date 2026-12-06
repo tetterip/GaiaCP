@@ -56,9 +56,9 @@ class TicketMessage extends Model
     public function authorName(): string
     {
         if ($this->from_client) {
-            return $this->ticket->client?->name ?? ($this->user?->name ?? $this->ticket->requesterName());
+            return $this->ticket->client->name ?? ($this->user->name ?? $this->ticket->requesterName());
         }
 
-        return $this->user?->name ?? __('Support');
+        return $this->user->name ?? __('Support');
     }
 }

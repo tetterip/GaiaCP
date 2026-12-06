@@ -34,7 +34,7 @@ class ActivityLogsTable
                     ->searchable(),
                 TextColumn::make('user.name')
                     ->label('By')
-                    ->state(fn (ActivityLog $record) => $record->user?->name
+                    ->state(fn (ActivityLog $record) => $record->user->name
                         ?? ($record->apiKey ? __('API: :key', ['key' => $record->apiKey->name]) : null))
                     ->placeholder(__('Automation')),
             ])

@@ -149,7 +149,7 @@ class Demo
         }
 
         $created = $service ? CarbonImmutable::parse($service->start_date) : CarbonImmutable::parse('1997-09-15');
-        $expires = $service ? ($service->domainDetails?->expires_at ?? CarbonImmutable::parse($service->next_due_date)) : CarbonImmutable::create(today()->year + 3, 9, 14);
+        $expires = $service ? ($service->domainDetails->expires_at ?? CarbonImmutable::parse($service->next_due_date)) : CarbonImmutable::create(today()->year + 3, 9, 14);
         $nameservers = $service?->domainDetails?->nameservers ?: ['ns1.demo-hosting.example', 'ns2.demo-hosting.example'];
 
         return implode("\n", [
