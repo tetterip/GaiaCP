@@ -4585,5 +4585,13 @@
     "affiliate": "συνεργάτης",
     "affiliate commission": "προμήθεια συνεργάτη",
     "affiliate commissions": "προμήθειες συνεργατών",
-    "affiliates": "συνεργάτες"
+    "affiliates": "συνεργάτες",
+    "Commission of :amount cancelled after it was added to credit: :reason. :taken taken back off the credit": "Η προμήθεια :amount ακυρώθηκε αφού είχε προστεθεί στην πίστωση: :reason. Αφαιρέθηκαν :taken από την πίστωση",
+    "Commission of :amount is held for an admin: :client signed up from an address the affiliate signed in from": "Η προμήθεια :amount κρατείται για έλεγχο από διαχειριστή: ο πελάτης :client έκανε εγγραφή από διεύθυνση από την οποία συνδέθηκε ο συνεργάτης",
+    "Held": "Σε κράτηση",
+    "Held for you": "Σε κράτηση για εσάς",
+    "Held: signed up from the affiliate's own address. Add it to the credit or cancel it.": "Σε κράτηση: η εγγραφή έγινε από τη διεύθυνση του ίδιου του συνεργάτη. Προσθέστε την στην πίστωση ή ακυρώστε την.",
+    "The referred client signed up from an address this affiliate signed in from, so it may be the affiliate's own account. Add it to the credit only if you know it is another person.": "Ο πελάτης που παραπέμφθηκε έκανε εγγραφή από διεύθυνση από την οποία συνδέθηκε αυτός ο συνεργάτης, οπότε ίσως είναι λογαριασμός του ίδιου του συνεργάτη. Προσθέστε την στην πίστωση μόνο αν ξέρετε ότι είναι άλλο πρόσωπο.",
+    "Too many logins in a short time. Try again in a minute.": "Πάρα πολλές συνδέσεις σε λίγο χρόνο. Δοκιμάστε ξανά σε ένα λεπτό.",
+    "We are checking it": "Την ελέγχουμε"
 }

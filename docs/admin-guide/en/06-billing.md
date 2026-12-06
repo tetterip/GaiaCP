@@ -172,7 +172,7 @@ Settings → Billing → **Affiliates** (off by default) runs an affiliate progr
 the client area (or you add one with **Add affiliate** under Billing → Affiliates) and get a link: the site's address
 with `?ref=` and their code. A visitor who opens it keeps the code in a cookie for the days you set (the last link
 opened wins); signing up within them makes them that affiliate's referred client, for good. A signed-in client, a
-client you add yourself and the affiliate's own address are never referred.
+client you add yourself and the affiliate's own address are never referred. A visit counts once a day per address.
 
 The first payment of each service of a referred client earns the affiliate a commission: the percentage you set (or the
 affiliate's own) of what was paid without tax, in the affiliate's currency. Renewals and later payments earn nothing.
@@ -182,8 +182,16 @@ notices. Each new commission rings the bell for admins with Sales.
 
 Billing → Affiliates lists the affiliates with their visits, sign-ups, waiting and credited amounts. **Edit** gives one
 their own commission or pauses them: a paused link counts nothing more and earns nothing new. **Commissions** lists
-every commission, with **Add to credit now** and **Cancel** for the ones still waiting. A commission already in credit
-is not taken back by a later refund: take it off on the client's **Credit** menu if you need to.
+every commission, with **Add to credit now** and **Cancel** for the ones still waiting.
+
+When a referred client signs up from an address the affiliate signed in from in the last 180 days, it may be the
+affiliate's second account. Their commissions are **held**: they are never added to the credit by themselves and the
+affiliate sees "We are checking it". The **Held for you** filter of Commissions lists them: add one to the credit if
+you know it is another person (the same office or home, say), or cancel it.
+
+A refund or reversal of the payment after its commission was added to the credit cancels the commission and takes the
+amount back off the affiliate's credit. Credit never goes below zero: when part of it was already spent, only what is
+left is taken, and the Activity log shows how much.
 
 ## Currencies
 

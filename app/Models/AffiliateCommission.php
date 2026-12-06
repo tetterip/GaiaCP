@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * What an affiliate earned on the first payment of a service of a client they brought, in the affiliate's currency.
  * Written and changed only by App\Affiliates\Affiliates.
  */
-#[Fillable(['affiliate_id', 'client_id', 'service_id', 'payment_id', 'percent', 'amount_cents', 'currency', 'status', 'available_on', 'credit_transaction_id', 'credited_at', 'cancel_reason'])]
+#[Fillable(['affiliate_id', 'client_id', 'service_id', 'payment_id', 'percent', 'amount_cents', 'currency', 'status', 'held', 'available_on', 'credit_transaction_id', 'credited_at', 'cancel_reason'])]
 class AffiliateCommission extends Model
 {
     use StoresTimesInUtc;
@@ -21,6 +21,7 @@ class AffiliateCommission extends Model
     {
         return [
             'status' => CommissionStatus::class,
+            'held' => 'boolean',
             'percent' => 'float',
             'amount_cents' => 'integer',
             'available_on' => 'immutable_date',

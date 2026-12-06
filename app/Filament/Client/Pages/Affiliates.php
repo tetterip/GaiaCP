@@ -121,8 +121,11 @@ class Affiliates extends Page implements HasTable
                     ->date(),
                 TextColumn::make('status')
                     ->badge()
-                    ->description(fn (AffiliateCommission $record) => $record->status === CommissionStatus::Pending
-                        ? __('On :date', ['date' => $record->available_on->format(AppServiceProvider::dateFormat())]) : null),
+                    ->description(fn (AffiliateCommission $record) => match (true) {
+                        $record->status !== CommissionStatus::Pending => null,
+                        $record->held => __('We are checking it'),
+                        default => __('On :date', ['date' => $record->available_on->format(AppServiceProvider::dateFormat())]),
+                    }),
                 TextColumn::make('percent')
                     ->label('Commission')
                     ->formatStateUsing(fn (AffiliateCommission $record) => rtrim(rtrim(number_format($record->percent, 2, '.', ''), '0'), '.').'%'),

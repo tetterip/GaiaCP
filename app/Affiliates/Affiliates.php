@@ -9,6 +9,7 @@ use App\Models\ActivityLog;
 use App\Models\Affiliate;
 use App\Models\AffiliateCommission;
 use App\Models\Client;
+use App\Models\ClientLogin;
 use App\Models\InvoiceItem;
 use App\Models\Payment;
 use App\Support\Currencies;
@@ -18,6 +19,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Throwable;
 
@@ -29,6 +31,11 @@ use Throwable;
  * paid without tax, in the affiliate's currency. It waits the waiting days (a refund or reversal of the payment in
  * that time cancels it), then the daily run adds it to the affiliate's credit (gaiacp:credit-affiliate-commissions).
  * Renewals earn nothing. Everything is logged and safe to run twice.
+ *
+ * A sign-up from an address the affiliate signed in from lately may be the affiliate's own second account: the client
+ * is marked (clients.affiliate_same_address) and their commissions are held for an admin, who adds each to the credit
+ * or cancels it. A refund or reversal after a commission was credited takes it back off the affiliate's credit, as
+ * far as the balance goes.
  */
 final class Affiliates
 {
@@ -44,6 +51,12 @@ final class Affiliates
     public const REVERSED = 'Payment reversed';
 
     public const BY_ADMIN = 'Cancelled by an admin';
+
+    /** How far back the affiliate's sign-ins are compared with a new client's address. */
+    public const SAME_ADDRESS_DAYS = 180;
+
+    /** Visits one address may add to one affiliate's count in a day. */
+    public const VISITS_PER_DAY = 1;
 
     public function __construct(private ClientCredit $credit) {}
 
@@ -128,7 +141,11 @@ final class Affiliates
         }
 
         Cookie::queue(Cookie::make(self::COOKIE, $code, self::cookieDays() * 24 * 60, httpOnly: true, sameSite: 'lax'));
-        Affiliate::query()->whereKey($affiliate->id)->increment('clicks');
+
+        // A browser that keeps no cookies (or a script) counts once a day per address, not on every request
+        if (RateLimiter::attempt('affiliate-visit:'.$affiliate->id.':'.sha1((string) $request->ip()), self::VISITS_PER_DAY, fn () => true, 86400)) {
+            Affiliate::query()->whereKey($affiliate->id)->increment('clicks');
+        }
     }
 
     /** The affiliate whose link this browser opened last, for a client signing up now with $email; null = none. */
@@ -144,6 +161,17 @@ final class Affiliates
 
         // Nobody refers themselves
         return $affiliate !== null && Str::lower((string) $affiliate->client?->email) !== Str::lower(trim($email)) ? $affiliate : null;
+    }
+
+    /** Whether the affiliate's own logins signed in from this address lately: the new client may be the affiliate. */
+    public function sameAddress(Affiliate $affiliate, ?string $ip): bool
+    {
+        return filled($ip) && ClientLogin::query()
+            ->where('client_id', $affiliate->client_id)
+            ->where('succeeded', true)
+            ->where('ip_address', $ip)
+            ->where('created_at', '>=', now()->subDays(self::SAME_ADDRESS_DAYS))
+            ->exists();
     }
 
     /**
@@ -165,13 +193,19 @@ final class Affiliates
         });
     }
 
-    /** A payment was refunded or reversed: its commission, while it still waits, is cancelled. */
+    /** A payment was refunded or reversed: its commission is cancelled, and taken back off the credit when it was added already. */
     public function paymentUndone(Payment $payment, string $reason): void
     {
-        $commission = AffiliateCommission::query()->where('payment_id', $payment->id)->where('status', CommissionStatus::Pending)->first();
+        try {
+            $commission = AffiliateCommission::query()->where('payment_id', $payment->id)->where('status', '!=', CommissionStatus::Cancelled)->first();
 
-        if ($commission !== null) {
-            $this->cancel($commission, $reason);
+            match ($commission?->status) {
+                CommissionStatus::Pending => $this->cancel($commission, $reason),
+                CommissionStatus::Credited => $this->takeBack($commission, $reason),
+                default => null,
+            };
+        } catch (Throwable $e) {
+            report($e); // never in the way of the refund
         }
     }
 
@@ -216,6 +250,7 @@ final class Affiliates
             'amount_cents' => $amount,
             'currency' => $currency,
             'status' => CommissionStatus::Pending,
+            'held' => (bool) $client->affiliate_same_address,
             'available_on' => CarbonImmutable::today()->addDays(self::holdDays()),
         ]);
 
@@ -226,7 +261,13 @@ final class Affiliates
             $client->name,
         ), client: $affiliate->client, properties: ['commission_id' => $commission->id, 'payment_id' => $payment->id, 'referred_client_id' => $client->id]);
 
-        if (self::holdDays() === 0) {
+        if ($commission->held) {
+            ActivityLog::record('affiliate.commission_held', sprintf(
+                'Commission of %s is held for an admin: %s signed up from an address the affiliate signed in from',
+                Money::format($amount, $currency),
+                $client->name,
+            ), client: $affiliate->client, properties: ['commission_id' => $commission->id, 'referred_client_id' => $client->id]);
+        } elseif (self::holdDays() === 0) {
             $this->credit($commission);
         }
 
@@ -276,6 +317,40 @@ final class Affiliates
         });
     }
 
+    /**
+     * A credited commission whose payment was refunded or reversed: taken back off the affiliate's credit, as far as
+     * the balance goes (it never goes below zero), and cancelled. False when it is not credited (any more).
+     */
+    public function takeBack(AffiliateCommission $commission, string $reason): bool
+    {
+        return DB::transaction(function () use ($commission, $reason) {
+            $commission = AffiliateCommission::query()->lockForUpdate()->with('affiliate.client')->find($commission->id);
+
+            if ($commission?->status !== CommissionStatus::Credited) {
+                return false;
+            }
+
+            $client = $commission->affiliate?->client;
+            $balance = $client ? (int) Client::query()->lockForUpdate()->findOrFail($client->id)->credit_cents : 0;
+            $taken = max(0, min($commission->amount_cents, $balance));
+
+            if ($client !== null && $taken > 0) {
+                $this->credit->record($client, CreditType::Commission, -$taken, "Affiliate commission #{$commission->id} taken back");
+            }
+
+            $commission->update(['status' => CommissionStatus::Cancelled, 'cancel_reason' => $reason]);
+
+            ActivityLog::record('affiliate.commission_taken_back', sprintf(
+                'Commission of %s cancelled after it was added to credit: %s. %s taken back off the credit',
+                Money::format($commission->amount_cents, $commission->currency),
+                $reason,
+                Money::format($taken, $commission->currency),
+            ), client: $client, properties: ['commission_id' => $commission->id, 'taken_cents' => $taken, 'short_cents' => $commission->amount_cents - $taken]);
+
+            return true;
+        });
+    }
+
     /** Cancels a waiting commission; false when it no longer waits. */
     public function cancel(AffiliateCommission $commission, string $reason): bool
     {
@@ -307,6 +382,7 @@ final class Affiliates
     {
         $due = AffiliateCommission::query()
             ->where('status', CommissionStatus::Pending)
+            ->where('held', false) // held ones wait for an admin
             ->whereDate('available_on', '<=', $on->toDateString())
             ->with('affiliate.client')
             ->orderBy('id')
