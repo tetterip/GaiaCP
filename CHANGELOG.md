@@ -5,6 +5,10 @@ Every release of GaiaCP, newest first. The version number is in the `VERSION` fi
 
 ## [Unreleased]
 
+- **Spotlight TLDs picker:** Settings → Domains lists the TLDs to pick in the panel's own dropdown (full width,
+  light and dark, with search) instead of the browser's small dark suggestion box; Client messages' "With a domain
+  ending in" filter too.
+
 ## [1.0.0] - 2026-12-07
 
 - **GaiaCP 1.0, the first stable release.** The Beta label is gone from the admin footer, the installer and
