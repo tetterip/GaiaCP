@@ -4593,5 +4593,9 @@
     "Held: signed up from the affiliate's own address. Add it to the credit or cancel it.": "Bekletiliyor: ortağın kendi adresinden kaydolundu. Krediye ekleyin veya iptal edin.",
     "The referred client signed up from an address this affiliate signed in from, so it may be the affiliate's own account. Add it to the credit only if you know it is another person.": "Yönlendirilen müşteri, bu ortağın oturum açtığı bir adresten kaydoldu; bu nedenle ortağın kendi hesabı olabilir. Yalnızca başka bir kişi olduğunu biliyorsanız krediye ekleyin.",
     "Too many logins in a short time. Try again in a minute.": "Kısa sürede çok fazla giriş yapıldı. Bir dakika sonra tekrar deneyin.",
-    "We are checking it": "Kontrol ediyoruz"
+    "We are checking it": "Kontrol ediyoruz",
+    "GaiaCP 1.0, the first stable release: an affiliate program, reseller hosting accounts, your own product pictures and much faster pages.": "GaiaCP 1.0, ilk kararlı sürüm: ortaklık programı, bayi barındırma hesapları, kendi ürün görselleriniz ve çok daha hızlı sayfalar.",
+    "Reseller accounts": "Bayi hesapları",
+    "Product pictures": "Ürün görselleri",
+    "Faster pages": "Daha hızlı sayfalar"
 }

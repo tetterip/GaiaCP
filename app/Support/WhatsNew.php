@@ -73,6 +73,15 @@ class WhatsNew
     private static function versions(): array
     {
         return [
+            '1.0.0' => [
+                'summary' => __('GaiaCP 1.0, the first stable release: an affiliate program, reseller hosting accounts, your own product pictures and much faster pages.'),
+                'features' => [
+                    self::feature(Heroicon::OutlinedUserGroup, __('Affiliate program')),
+                    self::feature(Heroicon::OutlinedServerStack, __('Reseller accounts')),
+                    self::feature(Heroicon::OutlinedPhoto, __('Product pictures')),
+                    self::feature(Heroicon::OutlinedBolt, __('Faster pages')),
+                ],
+            ],
             '0.14.0' => [
                 'summary' => __('Clients see and open their WordPress sites from the client area, cPanel links back to your client area, and the sidebar folds to its icons.'),
                 'features' => [

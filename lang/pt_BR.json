@@ -4593,5 +4593,9 @@
     "Held: signed up from the affiliate's own address. Add it to the credit or cancel it.": "Retida: cadastro feito do endereço do próprio afiliado. Adicione-a ao crédito ou cancele-a.",
     "The referred client signed up from an address this affiliate signed in from, so it may be the affiliate's own account. Add it to the credit only if you know it is another person.": "O cliente indicado se cadastrou de um endereço do qual este afiliado fez login, então pode ser a conta do próprio afiliado. Adicione-a ao crédito somente se souber que é outra pessoa.",
     "Too many logins in a short time. Try again in a minute.": "Muitos logins em pouco tempo. Tente novamente em um minuto.",
-    "We are checking it": "Estamos verificando"
+    "We are checking it": "Estamos verificando",
+    "GaiaCP 1.0, the first stable release: an affiliate program, reseller hosting accounts, your own product pictures and much faster pages.": "GaiaCP 1.0, a primeira versão estável: um programa de afiliados, contas de hospedagem de revenda, suas próprias imagens de produto e páginas muito mais rápidas.",
+    "Reseller accounts": "Contas de revenda",
+    "Product pictures": "Imagens de produto",
+    "Faster pages": "Páginas mais rápidas"
 }

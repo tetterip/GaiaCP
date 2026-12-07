@@ -5,6 +5,12 @@ Every release of GaiaCP, newest first. The version number is in the `VERSION` fi
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-07
+
+- **GaiaCP 1.0, the first stable release.** The Beta label is gone from the admin footer, the installer and
+  `php artisan about`. From here on the plugin API's stable classes (`docs/plugin-api.md`) change only with a
+  deprecation first, and a breaking change waits for 2.0.
+
 - **Menu scroll shadows:** on a short window the admin's menu shows a soft shadow at its top and foot while it has
   more to scroll that way, so the folded icon rail (which shows no scroll bar) no longer hides that the list goes on.
 - **Faster pages:** the client area's menu and the visitors' menu are built once per page instead of up to ten times,

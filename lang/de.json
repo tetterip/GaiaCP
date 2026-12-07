@@ -4593,5 +4593,9 @@
     "Held: signed up from the affiliate's own address. Add it to the credit or cancel it.": "Zurückgehalten: Registrierung von der eigenen Adresse des Partners. Schreiben Sie sie dem Guthaben gut oder stornieren Sie sie.",
     "The referred client signed up from an address this affiliate signed in from, so it may be the affiliate's own account. Add it to the credit only if you know it is another person.": "Der geworbene Kunde hat sich von einer Adresse registriert, von der sich dieser Partner angemeldet hat. Es könnte also das eigene Konto des Partners sein. Schreiben Sie sie dem Guthaben nur gut, wenn Sie wissen, dass es eine andere Person ist.",
     "Too many logins in a short time. Try again in a minute.": "Zu viele Anmeldungen in kurzer Zeit. Versuchen Sie es in einer Minute erneut.",
-    "We are checking it": "Wir prüfen sie"
+    "We are checking it": "Wir prüfen sie",
+    "GaiaCP 1.0, the first stable release: an affiliate program, reseller hosting accounts, your own product pictures and much faster pages.": "GaiaCP 1.0, die erste stabile Version: ein Partnerprogramm, Reseller-Hosting-Konten, eigene Produktbilder und deutlich schnellere Seiten.",
+    "Reseller accounts": "Reseller-Konten",
+    "Product pictures": "Produktbilder",
+    "Faster pages": "Schnellere Seiten"
 }

@@ -7,6 +7,7 @@ use App\Support\Health\SystemHealth;
 use App\Support\Version;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
+use ReflectionProperty;
 use Tests\TestCase;
 
 class VersionTest extends TestCase
@@ -34,7 +35,7 @@ class VersionTest extends TestCase
 
         $this->actingAs(User::factory()->create());
         $this->get('/admin')->assertOk()->assertSeeInOrder(['Powered by', 'GaiaCP'])->assertSee($shown, false)
-            ->assertSee('<span class="gcp-stage"', false);
+            ->assertDontSee('<span class="gcp-stage"', false); // stable: no stage badge
     }
 
     public function test_the_admin_footer_links_to_the_website_github_and_its_issues(): void
@@ -53,14 +54,31 @@ class VersionTest extends TestCase
 
     public function test_it_says_how_far_along_gaiacp_is(): void
     {
-        $this->assertSame('beta', Version::STAGE);
-        $this->assertSame('Beta', Version::stageLabel());
-        $this->assertStringContainsString('**Beta.**', file_get_contents(base_path('README.md')));
+        // Stable since 1.0.0: no stage anywhere
+        $this->assertNull(Version::stage());
+        $this->assertNull(Version::stageLabel());
+        $this->assertStringNotContainsString('**Beta.**', file_get_contents(base_path('README.md')));
+        $this->assertStringNotContainsString('beta', file_get_contents(base_path('SECURITY.md')));
 
         $this->get('/admin/login')->assertOk()->assertDontSee('<span class="gcp-stage"', false); // only signed in
 
         Artisan::call('about', ['--only' => 'gaiacp']);
-        $this->assertStringContainsString('beta', Artisan::output());
+        $this->assertStringContainsString('stable', Artisan::output());
+
+        // A pre-release says its stage, read from its version
+        try {
+            (new ReflectionProperty(Version::class, 'current'))->setValue(null, '1.1.0-beta.1');
+            $this->assertSame('beta', Version::stage());
+            $this->assertSame('Beta', Version::stageLabel());
+
+            $this->actingAs(User::factory()->create());
+            $this->get('/admin')->assertOk()->assertSee('<span class="gcp-stage"', false);
+
+            (new ReflectionProperty(Version::class, 'current'))->setValue(null, '2.0.0-alpha');
+            $this->assertSame('Alpha', Version::stageLabel());
+        } finally {
+            Version::forget();
+        }
     }
 
     public function test_system_health_and_artisan_about_name_it(): void
