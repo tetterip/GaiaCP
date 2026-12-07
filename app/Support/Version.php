@@ -8,13 +8,6 @@ namespace App\Support;
  */
 class Version
 {
-    /**
-     * How far along GaiaCP is (alpha, beta, or null once it is stable), shown next to the version in the admin footer,
-     * the installer and `php artisan about`. Kept apart from `VERSION` so plugins' `requires` and updates still compare
-     * plain numbers.
-     */
-    public const STAGE = 'beta';
-
     /** GaiaCP's home on GitHub, linked from the admin footer's GitHub icon (people star it there, signed in). */
     public const REPOSITORY_URL = 'https://github.com/tetterip/GaiaCP';
 
@@ -31,10 +24,20 @@ class Version
         return self::$current ??= self::read();
     }
 
-    /** The stage as people read it ("Beta"), or null once GaiaCP is stable. */
+    /**
+     * How far along this version is: "alpha" or "beta" for a pre-release (`1.1.0-beta.1` in `VERSION`), null for a
+     * stable one. GaiaCP is stable since 1.0.0 (every version before it was alpha, then beta from 0.7.0). A stage is
+     * shown next to the version in the admin footer, the installer and `php artisan about`.
+     */
+    public static function stage(): ?string
+    {
+        return preg_match('/-(alpha|beta)\b/i', self::current(), $match) === 1 ? strtolower($match[1]) : null;
+    }
+
+    /** The stage as people read it ("Beta"), or null for a stable version. */
     public static function stageLabel(): ?string
     {
-        return match (self::STAGE) {
+        return match (self::stage()) {
             'alpha' => __('Alpha'),
             'beta' => __('Beta'),
             default => null,

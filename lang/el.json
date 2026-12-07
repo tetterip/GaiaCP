@@ -4593,5 +4593,9 @@
     "Held: signed up from the affiliate's own address. Add it to the credit or cancel it.": "Σε κράτηση: η εγγραφή έγινε από τη διεύθυνση του ίδιου του συνεργάτη. Προσθέστε την στην πίστωση ή ακυρώστε την.",
     "The referred client signed up from an address this affiliate signed in from, so it may be the affiliate's own account. Add it to the credit only if you know it is another person.": "Ο πελάτης που παραπέμφθηκε έκανε εγγραφή από διεύθυνση από την οποία συνδέθηκε αυτός ο συνεργάτης, οπότε ίσως είναι λογαριασμός του ίδιου του συνεργάτη. Προσθέστε την στην πίστωση μόνο αν ξέρετε ότι είναι άλλο πρόσωπο.",
     "Too many logins in a short time. Try again in a minute.": "Πάρα πολλές συνδέσεις σε λίγο χρόνο. Δοκιμάστε ξανά σε ένα λεπτό.",
-    "We are checking it": "Την ελέγχουμε"
+    "We are checking it": "Την ελέγχουμε",
+    "GaiaCP 1.0, the first stable release: an affiliate program, reseller hosting accounts, your own product pictures and much faster pages.": "GaiaCP 1.0, η πρώτη σταθερή έκδοση: πρόγραμμα συνεργατών, λογαριασμοί reseller, δικές σας εικόνες στα προϊόντα και πολύ πιο γρήγορες σελίδες.",
+    "Reseller accounts": "Λογαριασμοί reseller",
+    "Product pictures": "Εικόνες προϊόντων",
+    "Faster pages": "Πιο γρήγορες σελίδες"
 }

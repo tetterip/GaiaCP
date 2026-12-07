@@ -4593,5 +4593,9 @@
     "Held: signed up from the affiliate's own address. Add it to the credit or cancel it.": "Trattenuta: registrazione dall'indirizzo dell'affiliato stesso. Aggiungila al credito o annullala.",
     "The referred client signed up from an address this affiliate signed in from, so it may be the affiliate's own account. Add it to the credit only if you know it is another person.": "Il cliente segnalato si è registrato da un indirizzo da cui questo affiliato ha effettuato l'accesso, quindi potrebbe essere l'account dell'affiliato stesso. Aggiungila al credito solo se sai che è un'altra persona.",
     "Too many logins in a short time. Try again in a minute.": "Troppi accessi in poco tempo. Riprova tra un minuto.",
-    "We are checking it": "La stiamo verificando"
+    "We are checking it": "La stiamo verificando",
+    "GaiaCP 1.0, the first stable release: an affiliate program, reseller hosting accounts, your own product pictures and much faster pages.": "GaiaCP 1.0, la prima versione stabile: un programma di affiliazione, account hosting rivenditore, le tue immagini dei prodotti e pagine molto più veloci.",
+    "Reseller accounts": "Account rivenditore",
+    "Product pictures": "Immagini dei prodotti",
+    "Faster pages": "Pagine più veloci"
 }

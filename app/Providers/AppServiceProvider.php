@@ -159,7 +159,7 @@ class AppServiceProvider extends ServiceProvider
         }
 
         // `php artisan about` names the GaiaCP version (the VERSION file)
-        AboutCommand::add('GaiaCP', fn (): array => ['Version' => Version::current(), 'Stage' => Version::STAGE ?? 'stable']);
+        AboutCommand::add('GaiaCP', fn (): array => ['Version' => Version::current(), 'Stage' => Version::stage() ?? 'stable']);
 
         // The default language (first of gaiacp.locales) for the daily jobs and the login page; the
         // panel switches to the admin's own (SetLocale) and emails to the client's (ClientMail).

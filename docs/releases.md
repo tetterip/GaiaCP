@@ -2,10 +2,9 @@
 
 
 GaiaCP's version is in the `VERSION` file (`1.2.3`; `1.2.3-beta.1` for a pre-release). The signed-in panel footer,
-System health and `php artisan about` show it. `Version::STAGE` (`app/Support/Version.php`) says how far along GaiaCP
-is: `beta` now (it was `alpha` until 0.7.0), shown as a badge next to the version in the admin footer, in the installer and in `php artisan about`;
-set it to `null` once it is stable. It stays out of `VERSION`, so plugins' `requires` and updates keep
-comparing plain numbers. To release:
+System health and `php artisan about` show it. GaiaCP is stable since 1.0.0 (it was alpha until 0.7.0, then beta until 0.14.0). A pre-release (`-alpha` or `-beta`
+in `VERSION`) shows that stage as a badge next to the version in the admin footer, in the installer and in
+`php artisan about` (`Version::stage()`); plugins' `requires` and updates compare the plain numbers. To release:
 
 1. Before it, three checks of everything merged since the last release tag (`git log v<last>..main`):
    - a **security audit** of the changed code; its fixes go into the release, the rest is reported;

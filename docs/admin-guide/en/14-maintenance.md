@@ -54,8 +54,8 @@ changed release is never installed), switches to maintenance mode, backs up the 
 step fails after the swap, the old code is put back, and the database is restored from the backup it just took, so a
 half-done database change never stays behind. Only if that restore fails too does the site stay in maintenance mode:
 the activity log then names the backup to restore with `php artisan gaiacp:restore` (see Restoring a backup). From SSH:
-`php artisan gaiacp:update` (`--check` only looks). Read each release's notes before you update: GaiaCP is still in
-beta, and things can change between versions.
+`php artisan gaiacp:update` (`--check` only looks). Read each release's notes before you update: they say
+what changes and whether there is anything to do first.
 
 GaiaCP looks for a new release once a day. When one is out, super admins get a bell notification (once per version)
 and the daily summary email mentions it; a copy deployed from Git is told to deploy instead. `GAIACP_UPDATE_CHECK=false`

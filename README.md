@@ -19,9 +19,8 @@
   <a href="docs/using-the-api.md">API</a>
 </p>
 
-> **Beta.** Most of what GaiaCP sets out to do is in place, but it is still young: settings and the database may still
-> change between versions, and parts of it haven't been tried against real servers or registrars yet. Keep backups (Settings → System → Backups)
-> and read each release's notes before updating.
+> **Stable since 1.0.** Some integrations haven't been tried against a real server or registrar yet; each plugin's
+> changelog says so (Settings → System → Plugins). Keep backups (Settings → System → Backups) and read each release's notes before updating.
 
 <p align="center">
   <img src="docs/screenshots/admin-dashboard.png" alt="The admin dashboard: today's numbers, what needs your attention, the open balance, income and renewals">
