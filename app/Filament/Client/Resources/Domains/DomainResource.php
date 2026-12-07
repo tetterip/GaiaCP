@@ -14,9 +14,9 @@ use App\Filament\Client\Resources\Domains\Pages\ListDomains;
 use App\Filament\Client\Resources\Domains\Pages\ViewDomain;
 use App\Filament\Client\Resources\Services\ServiceResource;
 use App\Models\Service;
-use App\Providers\AppServiceProvider;
 use App\Provisioning\ProvisioningException;
 use App\Support\NavigationCount;
+use App\Support\Region;
 use BackedEnum;
 use Filament\Actions\BulkAction;
 use Filament\Actions\BulkActionGroup;
@@ -187,12 +187,12 @@ class DomainResource extends Resource
                     ->badge(),
                 TextColumn::make('domainDetails.expires_at')
                     ->label('Expires')
-                    ->date(AppServiceProvider::dateFormat())
+                    ->date(Region::dateFormat())
                     ->placeholder('—')
                     ->visibleFrom('md'),
                 TextColumn::make('next_due_date')
                     ->label('Next due date')
-                    ->date(AppServiceProvider::dateFormat())
+                    ->date(Region::dateFormat())
                     ->description(fn (Service $record) => self::dueIn($record))
                     ->color(fn (Service $record) => $record->isOverdue() ? 'danger' : (self::endsSoon($record) ? 'warning' : null))
                     ->sortable(),
@@ -296,15 +296,15 @@ class DomainResource extends Resource
                         ->badge(),
                     TextEntry::make('domainDetails.registered_at')
                         ->label('Registered')
-                        ->date(AppServiceProvider::dateFormat())
+                        ->date(Region::dateFormat())
                         ->placeholder('—'),
                     TextEntry::make('domainDetails.expires_at')
                         ->label('Expires')
-                        ->date(AppServiceProvider::dateFormat())
+                        ->date(Region::dateFormat())
                         ->placeholder('—'),
                     TextEntry::make('next_due_date')
                         ->label('Next due date')
-                        ->date(AppServiceProvider::dateFormat())
+                        ->date(Region::dateFormat())
                         ->color(fn (Service $record) => $record->isOverdue() ? 'danger' : null),
                     TextEntry::make('price_cents')
                         ->label('Renewal price')

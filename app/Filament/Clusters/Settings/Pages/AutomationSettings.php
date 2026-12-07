@@ -4,8 +4,8 @@ namespace App\Filament\Clusters\Settings\Pages;
 
 use App\Actions\ModuleQueue;
 use App\Filament\Clusters\Settings\SettingsFormPage;
-use App\Providers\AppServiceProvider;
 use App\Support\Health\Heartbeat;
+use App\Support\Region;
 use BackedEnum;
 use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
@@ -207,7 +207,7 @@ class AutomationSettings extends SettingsFormPage
             return __('No ping sent yet: the first goes out within 5 minutes once cron runs.');
         }
 
-        $at = CarbonImmutable::parse($last['at'])->format(AppServiceProvider::dateFormat().' H:i');
+        $at = CarbonImmutable::parse($last['at'])->format(Region::dateFormat().' H:i');
 
         return match (true) {
             $last['error'] !== null => __('Last ping :date failed: :error', ['date' => $at, 'error' => $last['error']]),

@@ -121,9 +121,19 @@ class NexiXpayPayments
         return (string) $page['hostedPage'];
     }
 
+    /** A payment still waiting for its outcome. */
+    private const WAITING = [NexiXpayPayment::OPEN, NexiXpayPayment::PENDING, NexiXpayPayment::EXPIRED];
+
     /**
-     * Reads the order from Nexi and acts on it: records an authorised payment, closes a refused or cancelled one, keeps
-     * waiting on one without an outcome. A payment GaiaCP is done with is left as it is.
+     * Closed without money taken, as far as GaiaCP knew then. Nexi's page stays open after a cancel or a decline, so
+     * the client can still pay there: an authorisation Nexi shows later is recorded from these too.
+     */
+    private const CLOSED_UNPAID = [NexiXpayPayment::CANCELLED, NexiXpayPayment::FAILED];
+
+    /**
+     * Reads the order from Nexi and acts on it: records an authorised payment (also one that was closed as cancelled or
+     * failed before), closes a refused or cancelled one, keeps waiting on one without an outcome. A payment that is
+     * recorded, being recorded or handed to an admin is left as it is.
      *
      * @param  bool  $cancelled  the client came back through the cancel address: with no payment at Nexi, it is closed
      *
@@ -131,7 +141,7 @@ class NexiXpayPayments
      */
     public function sync(NexiXpayPayment $payment, bool $cancelled = false): NexiXpayPayment
     {
-        if (! in_array($payment->status, [NexiXpayPayment::OPEN, NexiXpayPayment::PENDING, NexiXpayPayment::EXPIRED], true)) {
+        if (! in_array($payment->status, [...self::WAITING, ...self::CLOSED_UNPAID], true)) {
             return $payment;
         }
 
@@ -140,6 +150,10 @@ class NexiXpayPayments
 
         if ($paid = $operations->first(fn (array $op) => in_array($op['operationResult'] ?? null, self::PAID_RESULTS, true))) {
             return $this->settle($payment, $paid);
+        }
+
+        if (in_array($payment->status, self::CLOSED_UNPAID, true)) {
+            return $payment; // still not paid: it stays closed as it was
         }
 
         $last = $operations->last();
@@ -156,7 +170,8 @@ class NexiXpayPayments
     /**
      * Looks up at Nexi the payments GaiaCP is still waiting on, in case the client never came back and Nexi's
      * notification never came: an open one for OPEN_HOURS (then it is closed as expired and named in the activity
-     * log), a pending one for PENDING_DAYS. An expired one is still recorded if Nexi says later that it was paid.
+     * log), a pending one for PENDING_DAYS, and a cancelled or failed one for OPEN_HOURS (the client may have paid on
+     * Nexi's page after all). An expired one is still recorded if Nexi says later that it was paid.
      * Hourly.
      */
     public function recheck(): int
@@ -166,7 +181,9 @@ class NexiXpayPayments
             ->where(fn ($query) => $query
                 ->where(fn ($open) => $open->where('status', NexiXpayPayment::OPEN)->where('created_at', '<', now()->subMinutes(15)))
                 ->orWhere(fn ($pending) => $pending->where('status', NexiXpayPayment::PENDING)
-                    ->where('created_at', '>', now()->subDays(self::PENDING_DAYS))))
+                    ->where('created_at', '>', now()->subDays(self::PENDING_DAYS)))
+                ->orWhere(fn ($closed) => $closed->whereIn('status', self::CLOSED_UNPAID)
+                    ->where('created_at', '>', now()->subHours(self::OPEN_HOURS))))
             ->get();
 
         foreach ($waiting as $payment) {
@@ -215,7 +232,7 @@ class NexiXpayPayments
     {
         // Whoever turns it from waiting to processing records it; a second report finds it taken.
         $claimed = NexiXpayPayment::query()->whereKey($payment->id)
-            ->whereIn('status', [NexiXpayPayment::OPEN, NexiXpayPayment::PENDING, NexiXpayPayment::EXPIRED])
+            ->whereIn('status', [...self::WAITING, ...self::CLOSED_UNPAID])
             ->update(['status' => NexiXpayPayment::PROCESSING, 'operation_id' => mb_substr((string) ($operation['operationId'] ?? ''), 0, 255) ?: null, 'updated_at' => now()]);
         $payment->refresh();
 
@@ -253,7 +270,7 @@ class NexiXpayPayments
 
     private function close(NexiXpayPayment $payment, string $status, string $why): NexiXpayPayment
     {
-        NexiXpayPayment::query()->whereKey($payment->id)->whereIn('status', [NexiXpayPayment::OPEN, NexiXpayPayment::PENDING, NexiXpayPayment::EXPIRED])
+        NexiXpayPayment::query()->whereKey($payment->id)->whereIn('status', self::WAITING)
             ->update(['status' => $status, 'error' => mb_substr($why, 0, 255), 'updated_at' => now()]);
 
         return $payment->refresh();

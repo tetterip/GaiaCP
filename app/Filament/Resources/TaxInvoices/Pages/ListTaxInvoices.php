@@ -4,9 +4,9 @@ namespace App\Filament\Resources\TaxInvoices\Pages;
 
 use App\Filament\Resources\TaxInvoices\TaxInvoiceResource;
 use App\Models\TaxInvoice;
-use App\Providers\AppServiceProvider;
 use App\Reports\Csv;
 use App\Support\Money;
+use App\Support\Region;
 use Filament\Actions\Action;
 use Filament\Resources\Pages\ListRecords;
 use Filament\Support\Icons\Heroicon;
@@ -35,7 +35,7 @@ class ListTaxInvoices extends ListRecords
     public function csv(): StreamedResponse
     {
         $query = $this->getFilteredSortedTableQuery()->with(['notice', 'creditedInvoice']);
-        $date = fn ($value) => $value?->format(AppServiceProvider::dateFormat());
+        $date = fn ($value) => $value?->format(Region::dateFormat());
 
         return Csv::download(
             'invoices-'.today()->format('Y-m-d').'.csv',

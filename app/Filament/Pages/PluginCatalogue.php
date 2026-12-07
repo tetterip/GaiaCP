@@ -10,7 +10,7 @@ use App\Plugins\Catalogue\Catalogue;
 use App\Plugins\Catalogue\CatalogueException;
 use App\Plugins\Catalogue\Listing;
 use App\Plugins\Catalogue\Tags;
-use App\Providers\AppServiceProvider;
+use App\Support\Region;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
@@ -82,7 +82,7 @@ class PluginCatalogue extends Page implements HasTable
         return collect([
             __('Reviewed plugins from :url. Installing one adds it disabled, like an uploaded zip: enable it on the Plugins page when you are ready.', ['url' => config('gaiacp.plugins.catalogue.url')]),
             $stored && ($read = $this->catalogue()->readAt())
-                ? __('Last read :date.', ['date' => $read->timezone(config('app.timezone'))->format(AppServiceProvider::dateFormat().' H:i')])
+                ? __('Last read :date.', ['date' => $read->timezone(config('app.timezone'))->format(Region::dateFormat().' H:i')])
                 : null,
             $this->problem,
         ])->filter()->implode(' ');

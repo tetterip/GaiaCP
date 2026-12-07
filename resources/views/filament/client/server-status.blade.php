@@ -36,7 +36,7 @@
                 <strong>{{ $server['name'] }}</strong>
                 <x-filament::badge :color="$server['status']->color()">{{ $server['status']->label() }}</x-filament::badge>
                 @if ($server['since'])
-                    <span class="gcp-kb-meta">{{ __('since :date', ['date' => $server['since']->timezone(config('app.timezone'))->format(\App\Providers\AppServiceProvider::dateFormat().' H:i')]) }}</span>
+                    <span class="gcp-kb-meta">{{ __('since :date', ['date' => $server['since']->timezone(config('app.timezone'))->format(\App\Support\Region::dateFormat().' H:i')]) }}</span>
                 @endif
             </div>
             @include('filament.client.server-uptime', ['uptime' => $server['uptime']])

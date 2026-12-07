@@ -16,7 +16,7 @@
             <tbody>
                 @foreach ($payments as $payment)
                     <tr>
-                        <td>{{ $payment->paid_on->format(\App\Providers\AppServiceProvider::dateFormat()) }}</td>
+                        <td>{{ $payment->paid_on->format(\App\Support\Region::dateFormat()) }}</td>
                         <td>{{ $payment->service->client->name }}</td>
                         <td>
                             <a {{ \Filament\Support\generate_href_html(\App\Filament\Resources\Services\ServiceResource::getUrl('edit', ['record' => $payment->service_id])) }} class="text-primary-600 hover:underline dark:text-primary-400">{{ $payment->service->label }}</a>

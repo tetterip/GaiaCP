@@ -12,7 +12,6 @@ use App\Models\Order;
 use App\Models\Service;
 use App\Models\Ticket;
 use App\Plugins\PluginManager;
-use App\Providers\AppServiceProvider;
 use App\Provisioning\DescribesMachine;
 use App\Provisioning\ProvisionerFactory;
 use App\Support\ClientAreaLinks;
@@ -20,6 +19,7 @@ use App\Support\Locales;
 use App\Support\MailTemplates;
 use App\Support\Money;
 use App\Support\ProductOptions;
+use App\Support\Region;
 use Closure;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -155,7 +155,7 @@ class ClientMailer
 
         return $this->service($template, $service, [
             'registration_years' => (string) ($years ?? $service->registrationYears()),
-            'expiry_date' => $details?->expires_at?->format(AppServiceProvider::dateFormat()),
+            'expiry_date' => $details?->expires_at?->format(Region::dateFormat()),
             'nameservers' => new HtmlString(collect($details?->nameservers ?: config('gaiacp.domains.nameservers', []))->filter()->map(fn ($ns) => e($ns))->join("<br>\n")),
         ]);
     }
@@ -166,7 +166,7 @@ class ClientMailer
 
         return $this->send(MailTemplate::OrderConfirmation, $order->client, fn () => [
             'order_number' => (string) $order->id,
-            'order_date' => $order->created_at?->format(AppServiceProvider::dateFormat()),
+            'order_date' => $order->created_at?->format(Region::dateFormat()),
             'order_items' => MailTemplates::table([__('Item'), __('Billing cycle'), __('Amount')], $order->services->map(fn (Service $s) => [
                 trim($s->label.' '.$s->domain.(($options = ProductOptions::describe($s->options)) !== '' ? ' · '.$options : '')),
                 $s->billing_cycle?->getLabel(),
@@ -186,7 +186,7 @@ class ClientMailer
             'domain' => $service->domain,
             'amount' => Money::format($service->price_cents, $service->currency),
             'billing_cycle' => $service->billing_cycle?->getLabel(),
-            'next_due_date' => $service->next_due_date?->format(AppServiceProvider::dateFormat()),
+            'next_due_date' => $service->next_due_date?->format(Region::dateFormat()),
         ];
     }
 }

@@ -7,7 +7,7 @@ use App\Filament\Concerns\TranslatesPageLabels;
 use App\Models\ClientLogin;
 use App\Models\ClientSession;
 use App\Models\User;
-use App\Providers\AppServiceProvider;
+use App\Support\Region;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
@@ -88,7 +88,7 @@ class SignIns extends Page implements HasTable
                     TextColumn::make('last_active_at')
                         ->label('Last active')
                         ->formatStateUsing(fn (ClientSession $record) => __('Last active :time', ['time' => $record->last_active_at->diffForHumans()]))
-                        ->tooltip(fn (ClientSession $record) => __('Signed in :date', ['date' => $record->created_at->format(AppServiceProvider::dateFormat().' H:i')]))
+                        ->tooltip(fn (ClientSession $record) => __('Signed in :date', ['date' => $record->created_at->format(Region::dateFormat().' H:i')]))
                         ->color('gray')
                         ->size('sm')
                         ->grow(false),

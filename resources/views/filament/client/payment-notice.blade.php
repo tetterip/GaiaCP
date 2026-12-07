@@ -8,7 +8,7 @@
     $logo = \App\Support\Branding::url('logo');
     $darkLogo = \App\Support\Branding::url('logo-dark');
     $money = fn (int $cents) => \App\Support\Money::format($cents, $notice->currency);
-    $date = fn ($value) => $value?->format(\App\Providers\AppServiceProvider::dateFormat());
+    $date = fn ($value) => $value?->format(\App\Support\Region::dateFormat());
     $hasTax = $notice->tax_cents > 0 || $notice->items->contains(fn ($item) => $item->tax_cents > 0);
     $instructions = $notice->status === \App\Enums\InvoiceStatus::Unpaid ? \App\Payments\PaymentMethods::instructions($notice) : '';
 @endphp

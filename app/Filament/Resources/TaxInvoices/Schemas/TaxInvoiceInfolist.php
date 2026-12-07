@@ -8,8 +8,8 @@ use App\Filament\Resources\Invoices\Schemas\InvoiceInfolist;
 use App\Filament\Resources\TaxInvoices\TaxInvoiceResource;
 use App\Models\Invoice;
 use App\Models\TaxInvoice;
-use App\Providers\AppServiceProvider;
 use App\Support\Money;
+use App\Support\Region;
 use Filament\Infolists\Components\RepeatableEntry;
 use Filament\Infolists\Components\RepeatableEntry\TableColumn;
 use Filament\Infolists\Components\TextEntry;
@@ -37,14 +37,14 @@ class TaxInvoiceInfolist
                             ->badge()
                             ->color(fn (TaxInvoice $record) => $record->statusColor()),
                         TextEntry::make('date')
-                            ->date(AppServiceProvider::dateFormat()),
+                            ->date(Region::dateFormat()),
                         TextEntry::make('notice.due_date')
                             ->label('Due')
-                            ->date(AppServiceProvider::dateFormat())
+                            ->date(Region::dateFormat())
                             ->placeholder('—')
                             ->hidden(fn (TaxInvoice $record) => $record->isCreditNote()),
                         TextEntry::make('paid_on')
-                            ->date(AppServiceProvider::dateFormat())
+                            ->date(Region::dateFormat())
                             ->placeholder('—')
                             ->hidden(fn (TaxInvoice $record) => $record->isCreditNote()),
                         TextEntry::make('creditedInvoice.number')
@@ -114,7 +114,7 @@ class TaxInvoiceInfolist
                         TableColumn::make(__('Total')),
                     ])
                     ->schema([
-                        TextEntry::make('date')->date(AppServiceProvider::dateFormat()),
+                        TextEntry::make('date')->date(Region::dateFormat()),
                         TextEntry::make('number')
                             ->color('primary')
                             ->url(fn (TaxInvoice $record) => TaxInvoiceResource::getUrl('view', ['record' => $record])),

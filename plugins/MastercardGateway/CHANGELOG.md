@@ -2,6 +2,11 @@
 
 Every version of this plugin, newest first. The version is in `plugin.json`; it ships with GaiaCP.
 
+## [1.0.3] - 2026-12-06
+
+- The hourly check also reads payments marked failed, for a day: a client whose first card was declined can pay with
+  another on the gateway's page and close the browser, and that payment was only recorded if they came back
+
 ## [1.0.2] - 2026-12-06
 
 - Uses GaiaCP's shared checks of a payment notice (what is due, whether it can be paid, whether a taken payment still

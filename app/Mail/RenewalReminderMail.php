@@ -6,9 +6,9 @@ use App\Enums\MailTemplate;
 use App\Enums\ServiceType;
 use App\Models\Client;
 use App\Models\Service;
-use App\Providers\AppServiceProvider;
 use App\Support\MailTemplates;
 use App\Support\Money;
+use App\Support\Region;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\HtmlString;
 
@@ -80,12 +80,12 @@ class RenewalReminderMail extends ClientMail
                 $label .= ' — '.__('overdue');
             }
 
-            return [$label, $service->next_due_date->format(AppServiceProvider::dateFormat()), Money::format($service->price_cents, $service->currency)];
+            return [$label, $service->next_due_date->format(Region::dateFormat()), Money::format($service->price_cents, $service->currency)];
         });
 
         return MailTemplates::common($this->client) + [
             'services' => MailTemplates::table([__('Service'), __('Due date'), __('Amount')], $rows),
-            'due_date' => $services->min('next_due_date')?->format(AppServiceProvider::dateFormat()),
+            'due_date' => $services->min('next_due_date')?->format(Region::dateFormat()),
             'total' => $services->groupBy('currency')
                 ->map(fn ($group, $currency) => Money::format($group->sum('price_cents'), $currency))
                 ->join(' + '),

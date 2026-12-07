@@ -8,7 +8,7 @@
     $creditNote = $invoice->isCreditNote();
     $money = fn (int $cents) => \App\Support\Money::format($creditNote && $cents !== 0 ? -$cents : $cents, $invoice->currency);
     $heading = $creditNote ? __('Credit note') : __('Invoice');
-    $date = fn ($value) => $value?->format(\App\Providers\AppServiceProvider::dateFormat());
+    $date = fn ($value) => $value?->format(\App\Support\Region::dateFormat());
     $hasTax = $invoice->tax_cents > 0 || $invoice->items->contains(fn ($item) => $item->tax_cents > 0);
 @endphp
 <!DOCTYPE html>

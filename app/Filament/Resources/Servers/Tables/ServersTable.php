@@ -6,8 +6,8 @@ use App\Filament\Actions\TestConnectionAction;
 use App\Filament\Resources\Servers\Pages\CompareServer;
 use App\Models\Server;
 use App\Plugins\PluginManager;
-use App\Providers\AppServiceProvider;
 use App\Support\Money;
+use App\Support\Region;
 use App\Support\RequestMemo;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
@@ -114,7 +114,7 @@ class ServersTable
 
         $parts = [app(PluginManager::class)->monitoringModule($record->monitor_module)?->monitoringLabel() ?? $record->monitor_module];
         if ($record->monitor_status_since) {
-            $parts[] = __('since :time', ['time' => $record->monitor_status_since->format(AppServiceProvider::dateFormat().' H:i')]);
+            $parts[] = __('since :time', ['time' => $record->monitor_status_since->format(Region::dateFormat().' H:i')]);
         }
         if ($record->monitor_checked_at) {
             $parts[] = __('checked :time', ['time' => $record->monitor_checked_at->format('H:i')]);

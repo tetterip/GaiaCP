@@ -9,9 +9,9 @@ use App\Filament\Actions\ChangeProductAction;
 use App\Filament\Actions\ChangeRequestBulkActions;
 use App\Filament\Resources\Services\ServiceResource;
 use App\Models\UpgradeRequest;
-use App\Providers\AppServiceProvider;
 use App\Provisioning\ProvisioningException;
 use App\Support\Money;
+use App\Support\Region;
 use Filament\Actions\Action;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -59,7 +59,7 @@ class UpgradeRequestsTable
                 TextColumn::make('status')
                     ->badge()
                     ->description(fn (UpgradeRequest $record) => $record->decided_at
-                        ? trim($record->decided_at->format(AppServiceProvider::dateFormat()).' '.$record->decidedBy?->name)
+                        ? trim($record->decided_at->format(Region::dateFormat()).' '.$record->decidedBy?->name)
                         : null),
             ])
             ->defaultSort('created_at', 'desc')
@@ -73,7 +73,7 @@ class UpgradeRequestsTable
                     ->visible(fn (UpgradeRequest $record) => $record->status === ChangeRequestStatus::Pending)
                     ->modalHeading(fn (UpgradeRequest $record) => __('Move :service to :product?', ['service' => $record->serviceName(), 'product' => $record->product->name]))
                     ->modalDescription(fn (UpgradeRequest $record) => __('The new package is set on the server now. The new price is owed from the next due date (:date); a payment notice already issued for it is updated.', [
-                        'date' => $record->service->next_due_date->format(AppServiceProvider::dateFormat()),
+                        'date' => $record->service->next_due_date->format(Region::dateFormat()),
                     ]).' '.__('The client gets the Upgrade Request Approved email, if it is on.'))
                     ->fillForm(fn (UpgradeRequest $record) => [
                         'price' => Money::toDecimal(ChangeProduct::price($record->service, $record->product) ?? $record->price_cents),

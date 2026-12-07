@@ -6,8 +6,8 @@ use App\Filament\Client\Concerns\ScopedToClient;
 use App\Filament\Client\Resources\Payments\Pages\ListPayments;
 use App\Models\Payment;
 use App\Payments\PaymentMethods;
-use App\Providers\AppServiceProvider;
 use App\Support\Money;
+use App\Support\Region;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Support\Icons\Heroicon;
@@ -46,7 +46,7 @@ class PaymentResource extends Resource
             ->columns([
                 TextColumn::make('paid_on')
                     ->label('Date')
-                    ->date(AppServiceProvider::dateFormat())
+                    ->date(Region::dateFormat())
                     ->sortable(),
                 TextColumn::make('service.label')
                     ->label('For')

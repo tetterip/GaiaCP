@@ -7,9 +7,9 @@ use App\Filament\Concerns\LimitedToAdminArea;
 use App\Filament\Concerns\TranslatesPageLabels;
 use App\Filament\Resources\Services\ServiceResource;
 use App\Models\Service;
-use App\Providers\AppServiceProvider;
 use App\Reports\Csv;
 use App\Support\Money;
+use App\Support\Region;
 use BackedEnum;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
@@ -125,7 +125,7 @@ abstract class ServiceReportPage extends Page implements HasTable, ReportCard
                 }
 
                 return $label.': '.collect([$data['from'] ?? null, $data['until'] ?? null])
-                    ->map(fn (?string $d) => $d ? CarbonImmutable::parse($d)->format(AppServiceProvider::dateFormat()) : '…')
+                    ->map(fn (?string $d) => $d ? CarbonImmutable::parse($d)->format(Region::dateFormat()) : '…')
                     ->implode(' – ');
             });
     }
@@ -172,7 +172,7 @@ abstract class ServiceReportPage extends Page implements HasTable, ReportCard
 
     protected static function date(?CarbonInterface $date): ?string
     {
-        return $date?->format(AppServiceProvider::dateFormat());
+        return $date?->format(Region::dateFormat());
     }
 
     protected static function label(?BackedEnum $value): ?string

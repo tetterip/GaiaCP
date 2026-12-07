@@ -2,6 +2,13 @@
 
 Every version of this plugin, newest first. The version is in `plugin.json`; it ships with GaiaCP.
 
+## [1.0.2] - 2026-12-06
+
+- A payment made after the client pressed Cancel, or after a first card was declined, is recorded. Nexi's page stays
+  open after either, so the client could still pay there, but GaiaCP had closed the payment and never read it again:
+  the notice stayed unpaid. A cancelled or failed payment is now read again on Nexi's notification, when the client
+  comes back and every hour for a day
+
 ## [1.0.1] - 2026-12-06
 
 - Uses GaiaCP's shared checks of a payment notice (what is due, whether it can be paid, whether a taken payment still

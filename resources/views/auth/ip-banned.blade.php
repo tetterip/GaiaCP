@@ -32,7 +32,7 @@
             <dt>{{ __('Reason') }}</dt>
             <dd>{{ $ban->reasonText() }}</dd>
             <dt>{{ __('Ban lifted') }}</dt>
-            <dd>{{ $ban->expires_at ? $ban->expires_at->timezone(config('app.timezone'))->format(\App\Providers\AppServiceProvider::dateFormat().' (H:i)') : __('When an administrator lifts it') }}</dd>
+            <dd>{{ $ban->expires_at ? $ban->expires_at->timezone(config('app.timezone'))->format(\App\Support\Region::dateFormat().' (H:i)') : __('When an administrator lifts it') }}</dd>
         </dl>
         <p>{{ __('Logging in from this address is paused. Try again after that time, or contact us if you think this is a mistake.') }}</p>
     </div>

@@ -8,10 +8,10 @@ use App\Filament\Resources\Services\ServiceResource;
 use App\Filament\Resources\Services\Tables\ServicesTable;
 use App\Filament\Widgets\NeedsAttention;
 use App\Models\Service;
-use App\Providers\AppServiceProvider;
 use App\Reports\Csv;
 use App\Support\Money;
 use App\Support\Quarantine;
+use App\Support\Region;
 use Filament\Actions\Action;
 use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ListRecords;
@@ -251,7 +251,7 @@ class ListServices extends ListRecords
                         $service->domain, $service->label, $service->type->getLabel(), $service->client->name, $service->client->company,
                         $service->product?->name, $service->server?->name, $service->username,
                         Money::toDecimal($service->price_cents), $service->currency, $service->billing_cycle->getLabel(),
-                        $service->next_due_date?->format(AppServiceProvider::dateFormat()), $service->status->getLabel(),
+                        $service->next_due_date?->format(Region::dateFormat()), $service->status->getLabel(),
                     ];
                 }
             })(),

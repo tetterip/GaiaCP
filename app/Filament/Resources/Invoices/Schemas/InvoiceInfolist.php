@@ -10,9 +10,9 @@ use App\Filament\Resources\TaxInvoices\TaxInvoiceResource;
 use App\Invoices\NoticeLedger;
 use App\Models\Invoice;
 use App\Payments\PaymentMethods;
-use App\Providers\AppServiceProvider;
 use App\Support\ClientFields;
 use App\Support\Money;
+use App\Support\Region;
 use Filament\Infolists\Components\RepeatableEntry;
 use Filament\Infolists\Components\RepeatableEntry\TableColumn;
 use Filament\Infolists\Components\TextEntry;
@@ -36,10 +36,10 @@ class InvoiceInfolist
                         TextEntry::make('status')
                             ->badge(),
                         TextEntry::make('date')
-                            ->date(AppServiceProvider::dateFormat()),
+                            ->date(Region::dateFormat()),
                         TextEntry::make('due_date')
                             ->label('Due')
-                            ->date(AppServiceProvider::dateFormat())
+                            ->date(Region::dateFormat())
                             ->color(fn (Invoice $record) => $record->isOverdue() ? 'danger' : null),
                         TextEntry::make('subtotal_cents')
                             ->label(fn (Invoice $record) => $record->tax_inclusive ? 'Before tax' : 'Subtotal')
@@ -53,7 +53,7 @@ class InvoiceInfolist
                             ->weight('bold')
                             ->state(fn (Invoice $record) => Money::format($record->total_cents, $record->currency)),
                         TextEntry::make('paid_on')
-                            ->date(AppServiceProvider::dateFormat())
+                            ->date(Region::dateFormat())
                             ->placeholder('—'),
                         TextEntry::make('amount_paid')
                             ->label('Amount paid')
@@ -69,7 +69,7 @@ class InvoiceInfolist
                             ->label('Client says paid')
                             ->state(fn (Invoice $record) => __(':method, :date', [
                                 'method' => PaymentMethods::label($record->payment_claim_method),
-                                'date' => $record->payment_claimed_at?->format(AppServiceProvider::dateFormat().' H:i'),
+                                'date' => $record->payment_claimed_at?->format(Region::dateFormat().' H:i'),
                             ]))
                             ->badge()
                             ->color('warning')
@@ -78,7 +78,7 @@ class InvoiceInfolist
                             ->columnSpan(2),
                         TextEntry::make('emailed_at')
                             ->label('Emailed')
-                            ->dateTime(AppServiceProvider::dateFormat().' H:i')
+                            ->dateTime(Region::dateFormat().' H:i')
                             ->placeholder(__('Not yet')),
                         TextEntry::make('order_id')
                             ->label('Order')

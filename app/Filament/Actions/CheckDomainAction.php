@@ -4,10 +4,10 @@ namespace App\Filament\Actions;
 
 use App\Actions\DomainLifecycle;
 use App\Models\Registrar;
-use App\Providers\AppServiceProvider;
 use App\Provisioning\ProvisioningException;
 use App\Provisioning\RegistrarFactory;
 use App\Support\DomainName;
+use App\Support\Region;
 use Filament\Actions\Action;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
@@ -44,7 +44,7 @@ class CheckDomainAction
 
                 Notification::make()
                     ->title(($expiry = DomainLifecycle::knownExpiry($expiry))
-                        ? __('Connected: :domain expires :date', ['domain' => $domain, 'date' => $expiry->format(AppServiceProvider::dateFormat())])
+                        ? __('Connected: :domain expires :date', ['domain' => $domain, 'date' => $expiry->format(Region::dateFormat())])
                         : __('Connected: :domain is in the account, with no expiry date yet', ['domain' => $domain]))
                     ->body(__('Nameservers: :list', ['list' => $nameservers ? implode(', ', $nameservers) : __('(none returned)')]))
                     ->success()

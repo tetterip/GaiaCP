@@ -6,7 +6,7 @@ use App\Actions\CertificateLifecycle;
 use App\Enums\CertificateStatus;
 use App\Models\Certificate;
 use App\Models\Service;
-use App\Providers\AppServiceProvider;
+use App\Support\Region;
 use Filament\Infolists\Components\KeyValueEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Component;
@@ -29,11 +29,11 @@ class CertificateEntries
                 ->placeholder('—'),
             TextEntry::make('certificate_expires_at')
                 ->label('Valid until')
-                ->state(fn (?Service $record) => self::certificate($record)?->expires_at?->format(AppServiceProvider::dateFormat()))
+                ->state(fn (?Service $record) => self::certificate($record)?->expires_at?->format(Region::dateFormat()))
                 ->placeholder('—'),
             TextEntry::make('certificate_ends_at')
                 ->label('Order ends')
-                ->state(fn (?Service $record) => self::certificate($record)?->ends_at?->format(AppServiceProvider::dateFormat()))
+                ->state(fn (?Service $record) => self::certificate($record)?->ends_at?->format(Region::dateFormat()))
                 ->helperText(__('A certificate lasts at most 200 days: a new one is issued in the order before it ends.'))
                 ->placeholder('—')
                 ->visible(! $client),
@@ -45,7 +45,7 @@ class CertificateEntries
             TextEntry::make('certificate_hosting')
                 ->label('Hosting account')
                 ->state(fn (?Service $record) => ($certificate = self::certificate($record))?->installed_at && $certificate->hostingService
-                    ? __(':domain: installed on :date', ['domain' => $certificate->hostingService->domain, 'date' => $certificate->installed_at->format(AppServiceProvider::dateFormat())])
+                    ? __(':domain: installed on :date', ['domain' => $certificate->hostingService->domain, 'date' => $certificate->installed_at->format(Region::dateFormat())])
                     : null)
                 ->visible(fn (?Service $record) => self::certificate($record)?->installed_at !== null && self::certificate($record)?->hostingService !== null),
             TextEntry::make('certificate_method')

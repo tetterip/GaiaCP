@@ -9,8 +9,8 @@ use App\Filament\Client\Resources\PaymentNotices\PaymentNoticeResource;
 use App\Models\Invoice;
 use App\Models\Product;
 use App\Models\Service;
-use App\Providers\AppServiceProvider;
 use App\Support\Money;
+use App\Support\Region;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Radio;
 use Filament\Notifications\Notification;
@@ -39,7 +39,7 @@ class OrderAddon
             ->visible(fn (Service $record) => ClientAddons::canAdd($record))
             ->modalHeading(fn (Service $record) => __('Add an add-on to :service', ['service' => $record->domain ?: $record->label]))
             ->modalDescription(fn (Service $record) => __('It renews together with the service, on :date. Now you pay only for the days until then.', [
-                'date' => $record->next_due_date->format(AppServiceProvider::dateFormat()),
+                'date' => $record->next_due_date->format(Region::dateFormat()),
             ]))
             ->schema(fn (Service $record) => [
                 Radio::make('product_id')
@@ -82,7 +82,7 @@ class OrderAddon
 
         $now = __(':amount now until :date', [
             'amount' => Money::format($quote['days'], $service->currency),
-            'date' => $service->next_due_date->format(AppServiceProvider::dateFormat()),
+            'date' => $service->next_due_date->format(Region::dateFormat()),
         ]);
 
         return $quote['setup'] > 0

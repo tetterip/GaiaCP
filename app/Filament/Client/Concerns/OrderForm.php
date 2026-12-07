@@ -12,7 +12,6 @@ use App\Models\Client;
 use App\Models\Product;
 use App\Models\ProductGroup;
 use App\Models\Tld;
-use App\Providers\AppServiceProvider;
 use App\Rules\ValidDomain;
 use App\Support\Currencies;
 use App\Support\DomainSsl;
@@ -20,6 +19,7 @@ use App\Support\Money;
 use App\Support\OrderCatalogue;
 use App\Support\ProductIcons;
 use App\Support\ProductOptions;
+use App\Support\Region;
 use App\Support\Tax;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Checkbox;
@@ -398,7 +398,7 @@ trait OrderForm
     private function saleNote(Product $product): string
     {
         return $product->sale_ends_on
-            ? __('First period only, until :date', ['date' => $product->sale_ends_on->format(AppServiceProvider::dateFormat())])
+            ? __('First period only, until :date', ['date' => $product->sale_ends_on->format(Region::dateFormat())])
             : __('First period only');
     }
 

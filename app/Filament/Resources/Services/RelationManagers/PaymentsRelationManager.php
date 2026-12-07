@@ -11,8 +11,8 @@ use App\Filament\Resources\Services\ServiceResource;
 use App\Models\Payment;
 use App\Models\ProviderPaymentState;
 use App\Payments\PaymentMethods;
-use App\Providers\AppServiceProvider;
 use App\Support\Money;
+use App\Support\Region;
 use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
@@ -59,7 +59,7 @@ class PaymentsRelationManager extends RelationManager
                     ->placeholder('—'),
                 TextColumn::make('due_date_after')
                     ->label('Covers')
-                    ->formatStateUsing(fn (Payment $record) => $record->due_date_before->format(AppServiceProvider::dateFormat()).' → '.$record->due_date_after->format(AppServiceProvider::dateFormat())),
+                    ->formatStateUsing(fn (Payment $record) => $record->due_date_before->format(Region::dateFormat()).' → '.$record->due_date_after->format(Region::dateFormat())),
                 TextColumn::make('recordedBy.name')
                     ->label('Recorded by')
                     ->toggleable(isToggledHiddenByDefault: true),
@@ -75,12 +75,12 @@ class PaymentsRelationManager extends RelationManager
                     ->modalDescription(fn (Payment $record) => RefundPayment::provider($record)
                         ? __('Records that :amount of :date was given back, and issues a credit note if an invoice was issued for it. With :provider, the money goes back to the client\'s card or account at once and cannot be taken again. The due date and the service stay as they are: cancel or terminate the service if it ends.', [
                             'amount' => Money::format($record->amount_cents, $record->currency),
-                            'date' => $record->paid_on->format(AppServiceProvider::dateFormat()),
+                            'date' => $record->paid_on->format(Region::dateFormat()),
                             'provider' => PaymentMethods::label($record->method),
                         ])
                         : __('Records that :amount of :date was given back, on the day you choose, and issues a credit note if an invoice was issued for it. Nothing is sent to Stripe, PayPal or the bank: refund it there yourself. The due date and the service stay as they are: cancel or terminate the service if it ends.', [
                             'amount' => Money::format($record->amount_cents, $record->currency),
-                            'date' => $record->paid_on->format(AppServiceProvider::dateFormat()),
+                            'date' => $record->paid_on->format(Region::dateFormat()),
                         ]))
                     ->schema(fn (Payment $record) => [
                         Radio::make('to')
@@ -123,7 +123,7 @@ class PaymentsRelationManager extends RelationManager
                     ->icon(Heroicon::OutlinedArrowUturnLeft)
                     ->color('danger')
                     ->requiresConfirmation()
-                    ->modalDescription(fn (Payment $record) => __('Deletes this payment and sets the due date back to :date.', ['date' => $record->due_date_before->format(AppServiceProvider::dateFormat())])
+                    ->modalDescription(fn (Payment $record) => __('Deletes this payment and sets the due date back to :date.', ['date' => $record->due_date_before->format(Region::dateFormat())])
                         .($record->service?->type === ServiceType::Domain ? ' '.__('A renewal it made at the registrar stays: the registrar is not asked to undo it.') : ''))
                     ->visible(fn (Payment $record) => ReversePayment::canReverse($record))
                     ->action(function (Payment $record) {

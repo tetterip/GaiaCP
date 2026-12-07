@@ -5,7 +5,7 @@ namespace App\Filament\Client\Resources\Emails;
 use App\Filament\Client\Concerns\ScopedToClient;
 use App\Filament\Client\Resources\Emails\Pages\ListEmails;
 use App\Models\EmailLog;
-use App\Providers\AppServiceProvider;
+use App\Support\Region;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Resources\Resource;
@@ -54,7 +54,7 @@ class EmailResource extends Resource
             ->columns([
                 TextColumn::make('created_at')
                     ->label('Date')
-                    ->dateTime(AppServiceProvider::dateFormat().' H:i')
+                    ->dateTime(Region::dateFormat().' H:i')
                     ->sortable(),
                 TextColumn::make('subject')
                     ->placeholder(__('(no subject)'))

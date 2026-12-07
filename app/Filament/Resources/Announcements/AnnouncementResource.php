@@ -11,8 +11,8 @@ use App\Filament\Resources\Announcements\Pages\CreateAnnouncement;
 use App\Filament\Resources\Announcements\Pages\EditAnnouncement;
 use App\Filament\Resources\Announcements\Pages\ListAnnouncements;
 use App\Models\Announcement;
-use App\Providers\AppServiceProvider;
 use App\Support\Locales;
+use App\Support\Region;
 use BackedEnum;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -130,7 +130,7 @@ class AnnouncementResource extends Resource
                     ->wrap(),
                 TextColumn::make('published_at')
                     ->label('Published')
-                    ->dateTime(AppServiceProvider::dateFormat().' H:i')
+                    ->dateTime(Region::dateFormat().' H:i')
                     ->placeholder(__('Draft'))
                     ->sortable(),
                 IconColumn::make('clients_only')

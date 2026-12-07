@@ -137,14 +137,16 @@ class MastercardPayments
 
     /**
      * Looks up at the gateway the payments GaiaCP is still waiting on, in case the client never came back: an open
-     * one for OPEN_HOURS (then it is closed as expired and named in the activity log). Hourly.
+     * one for OPEN_HOURS (then it is closed as expired and named in the activity log), and a failed one for as long,
+     * since the client can try another card on the gateway's page. Hourly.
      */
     public function recheck(): int
     {
         $waiting = MastercardPayment::query()
             ->where('live', MastercardApi::mode() === 'live') // each read as the merchant of its own mode only
-            ->where('status', MastercardPayment::OPEN)
-            ->where('created_at', '<', now()->subMinutes(15))
+            ->where(fn ($query) => $query
+                ->where(fn ($open) => $open->where('status', MastercardPayment::OPEN)->where('created_at', '<', now()->subMinutes(15)))
+                ->orWhere(fn ($failed) => $failed->where('status', MastercardPayment::FAILED)->where('created_at', '>', now()->subHours(self::OPEN_HOURS))))
             ->get();
 
         foreach ($waiting as $payment) {

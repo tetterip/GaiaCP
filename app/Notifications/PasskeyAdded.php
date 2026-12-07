@@ -5,7 +5,7 @@ namespace App\Notifications;
 use App\Mail\SecurityNoticeMail;
 use App\Models\Passkey;
 use App\Models\User;
-use App\Providers\AppServiceProvider;
+use App\Support\Region;
 use Filament\Facades\Filament;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
@@ -29,7 +29,7 @@ class PasskeyAdded extends Notification
     public function toMail(object $notifiable): SecurityNoticeMail
     {
         $name = config('gaiacp.company.name') ?: config('app.name');
-        $when = $this->passkey->created_at->timezone(config('app.timezone'))->format(AppServiceProvider::dateFormat().' H:i');
+        $when = $this->passkey->created_at->timezone(config('app.timezone'))->format(Region::dateFormat().' H:i');
 
         $mail = (new MailMessage)
             ->subject(__('A passkey was added to your :name login', ['name' => $name]))

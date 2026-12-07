@@ -11,9 +11,9 @@ use App\Models\InvoiceItem;
 use App\Models\Payment;
 use App\Models\TaxInvoice;
 use App\Models\TaxInvoiceItem;
-use App\Providers\AppServiceProvider;
 use App\Support\MailTemplates;
 use App\Support\Money;
+use App\Support\Region;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\HtmlString;
 
@@ -114,7 +114,7 @@ class IssueInvoice
     public static function values(TaxInvoice $invoice): array
     {
         $money = fn (int $cents) => Money::format($cents, $invoice->currency);
-        $date = fn ($value) => $value?->format(AppServiceProvider::dateFormat());
+        $date = fn ($value) => $value?->format(Region::dateFormat());
 
         return [
             'tax_invoice_number' => $invoice->number,

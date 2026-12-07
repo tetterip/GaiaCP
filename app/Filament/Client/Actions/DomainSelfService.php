@@ -8,9 +8,9 @@ use App\Enums\DomainRegistrationType;
 use App\Enums\ServiceStatus;
 use App\Filament\Actions\DomainRegistrarActions;
 use App\Models\Service;
-use App\Providers\AppServiceProvider;
 use App\Provisioning\ProvisioningException;
 use App\Support\DomainName;
+use App\Support\Region;
 use Closure;
 use Filament\Actions\Action;
 use Filament\Forms\Components\TextInput;
@@ -177,8 +177,8 @@ class DomainSelfService
             ->requiresConfirmation()
             ->modalHeading(fn (Service $record) => $record->auto_renew ? __('Turn off auto renew') : __('Turn on auto renew'))
             ->modalDescription(fn (Service $record) => $record->auto_renew
-                ? __('You will get no more payment notices for :domain and it ends on :date. You can turn it back on before then.', ['domain' => $record->domain, 'date' => $record->next_due_date->format(AppServiceProvider::dateFormat())])
-                : __(':domain renews again: you get a payment notice before :date.', ['domain' => $record->domain, 'date' => $record->next_due_date->format(AppServiceProvider::dateFormat())]))
+                ? __('You will get no more payment notices for :domain and it ends on :date. You can turn it back on before then.', ['domain' => $record->domain, 'date' => $record->next_due_date->format(Region::dateFormat())])
+                : __(':domain renews again: you get a payment notice before :date.', ['domain' => $record->domain, 'date' => $record->next_due_date->format(Region::dateFormat())]))
             ->color('gray')
             ->modalSubmitActionLabel(fn (Service $record) => $record->auto_renew ? __('Turn off') : __('Turn on'))
             ->modalSubmitAction(fn ($action, Service $record) => $action->color($record->auto_renew ? 'danger' : 'primary'))

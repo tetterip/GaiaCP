@@ -33,10 +33,10 @@ use App\Models\Ticket;
 use App\Models\User;
 use App\Payments\PaymentMethods;
 use App\Plugins\PluginManager;
-use App\Providers\AppServiceProvider;
 use App\Push\WebPush;
 use App\Support\ActivityText;
 use App\Support\Money;
+use App\Support\Region;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterval;
 use Filament\Actions\Action;
@@ -232,7 +232,7 @@ class AdminAlerts
             'domain.expiring' => [
                 __('Domain :name expires on :date', [
                     'name' => $service,
-                    'date' => isset($log->properties['expires_at']) ? CarbonImmutable::parse($log->properties['expires_at'])->format(AppServiceProvider::dateFormat()) : '',
+                    'date' => isset($log->properties['expires_at']) ? CarbonImmutable::parse($log->properties['expires_at'])->format(Region::dateFormat()) : '',
                 ]),
                 $client,
                 'heroicon-o-globe-alt', 'warning',
@@ -358,7 +358,7 @@ class AdminAlerts
             ],
             'scheduler.stopped' => [
                 isset($log->properties['last_run'])
-                    ? __('Cron has not run since :time', ['time' => CarbonImmutable::parse($log->properties['last_run'])->format(AppServiceProvider::dateFormat().' H:i')])
+                    ? __('Cron has not run since :time', ['time' => CarbonImmutable::parse($log->properties['last_run'])->format(Region::dateFormat().' H:i')])
                     : __('Cron has not run yet'),
                 __('Payment notices, suspensions and the other daily jobs wait until it runs again.'),
                 'heroicon-o-clock', 'danger',
@@ -424,7 +424,7 @@ class AdminAlerts
             __(':client, :amount, due :date', [
                 'client' => $invoice->client?->name,
                 'amount' => Money::format($invoice->total_cents, $invoice->currency),
-                'date' => $invoice->due_date->format(AppServiceProvider::dateFormat()),
+                'date' => $invoice->due_date->format(Region::dateFormat()),
             ]),
             'heroicon-o-document-text', 'info',
             InvoiceResource::getUrl('view', ['record' => $invoice], panel: 'admin'),

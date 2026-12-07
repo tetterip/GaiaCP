@@ -10,8 +10,8 @@ use App\Enums\ServiceStatus;
 use App\Enums\ServiceType;
 use App\Filament\Certificates\CertificateDownload;
 use App\Models\Service;
-use App\Providers\AppServiceProvider;
 use App\Provisioning\ProvisioningException;
+use App\Support\Region;
 use Closure;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
@@ -152,7 +152,7 @@ class CertificateActions
             ->visible(fn (Service $record) => self::isSsl($record) && $record->certificateDetails?->status === CertificateStatus::Issued)
             ->requiresConfirmation()
             ->modalDescription(fn (Service $record) => __('A new order for the next period, which the provider charges now. The hourly check does this on its own once the service is paid beyond :date.', [
-                'date' => $record->certificateDetails?->ends_at?->format(AppServiceProvider::dateFormat()) ?? __('the order\'s end'),
+                'date' => $record->certificateDetails?->ends_at?->format(Region::dateFormat()) ?? __('the order\'s end'),
             ]))
             ->action(self::run(fn (Service $record, CertificateLifecycle $certificates) => $certificates->renew($record), __('Renewal ordered')));
     }

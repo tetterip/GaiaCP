@@ -1,7 +1,7 @@
 {{-- App\Filament\Resources\Clients\Widgets\ClientSummary, over the client page's tabs; the dashboard's card styles. --}}
 <x-filament-widgets::widget class="gx-card-widget">
     @include('filament.dashboard.styles')
-    @php($date = fn ($value) => $value->format(\App\Providers\AppServiceProvider::dateFormat()))
+    @php($date = fn ($value) => $value->format(\App\Support\Region::dateFormat()))
     <section class="fi-section gx-card">
         <div class="gx-boxes">
             @if ($billing)

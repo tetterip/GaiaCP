@@ -9,7 +9,7 @@ use App\Enums\ServiceType;
 use App\Filament\Clusters\Reports\ServiceReportPage;
 use App\Models\Registrar;
 use App\Models\Service;
-use App\Providers\AppServiceProvider;
+use App\Support\Region;
 use BackedEnum;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
@@ -103,7 +103,7 @@ class DomainsReport extends ServiceReportPage
                 'column' => fn (TextColumn $c) => $c->state(fn (Service $record) => static::yesNo($record->autoRenew))],
             'domainDetails.nameservers' => ['label' => __('Nameservers'), 'value' => fn (Service $s) => implode(', ', $s->domainDetails->nameservers ?? []),
                 'column' => fn (TextColumn $c) => $c->state(fn (Service $record) => implode(', ', $record->domainDetails->nameservers ?? []))->wrap()],
-            'domainDetails.last_synced_at' => ['label' => __('Last synced'), 'value' => fn (Service $s) => $s->domainDetails?->last_synced_at?->format(AppServiceProvider::dateFormat().' H:i'),
+            'domainDetails.last_synced_at' => ['label' => __('Last synced'), 'value' => fn (Service $s) => $s->domainDetails?->last_synced_at?->format(Region::dateFormat().' H:i'),
                 'column' => fn (TextColumn $c) => $c->dateTime()],
             'notes' => ['label' => __('Notes'), 'value' => fn (Service $s) => $s->notes, 'column' => fn (TextColumn $c) => $c->limit(60)->wrap()],
         ];

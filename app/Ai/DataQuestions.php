@@ -16,8 +16,8 @@ use App\Models\Payment;
 use App\Models\Service;
 use App\Models\Ticket;
 use App\Models\User;
-use App\Providers\AppServiceProvider;
 use App\Support\Money;
+use App\Support\Region;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -77,7 +77,7 @@ class DataQuestions
             'services_count' => $this->servicesCount(self::type($params['type'] ?? null), self::status($params['status'] ?? null)),
             'domains_expiring' => $this->domainsExpiring(self::integer($params['days'] ?? null, 1, 365) ?? 30),
             'new_clients' => $this->newClients(...self::period($params)),
-            'open_tickets' => $this->openTickets(TicketStatus::tryFrom((string) ($params['status'] ?? ''))),
+            'open_tickets' => $this->openTickets(TicketStatus::tryFrom(self::word($params['status'] ?? null))),
         };
     }
 
@@ -103,7 +103,7 @@ class DataQuestions
         return $this->answer($title, ['client' => __('Client'), 'owed' => __('Owed'), 'oldest' => __('Oldest due date')], $rows->map(fn (array $row) => [
             'client' => $row['client']->name,
             'owed' => Money::format($row['cents'], $row['currency']),
-            'oldest' => $row['oldest']?->format(AppServiceProvider::dateFormat()),
+            'oldest' => $row['oldest']?->format(Region::dateFormat()),
             'url' => ClientResource::canAccess() ? ClientResource::getUrl('edit', ['record' => $row['client']]) : null,
         ]), self::totals($rows->groupBy('currency')->map->sum('cents')));
     }
@@ -118,7 +118,7 @@ class DataQuestions
                 'number' => $i->number,
                 'client' => $i->client?->name,
                 'total' => Money::format($i->total_cents, $i->currency),
-                'due' => $i->due_date->format(AppServiceProvider::dateFormat()),
+                'due' => $i->due_date->format(Region::dateFormat()),
                 'url' => InvoiceResource::canAccess() ? InvoiceResource::getUrl('view', ['record' => $i]) : null,
             ]), self::totals($notices->groupBy('currency')->map->sum('total_cents')));
     }
@@ -172,7 +172,7 @@ class DataQuestions
                 'service' => $s->label,
                 'client' => $s->client?->name,
                 'price' => Money::format($s->price_cents, $s->currency),
-                'due' => $s->next_due_date?->format(AppServiceProvider::dateFormat()),
+                'due' => $s->next_due_date?->format(Region::dateFormat()),
                 'url' => ServiceResource::canAccess() ? ServiceResource::getUrl('edit', ['record' => $s]) : null,
             ]), self::totals($services->groupBy('currency')->map->sum('price_cents')));
     }
@@ -206,7 +206,7 @@ class DataQuestions
             $domains->map(fn (array $pair) => [
                 'domain' => $pair[0]->domain,
                 'client' => $pair[0]->client?->name,
-                'expires' => $pair[1]->format(AppServiceProvider::dateFormat()),
+                'expires' => $pair[1]->format(Region::dateFormat()),
                 'url' => ServiceResource::canAccess() ? ServiceResource::getUrl('edit', ['record' => $pair[0]]) : null,
             ]), null);
     }
@@ -220,7 +220,7 @@ class DataQuestions
             $clients->map(fn (Client $c) => [
                 'client' => $c->name,
                 'company' => $c->company,
-                'added' => $c->created_at?->format(AppServiceProvider::dateFormat()),
+                'added' => $c->created_at?->format(Region::dateFormat()),
                 'url' => ClientResource::canAccess() ? ClientResource::getUrl('edit', ['record' => $c]) : null,
             ]), (string) $clients->count());
     }
@@ -288,7 +288,7 @@ class DataQuestions
 
     private static function date(CarbonImmutable $date): string
     {
-        return $date->format(AppServiceProvider::dateFormat());
+        return $date->format(Region::dateFormat());
     }
 
     /** An amount in units (100 or "100.50") as cents, or null. */
@@ -304,11 +304,17 @@ class DataQuestions
 
     private static function type(mixed $value): ?ServiceType
     {
-        return ServiceType::tryFrom((string) $value);
+        return ServiceType::tryFrom(self::word($value));
     }
 
     private static function status(mixed $value): ?ServiceStatus
     {
-        return ServiceStatus::tryFrom((string) $value);
+        return ServiceStatus::tryFrom(self::word($value));
+    }
+
+    /** A parameter that is one word; anything else the AI service sent (a list, an object) counts as not given. */
+    private static function word(mixed $value): string
+    {
+        return is_string($value) ? trim($value) : '';
     }
 }

@@ -8,7 +8,7 @@ use App\Filament\Concerns\LimitedToAdminArea;
 use App\Plugins\Catalogue\Listing;
 use App\Plugins\Catalogue\ListingVersion;
 use App\Plugins\Catalogue\Tags;
-use App\Providers\AppServiceProvider;
+use App\Support\Region;
 use Filament\Actions\Action;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Pages\Page;
@@ -161,6 +161,6 @@ class PluginCatalogueEntry extends Page
 
     private function date(ListingVersion $version): string
     {
-        return $version->releasedAt->timezone(config('app.timezone'))->format(AppServiceProvider::dateFormat());
+        return $version->releasedAt->timezone(config('app.timezone'))->format(Region::dateFormat());
     }
 }

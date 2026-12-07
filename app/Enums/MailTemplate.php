@@ -2,7 +2,7 @@
 
 namespace App\Enums;
 
-use App\Providers\AppServiceProvider;
+use App\Support\Region;
 
 /**
  * The emails GaiaCP sends to clients, named as in WHMCS. Each one has a built-in subject and
@@ -357,23 +357,23 @@ enum MailTemplate: string
     {
         return [
             'service' => 'Starter (2.5GB)', 'domain' => 'example.gr', 'amount' => '€80.00', 'billing_cycle' => 'Annually',
-            'next_due_date' => now()->addYear()->format(AppServiceProvider::dateFormat()), 'package' => 'starter', 'username' => 'examplegr',
+            'next_due_date' => now()->addYear()->format(Region::dateFormat()), 'package' => 'starter', 'username' => 'examplegr',
             'password' => 'Xy7pQ2mN4vR8sT1w', 'server_name' => 'server1', 'server_hostname' => 'server1.example.com', 'server_ip' => '203.0.113.10',
             'control_panel_url' => 'https://server1.example.com:8443', 'suspension_reason' => 'Overdue on payment',
             'ip_address' => '203.0.113.25', 'vps_user' => 'root', 'control_panel_login' => 'Sign in with the username examplegr, the service\'s password and the realm "Proxmox VE authentication server".',
-            'cancellation_type' => 'At the end of the billing period', 'cancellation_date' => now()->addYear()->format(AppServiceProvider::dateFormat()),
-            'registration_years' => '1', 'expiry_date' => now()->addYear()->format(AppServiceProvider::dateFormat()), 'nameservers' => "ns1.example.com\nns2.example.com",
-            'order_number' => '42', 'order_date' => now()->format(AppServiceProvider::dateFormat()), 'order_total' => '€95.00',
-            'invoice_number' => 'PF-2026-0042', 'invoice_date' => now()->format(AppServiceProvider::dateFormat()), 'invoice_due_date' => now()->addDays(7)->format(AppServiceProvider::dateFormat()),
+            'cancellation_type' => 'At the end of the billing period', 'cancellation_date' => now()->addYear()->format(Region::dateFormat()),
+            'registration_years' => '1', 'expiry_date' => now()->addYear()->format(Region::dateFormat()), 'nameservers' => "ns1.example.com\nns2.example.com",
+            'order_number' => '42', 'order_date' => now()->format(Region::dateFormat()), 'order_total' => '€95.00',
+            'invoice_number' => 'PF-2026-0042', 'invoice_date' => now()->format(Region::dateFormat()), 'invoice_due_date' => now()->addDays(7)->format(Region::dateFormat()),
             'client_area_url' => 'https://clients.example.gr/login', 'set_password_url' => 'https://clients.example.gr/password-reset/reset?token=…',
             'verification_url' => 'https://clients.example.gr/email-verification/verify/7/…',
             'how_to_log_in' => '[Log in](https://clients.example.gr/login) with your email address and password. If you forgot your password, [choose a new one](https://clients.example.gr/password-reset/request).',
-            'effective_date' => now()->addDays(30)->format(AppServiceProvider::dateFormat()), 'new_product' => 'Business (10GB)', 'new_price' => '€120.00', 'transfer_price' => '€12.00', 'renewal_price' => '€25.00',
+            'effective_date' => now()->addDays(30)->format(Region::dateFormat()), 'new_product' => 'Business (10GB)', 'new_price' => '€120.00', 'transfer_price' => '€12.00', 'renewal_price' => '€25.00',
             'ticket_number' => 'T-000042', 'ticket_subject' => 'Email not working', 'ticket_department' => 'Technical support',
             'ticket_message' => 'Hello, I cannot send email from my phone since this morning.', 'admin_name' => 'Maria',
             'validation_method' => 'DNS record (CNAME)', 'validation' => "Name: `_3f1c2a.example.gr`<br>\nType: `CNAME`<br>\nValue: `9a8b7c.6d5e4f.sectigo.com`",
-            'quote_number' => 'QT-2026-0042', 'quote_valid_until' => now()->addDays(30)->format(AppServiceProvider::dateFormat()), 'quote_intro' => 'As we discussed, hosting for your shop with its domain.', 'quote_total' => '€95.00', 'quote_url' => 'https://clients.example.gr/quote/…',
-            'tax_invoice_number' => 'INV-2026-0042', 'tax_invoice_date' => now()->format(AppServiceProvider::dateFormat()),
+            'quote_number' => 'QT-2026-0042', 'quote_valid_until' => now()->addDays(30)->format(Region::dateFormat()), 'quote_intro' => 'As we discussed, hosting for your shop with its domain.', 'quote_total' => '€95.00', 'quote_url' => 'https://clients.example.gr/quote/…',
+            'tax_invoice_number' => 'INV-2026-0042', 'tax_invoice_date' => now()->format(Region::dateFormat()),
             'invoice_subtotal' => '€95.00', 'invoice_tax' => '', 'invoice_total' => '€95.00', 'days_overdue' => '7', 'epp_code' => 'aB3#kL9$mQ2x',
         ];
     }

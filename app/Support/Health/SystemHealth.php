@@ -7,11 +7,11 @@ use App\Models\Domain;
 use App\Models\Registrar;
 use App\Models\Server;
 use App\Models\User;
-use App\Providers\AppServiceProvider;
 use App\Provisioning\ProvisionerFactory;
 use App\Provisioning\RegistrarFactory;
 use App\Support\Branding;
 use App\Support\Demo;
+use App\Support\Region;
 use App\Support\StoredTime;
 use App\Support\SvgLogo;
 use App\Support\Version;
@@ -587,7 +587,7 @@ class SystemHealth
 
     private function ago(CarbonImmutable $at): string
     {
-        return $at->timezone(config('app.timezone'))->format(AppServiceProvider::dateFormat().' H:i').' ('.$at->diffForHumans().')';
+        return $at->timezone(config('app.timezone'))->format(Region::dateFormat().' H:i').' ('.$at->diffForHumans().')';
     }
 
     private function bytes(string $value): int

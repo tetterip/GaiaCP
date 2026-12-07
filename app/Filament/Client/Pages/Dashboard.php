@@ -24,11 +24,11 @@ use App\Models\Quote;
 use App\Models\Service;
 use App\Models\Ticket;
 use App\Monitoring\MonitorStatus;
-use App\Providers\AppServiceProvider;
 use App\Support\Currencies;
 use App\Support\Greeting;
 use App\Support\MailTemplates;
 use App\Support\Money;
+use App\Support\Region;
 use BackedEnum;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
@@ -215,7 +215,7 @@ class Dashboard extends Page
         }
 
         $rows = [];
-        $date = fn ($value) => $value->format(AppServiceProvider::dateFormat());
+        $date = fn ($value) => $value->format(Region::dateFormat());
         $name = fn (Service $service) => $service->domain ?: $service->label;
         $row = fn (string $text, ?string $detail, string $action, string $url, string $tone, string $icon) => compact('text', 'detail', 'action', 'url', 'tone', 'icon');
 

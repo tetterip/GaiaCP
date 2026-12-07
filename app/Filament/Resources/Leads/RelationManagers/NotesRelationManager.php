@@ -6,7 +6,7 @@ use App\Actions\Leads;
 use App\Filament\Concerns\TranslatesRelationManagerTitle;
 use App\Models\Lead;
 use App\Models\LeadNote;
-use App\Providers\AppServiceProvider;
+use App\Support\Region;
 use BackedEnum;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
@@ -70,7 +70,7 @@ class NotesRelationManager extends RelationManager
                     ->placeholder('–'),
                 TextColumn::make('created_at')
                     ->label('Date')
-                    ->dateTime(AppServiceProvider::dateFormat().' H:i'),
+                    ->dateTime(Region::dateFormat().' H:i'),
             ])
             ->headerActions([
                 CreateAction::make()

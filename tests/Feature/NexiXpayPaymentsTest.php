@@ -219,6 +219,47 @@ class NexiXpayPaymentsTest extends TestCase
         $this->assertSame(0, Payment::count());
     }
 
+    public function test_a_payment_made_after_a_cancel_or_a_decline_is_still_recorded(): void
+    {
+        // Cancel pressed, then back to Nexi's page and paid: Nexi's notification finds it cancelled here.
+        $payment = $this->start();
+        $this->operations = null;
+        $this->back($payment, cancelled: true);
+        $this->assertSame(NexiXpayPayment::CANCELLED, $payment->fresh()->status);
+
+        $this->authorised();
+        $this->notify($payment)->assertOk();
+        $this->assertSame(NexiXpayPayment::PAID, $payment->fresh()->status);
+        $this->assertSame(InvoiceStatus::Paid, $this->notice->fresh()->status);
+        $this->notify($payment)->assertOk();
+        $this->assertSame(1, Payment::count());
+    }
+
+    public function test_the_hourly_recheck_reads_a_declined_payment_again_for_a_day(): void
+    {
+        $payment = $this->start();
+        $this->authorised('DECLINED');
+        $this->back($payment);
+        $this->assertSame(NexiXpayPayment::FAILED, $payment->fresh()->status);
+
+        // Still declined: it stays failed. A second card accepted on the same page, the client never came back: recorded.
+        $this->travel(20)->minutes();
+        app(NexiXpayPayments::class)->recheck();
+        $this->assertSame(NexiXpayPayment::FAILED, $payment->fresh()->status);
+
+        $this->operations[] = ['orderId' => 'X', 'operationId' => 'OP2', 'operationType' => 'AUTHORIZATION', 'operationResult' => 'AUTHORIZED', 'operationAmount' => '6000', 'operationCurrency' => 'EUR'];
+        app(NexiXpayPayments::class)->recheck();
+        $this->assertSame(NexiXpayPayment::PAID, $payment->fresh()->status);
+        $this->assertSame(1, Payment::count());
+
+        // After a day a failed one is no longer read.
+        $old = NexiXpayPayment::create(['invoice_id' => $this->notice->id, 'order_id' => 'OLDFAILED1', 'amount_cents' => 6000, 'currency' => 'EUR', 'status' => NexiXpayPayment::FAILED]);
+        $this->travel(25)->hours();
+        app(NexiXpayPayments::class)->recheck();
+        Http::assertNotSent(fn (Request $request) => str_ends_with($request->url(), '/orders/OLDFAILED1'));
+        $this->assertSame(NexiXpayPayment::FAILED, $old->fresh()->status);
+    }
+
     public function test_the_notification_needs_the_payments_security_token_and_is_only_a_hint(): void
     {
         $payment = $this->start();

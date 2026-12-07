@@ -1,6 +1,6 @@
 @php
     use App\Notifications\AdminAlerts;
-    use App\Providers\AppServiceProvider;
+    use App\Support\Region;
     use App\Support\Money;
     use Illuminate\Support\Str;
 
@@ -10,7 +10,7 @@
      * all draw them. The <style> block only adds the phone layout and dark colours where a mail client reads it.
      */
     /** @var \App\Reports\DailySummary $summary */
-    $dateFormat = AppServiceProvider::dateFormat();
+    $dateFormat = Region::dateFormat();
     $font = "-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
     $ages = [
         ['bar' => '#fbbf24', 'chip' => '#fef3c7', 'ink' => '#92400e'],

@@ -10,9 +10,9 @@ use App\Mail\ClientMailer;
 use App\Models\ActivityLog;
 use App\Models\Service;
 use App\Models\Tld;
-use App\Providers\AppServiceProvider;
 use App\Support\MailTemplates;
 use App\Support\Money;
+use App\Support\Region;
 use Carbon\CarbonImmutable;
 
 /**
@@ -134,7 +134,7 @@ class ChangePrice
 
         // Sent although its template switch is off: the admin ticked "Email the clients".
         return $this->mailer->send(MailTemplate::PriceChange, $first->client, fn () => [
-            'effective_date' => $from->format(AppServiceProvider::dateFormat()),
+            'effective_date' => $from->format(Region::dateFormat()),
             'price_changes' => MailTemplates::table(
                 [__('Service'), __('Billing cycle'), __('Current price'), __('New price')],
                 collect($services)->map(fn (Service $s) => [

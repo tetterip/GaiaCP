@@ -15,7 +15,6 @@ use App\Filament\Resources\Leads\RelationManagers\NotesRelationManager;
 use App\Filament\Resources\Leads\Tables\LeadBulkActions;
 use App\Models\Lead;
 use App\Models\User;
-use App\Providers\AppServiceProvider;
 use App\Support\Region;
 use BackedEnum;
 use Filament\Actions\EditAction;
@@ -134,7 +133,7 @@ class LeadResource extends Resource
                     DatePicker::make('next_contact_on')
                         ->label('Next contact')
                         ->native(false)
-                        ->displayFormat(AppServiceProvider::dateFormat())
+                        ->displayFormat(Region::dateFormat())
                         ->helperText(__('That morning the bell reminds whoever it is assigned to (else everyone in Sales).')),
                     Textarea::make('notes')
                         ->label('Looking for')
@@ -177,7 +176,7 @@ class LeadResource extends Resource
                     ->description(fn (Lead $record) => $record->status === LeadStatus::Lost ? $record->lost_reason : null),
                 TextColumn::make('next_contact_on')
                     ->label('Next contact')
-                    ->date(AppServiceProvider::dateFormat())
+                    ->date(Region::dateFormat())
                     ->color(fn (Lead $record) => $record->status->isOpen() && $record->next_contact_on?->lte(today()) ? 'danger' : null)
                     ->placeholder('–')
                     ->sortable(),
@@ -187,7 +186,7 @@ class LeadResource extends Resource
                     ->toggleable(),
                 TextColumn::make('created_at')
                     ->label('Added')
-                    ->date(AppServiceProvider::dateFormat())
+                    ->date(Region::dateFormat())
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])

@@ -9,8 +9,8 @@ use App\Enums\ServiceStatus;
 use App\Enums\ServiceType;
 use App\Filament\Forms\NameserversInput;
 use App\Models\Service;
-use App\Providers\AppServiceProvider;
 use App\Provisioning\ProvisioningException;
+use App\Support\Region;
 use Closure;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
@@ -171,7 +171,7 @@ class DomainActions
 
             $expires = $record->fresh('domainDetails')->domainDetails?->expires_at;
             Notification::make()->title($success)
-                ->body($expires ? __('Expires on :date', ['date' => $expires->format(AppServiceProvider::dateFormat())]) : null)
+                ->body($expires ? __('Expires on :date', ['date' => $expires->format(Region::dateFormat())]) : null)
                 ->success()->send();
 
             if (method_exists($livewire, 'refreshFormData')) {

@@ -5,7 +5,7 @@ namespace App\Filament\Resources\ModuleQueue\Tables;
 use App\Actions\ModuleQueue;
 use App\Filament\Resources\Services\ServiceResource;
 use App\Models\ModuleQueueItem;
-use App\Providers\AppServiceProvider;
+use App\Support\Region;
 use Filament\Actions\Action;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
@@ -46,7 +46,7 @@ class ModuleQueueTable
                     ->label('Resolved')
                     ->formatStateUsing(fn (ModuleQueueItem $record) => $record->resolutionLabel())
                     ->description(fn (ModuleQueueItem $record) => $record->resolved_at
-                        ? trim($record->resolved_at->format(AppServiceProvider::dateFormat().' H:i').' '.$record->resolvedBy?->name)
+                        ? trim($record->resolved_at->format(Region::dateFormat().' H:i').' '.$record->resolvedBy?->name)
                         : null)
                     ->placeholder('–')
                     ->visible(fn ($livewire) => ($livewire->activeTab ?? null) === 'resolved'),

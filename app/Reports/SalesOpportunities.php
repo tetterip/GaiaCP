@@ -8,9 +8,9 @@ use App\Enums\ServiceStatus;
 use App\Enums\ServiceType;
 use App\Models\Service;
 use App\Models\Tld;
-use App\Providers\AppServiceProvider;
 use App\Support\DomainName;
 use App\Support\Money;
+use App\Support\Region;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
@@ -133,7 +133,7 @@ final class SalesOpportunities
     /** What the row says about it. */
     public static function detail(string $kind, Service $service): string
     {
-        $date = fn (CarbonInterface $d) => $d->format(AppServiceProvider::dateFormat());
+        $date = fn (CarbonInterface $d) => $d->format(Region::dateFormat());
 
         return match ($kind) {
             'transfer' => $service->type === ServiceType::Domain
@@ -161,7 +161,7 @@ final class SalesOpportunities
                 : null],
             'hosting' => [],
             'winback' => [
-                'expiry_date' => self::expiry($service)?->format(AppServiceProvider::dateFormat()),
+                'expiry_date' => self::expiry($service)?->format(Region::dateFormat()),
                 'renewal_price' => Money::format($service->price_cents + (int) array_sum($tld?->lateFees(self::expiry($service), $today, $currency) ?? []), $currency),
             ],
         };

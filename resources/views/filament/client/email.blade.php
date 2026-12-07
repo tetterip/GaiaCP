@@ -1,7 +1,7 @@
 @php /** @var \App\Models\EmailLog $entry */ @endphp
 <div style="display: grid; gap: .75rem;">
     <div style="font-size: .875rem; opacity: .75;">
-        {{ $entry->created_at->format(\App\Providers\AppServiceProvider::dateFormat().' H:i') }} · {{ __('To') }} {{ $entry->to }}
+        {{ $entry->created_at->format(\App\Support\Region::dateFormat().' H:i') }} · {{ __('To') }} {{ $entry->to }}
     </div>
 
     @if ($entry->template?->holdsSecrets())

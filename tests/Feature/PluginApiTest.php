@@ -31,6 +31,21 @@ class PluginApiTest extends TestCase
         $this->assertSame([], $outside, 'Add the class to PluginApi::STABLE (and docs/plugin-api.md) or INTERNAL');
     }
 
+    public function test_gaiacp_itself_no_longer_calls_the_deprecated_date_format(): void
+    {
+        $callers = [];
+
+        foreach ([app_path(), base_path('plugins'), resource_path('views')] as $folder) {
+            foreach (File::allFiles($folder) as $file) {
+                if (str_contains($file->getContents(), 'AppServiceProvider::dateFormat(')) {
+                    $callers[] = $file->getRelativePathname();
+                }
+            }
+        }
+
+        $this->assertSame([], $callers, 'Use App\\Support\\Region::dateFormat(): the old method is only kept for plugins written before 1.0');
+    }
+
     public function test_every_listed_class_exists_once(): void
     {
         $all = [...PluginApi::STABLE, ...PluginApi::INTERNAL];

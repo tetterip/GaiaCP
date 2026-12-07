@@ -2,7 +2,6 @@
 
 namespace App\Support;
 
-use App\Providers\AppServiceProvider;
 use DateTimeInterface;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Checkbox;
@@ -43,7 +42,7 @@ class TermsOfService
     /** A version for terms that just changed: the date and time, in the app's format. */
     public static function newVersion(): string
     {
-        return now()->format(AppServiceProvider::dateFormat().' H:i');
+        return now()->format(Region::dateFormat().' H:i');
     }
 
     /** @return array{terms_accepted_at: Carbon, terms_version: string|null} the columns an accepted order or sign up keeps */
@@ -59,7 +58,7 @@ class TermsOfService
             return null;
         }
 
-        $when = Carbon::instance($at)->timezone(config('app.timezone'))->format(AppServiceProvider::dateFormat().' H:i');
+        $when = Carbon::instance($at)->timezone(config('app.timezone'))->format(Region::dateFormat().' H:i');
 
         return match (true) {
             $signup && filled($version) => __('Accepted the terms of service when signing up on :date, version :version.', ['date' => $when, 'version' => $version]),

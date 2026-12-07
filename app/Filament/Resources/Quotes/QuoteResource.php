@@ -20,10 +20,10 @@ use App\Models\Client;
 use App\Models\Lead;
 use App\Models\Product;
 use App\Models\Quote;
-use App\Providers\AppServiceProvider;
 use App\Support\Currencies;
 use App\Support\Locales;
 use App\Support\Money;
+use App\Support\Region;
 use App\Support\Tax;
 use BackedEnum;
 use Carbon\CarbonImmutable;
@@ -122,7 +122,7 @@ class QuoteResource extends Resource
                             ->afterStateUpdated(fn (Get $get, Set $set) => OrderForm::repriceItems($get, $set)),
                         DatePicker::make('valid_until')
                             ->native(false)
-                            ->displayFormat(AppServiceProvider::dateFormat())
+                            ->displayFormat(Region::dateFormat())
                             ->default(fn () => today()->addDays(Quotes::validDays()))
                             ->required(),
                     ]),
@@ -269,12 +269,12 @@ class QuoteResource extends Resource
                     ->badge()
                     ->description(fn (Quote $record) => $record->status === QuoteStatus::Declined ? $record->decline_reason : null),
                 TextColumn::make('valid_until')
-                    ->date(AppServiceProvider::dateFormat())
+                    ->date(Region::dateFormat())
                     ->color(fn (Quote $record) => $record->status->isOpen() && $record->valid_until->lt(today()) ? 'danger' : null)
                     ->sortable(),
                 TextColumn::make('sent_at')
                     ->label('Sent')
-                    ->date(AppServiceProvider::dateFormat())
+                    ->date(Region::dateFormat())
                     ->placeholder('–')
                     ->sortable()
                     ->toggleable(),

@@ -9,9 +9,9 @@ use App\Filament\Concerns\ManagesPasskeys;
 use App\Models\Client;
 use App\Models\ClientChangeRequest;
 use App\Models\User;
-use App\Providers\AppServiceProvider;
 use App\Support\ClientFields;
 use App\Support\Locales;
+use App\Support\Region;
 use Filament\Auth\Pages\EditProfile as BaseEditProfile;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
@@ -90,7 +90,7 @@ class EditProfile extends BaseEditProfile
                     ->schema([
                         Callout::make(__('Waiting for approval'))
                             ->description(fn () => ($pending = $this->pendingRequest()) ? __('You asked on :date to change: :fields. The form shows what you asked for.', [
-                                'date' => $pending->updated_at->format(AppServiceProvider::dateFormat()),
+                                'date' => $pending->updated_at->format(Region::dateFormat()),
                                 'fields' => collect(array_keys($pending->fields))->map(ClientChangeRequests::label(...))->implode(', '),
                             ]) : null)
                             ->warning()

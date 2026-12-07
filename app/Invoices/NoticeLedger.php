@@ -11,6 +11,7 @@ use App\Models\Payment;
 use App\Payments\PaymentMethods;
 use App\Providers\AppServiceProvider;
 use App\Support\Money;
+use App\Support\Region;
 
 /**
  * What was paid on a payment notice, as shown on the notice's and its invoice's pages: the payments that paid its
@@ -56,7 +57,7 @@ class NoticeLedger
 
             $rows[] = self::row(
                 $payment->paid_on->format('Y-m-d').sprintf('%010d', $payment->id),
-                $payment->paid_on->format(AppServiceProvider::dateFormat()),
+                $payment->paid_on->format(Region::dateFormat()),
                 __('Payment'),
                 $lines->map(fn (InvoiceItem $item) => $item->service->label ?? $item->description)->unique()->join(', '),
                 PaymentMethods::label($payment->method) ?? $payment->method,
@@ -71,7 +72,7 @@ class NoticeLedger
         foreach ($deposits as $deposit) {
             $rows[] = self::row(
                 $deposit->created_at->format('Y-m-d').sprintf('%010d', 0),
-                $deposit->created_at->format(AppServiceProvider::dateFormat()),
+                $deposit->created_at->format(Region::dateFormat()),
                 CreditType::Deposit->getLabel(),
                 __('Paid into the client\'s balance'),
                 PaymentMethods::label($deposit->method) ?? $deposit->method,

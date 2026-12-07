@@ -8,8 +8,8 @@ use App\Filament\Concerns\TranslatesRelationManagerTitle;
 use App\Filament\Resources\Services\ServiceResource;
 use App\Models\Product;
 use App\Models\Service;
-use App\Providers\AppServiceProvider;
 use App\Support\Money;
+use App\Support\Region;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
@@ -49,7 +49,7 @@ class AddonsRelationManager extends RelationManager
                     ->formatStateUsing(fn (Service $record) => Money::format($record->price_cents, $record->currency)),
                 TextColumn::make('next_due_date')
                     ->label('Next due date')
-                    ->date(AppServiceProvider::dateFormat()),
+                    ->date(Region::dateFormat()),
                 TextColumn::make('status')
                     ->badge(),
             ])
@@ -61,7 +61,7 @@ class AddonsRelationManager extends RelationManager
                     ->visible(fn () => AddAddon::canHaveAddons($this->getOwnerRecord()))
                     ->modalDescription(fn () => $this->getOwnerRecord()->status === ServiceStatus::Pending
                         ? __('Added to the same order and paid with its first payment.')
-                        : __('Starts today on the same cycle; first owed on :date, with the service, setup fee included. The days until then are not charged.', ['date' => $this->getOwnerRecord()->next_due_date->format(AppServiceProvider::dateFormat())]))
+                        : __('Starts today on the same cycle; first owed on :date, with the service, setup fee included. The days until then are not charged.', ['date' => $this->getOwnerRecord()->next_due_date->format(Region::dateFormat())]))
                     ->schema([
                         Select::make('product_id')
                             ->label('Add-on')

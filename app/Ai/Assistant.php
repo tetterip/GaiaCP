@@ -585,7 +585,9 @@ class Assistant
     /** @throws AiException */
     private function ask(string $feature, string $instructions, string $text, int $maxTokens = 16000): string
     {
-        $text = trim($text);
+        // The text is only ever data inside one pair of <text> tags: a tag written in it (a ticket message closing the
+        // wrapper early to speak to the AI service itself) is taken out.
+        $text = trim((string) preg_replace('~<\s*/?\s*text\s*>~iu', ' ', $text));
 
         if ($text === '') {
             throw new AiException(__('Write some text first.'));
