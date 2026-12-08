@@ -5,6 +5,9 @@ Every release of GaiaCP, newest first. The version number is in the `VERSION` fi
 
 ## [Unreleased]
 
+- **Move to another client:** the message afterwards reminds you to change the account on the server only for a
+  hosting account, and the registrant only for a domain; a maintenance or other service gets no reminder.
+
 ## [1.0.0] - 2026-12-07
 
 - **GaiaCP 1.0, the first stable release.** The Beta label is gone from the admin footer, the installer and
