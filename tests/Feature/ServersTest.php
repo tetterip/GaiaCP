@@ -211,10 +211,17 @@ class ServersTest extends TestCase
         $this->assertSame('-€25.00', last($rows['rows'][0]['cells']));
         $this->assertSame('-€300.00', last($rows['totals'])); // 12 × 10€ − 12 × 35€
 
-        $revenue = Livewire::test(ServerRevenue::class)->assertSee('profit = per month minus it');
-        $byName = collect($revenue->instance()->report()['rows'])->keyBy(fn (array $r) => $r['cells'][0]);
-        $this->assertSame(['€30.00', '-€20.00'], array_slice($byName['pl1']['cells'], -2));
-        $this->assertSame(['€5.00', '-€5.00'], array_slice($byName['empty']['cells'], -2));
+        $revenue = Livewire::test(ServerRevenue::class)->assertSee('profit = per month, or per year, minus that cost');
+        $table = $revenue->instance()->report();
+        $this->assertSame(['Server', 'Accounts', 'Per month', 'Monthly cost', 'Profit per month', 'Per year', 'Profit per year', 'Next 12 months'], array_column($table['columns'], 'label'));
+        $byName = collect($table['rows'])->keyBy(fn (array $r) => $r['cells'][0]);
+        // Per month 10€, cost 30€, profit -20€; per year 120€, profit 120€ − 12 × 30€.
+        $this->assertSame(['€10.00', '€30.00', '-€20.00'], array_slice($byName['pl1']['cells'], 2, 3));
+        $this->assertSame('€120.00', $byName['pl1']['cells'][5]['text']);
+        $this->assertSame(['-€240.00', '€120.00'], array_slice($byName['pl1']['cells'], 6));
+        $this->assertSame(['€0.00', '€5.00', '-€5.00'], array_slice($byName['empty']['cells'], 2, 3));
+        $this->assertSame(['Total', '1', '€10.00', '€35.00', '-€25.00', '€120.00', '-€300.00', '€120.00'], $table['totals']);
+        $this->assertSame(['pl1', 1, '10.00', '30.00', '-20.00', '120.00', '-240.00', '120.00'], collect($table['csv'])->firstWhere(0, 'pl1'));
     }
 
     public function test_reports_leave_profit_out_without_costs(): void
@@ -222,6 +229,6 @@ class ServersTest extends TestCase
         Service::factory()->create();
 
         Livewire::test(IncomeForecast::class)->assertDontSee('Profit');
-        Livewire::test(ServerRevenue::class)->assertDontSee('profit = per month minus it');
+        Livewire::test(ServerRevenue::class)->assertDontSee('Profit per month')->assertSee('Next 12 months = the renewals due from today');
     }
 }
