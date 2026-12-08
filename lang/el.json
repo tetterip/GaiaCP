@@ -1687,6 +1687,7 @@
     "Nothing changes on the server: move the account to the new client's customer in the panel by hand.": "Στον server δεν αλλάζει τίποτα: μετάφερε τον λογαριασμό στον customer του νέου πελάτη στο panel με το χέρι.",
     "Remember to change the account on the server and the registrant at the registrar.": "Θυμήσου να αλλάξεις τον λογαριασμό στον server και τον registrant στον registrar.",
     "Remember to change the account on the server.": "Θυμήσου να αλλάξεις τον λογαριασμό στον server.",
+    "Remember to change the registrant at the registrar.": "Θυμήσου να αλλάξεις τον registrant στον registrar.",
     "The registrant at the registrar does not change: update it there by hand.": "Ο registrant στον registrar δεν αλλάζει: άλλαξέ τον εκεί με το χέρι.",
     "With domain": "Μαζί με το domain",
     "Back to admin": "Επιστροφή στο admin",

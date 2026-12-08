@@ -15,6 +15,9 @@ use App\Models\Payment;
 use App\Models\Service;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Filament\Notifications\Livewire\Notifications;
+use Filament\Notifications\Notification;
+use Filament\Notifications\NotificationMailbox;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
@@ -104,6 +107,41 @@ class TransferServiceTest extends TestCase
 
         $this->assertSame($this->to->id, $hosting->fresh()->client_id);
         $this->assertSame($this->from->id, $domain->fresh()->client_id);
+    }
+
+    public function test_only_a_hosting_account_reminds_about_the_server(): void
+    {
+        $maintenance = $this->service(['type' => ServiceType::Maintenance, 'server_id' => null]);
+
+        Livewire::test(EditService::class, ['record' => $maintenance->id])
+            ->callAction('transferService', ['client_id' => $this->to->id, 'with_domain' => false]);
+
+        $this->assertSame([null], $this->notificationBodies());
+
+        $domain = $this->service(['type' => ServiceType::Domain, 'label' => null, 'domain' => 'nikos.gr']);
+
+        Livewire::test(EditService::class, ['record' => $domain->id])
+            ->callAction('transferService', ['client_id' => $this->to->id]);
+
+        $this->assertSame([__('Remember to change the registrant at the registrar.')], $this->notificationBodies());
+
+        $hosting = $this->service(['domain' => 'eleni.gr']);
+
+        Livewire::test(EditService::class, ['record' => $hosting->id])
+            ->callAction('transferService', ['client_id' => $this->to->id]);
+
+        $this->assertSame([__('Remember to change the account on the server.')], $this->notificationBodies());
+    }
+
+    /** @return list<string|null> the bodies of the notifications sent since the last call (as Notification::assertNotified() reads them) */
+    private function notificationBodies(): array
+    {
+        app(NotificationMailbox::class)->flush();
+        $component = new Notifications;
+        $component->mount();
+        $component->pullNotifications();
+
+        return $component->notifications->map(fn (Notification $n) => $n->getBody())->values()->all();
     }
 
     public function test_a_client_with_payments_only_keeps_its_delete_hidden(): void

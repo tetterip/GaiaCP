@@ -5,6 +5,8 @@ Every release of GaiaCP, newest first. The version number is in the `VERSION` fi
 
 ## [Unreleased]
 
+- **Move to another client:** the message afterwards reminds you to change the account on the server only for a
+  hosting account, and the registrant only for a domain; a maintenance or other service gets no reminder.
 - **Spotlight TLDs picker:** Settings → Domains lists the TLDs to pick in the panel's own dropdown (full width,
   light and dark, with search) instead of the browser's small dark suggestion box; Client messages' "With a domain
   ending in" filter too.

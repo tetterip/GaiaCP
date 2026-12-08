@@ -1687,6 +1687,7 @@
     "Nothing changes on the server: move the account to the new client's customer in the panel by hand.": "Er verandert niets op de server: verplaats het account handmatig in het paneel naar de klant van de nieuwe klant.",
     "Remember to change the account on the server and the registrant at the registrar.": "Vergeet niet het account op de server en de registrant bij de registrar te wijzigen.",
     "Remember to change the account on the server.": "Vergeet niet het account op de server te wijzigen.",
+    "Remember to change the registrant at the registrar.": "Vergeet niet de houder bij de registrar te wijzigen.",
     "The registrant at the registrar does not change: update it there by hand.": "De registrant bij de registrar verandert niet: werk die daar handmatig bij.",
     "With domain": "Met domein",
     "Back to admin": "Terug naar beheer",
