@@ -1687,6 +1687,7 @@
     "Nothing changes on the server: move the account to the new client's customer in the panel by hand.": "Sunucuda hiçbir şey değişmez: hesabı paneldeki yeni müşterinin kullanıcısına elle taşıyın.",
     "Remember to change the account on the server and the registrant at the registrar.": "Sunucudaki hesabı ve kayıt kuruluşundaki kayıt sahibini değiştirmeyi unutmayın.",
     "Remember to change the account on the server.": "Sunucudaki hesabı değiştirmeyi unutmayın.",
+    "Remember to change the registrant at the registrar.": "Kayıt kuruluşundaki domain sahibini değiştirmeyi unutmayın.",
     "The registrant at the registrar does not change: update it there by hand.": "Kayıt kuruluşundaki kayıt sahibi değişmez: orada elle güncelleyin.",
     "With domain": "Alan adıyla",
     "Back to admin": "Yönetime dön",

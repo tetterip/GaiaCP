@@ -1687,6 +1687,7 @@
     "Nothing changes on the server: move the account to the new client's customer in the panel by hand.": "Auf dem Server ändert sich nichts: Verschieben Sie das Konto im Panel von Hand zum Kunden des neuen Kunden.",
     "Remember to change the account on the server and the registrant at the registrar.": "Denken Sie daran, das Konto auf dem Server und den Inhaber beim Registrar zu ändern.",
     "Remember to change the account on the server.": "Denken Sie daran, das Konto auf dem Server zu ändern.",
+    "Remember to change the registrant at the registrar.": "Denken Sie daran, den Inhaber beim Registrar zu ändern.",
     "The registrant at the registrar does not change: update it there by hand.": "Der Inhaber beim Registrar ändert sich nicht: Aktualisieren Sie ihn dort von Hand.",
     "With domain": "Mit Domain",
     "Back to admin": "Zurück zum Admin",

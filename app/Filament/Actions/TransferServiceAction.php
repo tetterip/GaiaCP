@@ -25,9 +25,11 @@ class TransferServiceAction
             ->color('gray')
             ->visible(fn (Service $record) => TransferService::transferable($record))
             ->modalDescription(fn (Service $record) => __('Its unpaid lines come off :client\'s payment notices, overdue ones too, and the next daily run bills the new client. Payments already made, the order and old notices stay with :client.', ['client' => $record->client->name])
-                .' '.($record->type === ServiceType::Domain
-                    ? __('The registrant at the registrar does not change: update it there by hand.')
-                    : __('Nothing changes on the server: move the account to the new client\'s customer in the panel by hand.')))
+                .match (true) {
+                    $record->type === ServiceType::Domain => ' '.__('The registrant at the registrar does not change: update it there by hand.'),
+                    self::onServer($record) => ' '.__('Nothing changes on the server: move the account to the new client\'s customer in the panel by hand.'),
+                    default => '',
+                })
             ->schema(fn (Service $record) => array_filter([
                 Select::make('client_id')
                     ->label('New client')
@@ -53,14 +55,36 @@ class TransferServiceAction
                     ->title(count($moved) > 1
                         ? __('Moved to :client, with its domain', ['client' => $to->name])
                         : __('Moved to :client', ['client' => $to->name]))
-                    ->body($record->type === ServiceType::Domain || count($moved) > 1
-                        ? __('Remember to change the account on the server and the registrant at the registrar.')
-                        : __('Remember to change the account on the server.'))
+                    ->body(self::reminder($moved))
                     ->success()
                     ->persistent()
                     ->send();
 
                 return redirect(ServiceResource::getUrl('edit', ['record' => $record]));
             });
+    }
+
+    /** Only a hosting account lives on a server; maintenance and other services have nothing to move there. */
+    private static function onServer(Service $service): bool
+    {
+        return $service->type->needsServer();
+    }
+
+    /**
+     * What is left to change by hand: the account on the server and/or the registrant, or nothing.
+     *
+     * @param  list<Service>  $moved
+     */
+    private static function reminder(array $moved): ?string
+    {
+        $server = collect($moved)->contains(fn (Service $s) => self::onServer($s));
+        $domain = collect($moved)->contains(fn (Service $s) => $s->type === ServiceType::Domain);
+
+        return match (true) {
+            $server && $domain => __('Remember to change the account on the server and the registrant at the registrar.'),
+            $server => __('Remember to change the account on the server.'),
+            $domain => __('Remember to change the registrant at the registrar.'),
+            default => null,
+        };
     }
 }
