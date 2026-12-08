@@ -10,6 +10,9 @@ Every release of GaiaCP, newest first. The version number is in the `VERSION` fi
 - **Spotlight TLDs picker:** Settings → Domains lists the TLDs to pick in the panel's own dropdown (full width,
   light and dark, with search) instead of the browser's small dark suggestion box; Client messages' "With a domain
   ending in" filter too.
+- **Server revenue report:** cost and profit sit next to the amounts they come from and say what they are: Monthly
+  cost, Profit per month, and a new Profit per year (per year minus 12 × the cost). The note explains why "Next N
+  months" follows the due dates and is rarely exactly the years × per year.
 
 ## [1.0.0] - 2026-12-07
 

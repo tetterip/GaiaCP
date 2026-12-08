@@ -212,7 +212,9 @@ Billing → **Reports**:
 - **Income by product** for a period.
 - **Income forecast**: what active services bring in each month if every renewal is paid, after your servers' costs
   and the domains' registrar costs.
-- **Server revenue**: accounts per server, what they bring in and the renewals ahead.
+- **Server revenue**: accounts per server and what they bring in a month and a year (each price spread over its cycle),
+  with the profit after the server's monthly cost. **Next N months** adds up the renewals actually due in that time, so
+  it is rarely exactly the years × per year: a 2-year account can fall due twice, an overdue one is left out.
 - **Domain profit** per TLD.
 - **Domains** and **Services**: pick the fields, filter, and export to CSV.
 - **Sales opportunities**: domains to transfer to you, domains without hosting and expired domains still within their
