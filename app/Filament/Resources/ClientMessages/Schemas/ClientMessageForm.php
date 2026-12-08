@@ -15,7 +15,6 @@ use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\MarkdownEditor;
 use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
@@ -64,10 +63,11 @@ class ClientMessageForm
                         ->options(fn () => ProductTag::options())
                         ->visible(fn () => ProductTag::query()->exists())
                         ->live(),
-                    TagsInput::make('filters.tlds')
+                    Select::make('filters.tlds')
                         ->label('With a domain ending in')
-                        ->placeholder('.gr')
-                        ->suggestions(fn () => Tld::query()->orderBy('tld')->pluck('tld')->all())
+                        ->multiple()
+                        ->searchable()
+                        ->options(fn () => Tld::query()->orderBy('tld')->pluck('tld', 'tld')->all())
                         ->live(),
                     Select::make('filters.types')
                         ->label('With services of type')

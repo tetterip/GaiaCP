@@ -13,7 +13,6 @@ use App\Support\DomainSearch;
 use BackedEnum;
 use Closure;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
@@ -65,12 +64,16 @@ class DomainSettings extends SettingsFormPage
                 Section::make(__('Spotlight TLDs'))
                     ->description(__('The endings most of your clients buy, such as .gr and .com. The domain search checks them first and shows them as cards above the other endings, with their price; the public home page and the search page show their prices under the search box.'))
                     ->schema([
-                        TagsInput::make('domains.spotlight')
+                        // A Select, not a tags input: a tags input suggests through a browser <datalist>, drawn as a small
+                        // dark tooltip that ignores the panel's theme and width
+                        Select::make('domains.spotlight')
                             ->hiddenLabel()
-                            ->placeholder(__('Add a TLD, e.g. .gr'))
-                            ->suggestions(fn () => Tld::query()->active()->orderBy('tld')->pluck('tld')->all())
+                            ->multiple()
+                            ->searchable()
                             ->reorderable()
-                            ->splitKeys(['Tab', ',', ' '])
+                            ->maxItems(DomainSearch::SPOTLIGHT_MAX)
+                            ->placeholder(__('Add a TLD, e.g. .gr'))
+                            ->options(fn () => Tld::query()->active()->orderBy('tld')->pluck('tld', 'tld')->all())
                             ->rules(['array', 'max:'.DomainSearch::SPOTLIGHT_MAX])
                             ->nestedRecursiveRules([fn () => function (string $attribute, mixed $value, Closure $fail): void {
                                 $tld = '.'.ltrim(mb_strtolower(trim((string) $value)), '.');
