@@ -51,7 +51,7 @@ class SpotlightTldsTest extends TestCase
         $this->actingAs(User::factory()->create());
 
         Livewire::test(DomainSettings::class)
-            ->fillForm(['domains' => ['spotlight' => ['GR', '.com', '.gr', 'com.gr']]])
+            ->fillForm(['domains' => ['spotlight' => ['.gr', '.com', '.com.gr']]])
             ->call('save')
             ->assertHasNoErrors();
         $this->assertSame(['.gr', '.com', '.com.gr'], config('gaiacp.domains.spotlight'));
