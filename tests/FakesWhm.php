@@ -17,6 +17,9 @@ trait FakesWhm
     /** @var array<string, string> username => main domain (defaults to "<user>.example") */
     protected array $whmDomains = [];
 
+    /** @var array<string, array<string, string>> username => its other domains: domain => addon / parked / sub (get_domain_info) */
+    protected array $whmOtherDomains = [];
+
     /** @var array<string, array{diskused?: string, disklimit?: string, totalbytes?: int, limit?: int|string, stats?: list<array<string, mixed>>}> username => usage (stats = StatsBar items) */
     protected array $whmUsage = [];
 
@@ -89,6 +92,16 @@ trait FakesWhm
                         : [];
 
                     return $ok(['acct' => $acct]);
+                case 'get_domain_info':
+                    $rows = [];
+                    foreach (array_keys($this->whmAccounts) as $user) {
+                        $rows[] = ['domain' => $this->whmDomains[$user] ?? "{$user}.example", 'domain_type' => 'main', 'user' => $user];
+                        foreach ($this->whmOtherDomains[$user] ?? [] as $domain => $type) {
+                            $rows[] = ['domain' => $domain, 'domain_type' => $type, 'user' => $user];
+                        }
+                    }
+
+                    return $ok(['domains' => $rows]);
                 case 'accountsummary':
                     $user = $params['user'] ?? '';
                     if (! array_key_exists($user, $this->whmAccounts)) {
@@ -115,6 +128,12 @@ trait FakesWhm
                     }
 
                     $data = match ($uapi) {
+                        'DomainInfo::list_domains' => [
+                            'main_domain' => $this->whmDomains[$user] ?? "{$user}.example",
+                            'addon_domains' => array_keys(array_filter($this->whmOtherDomains[$user] ?? [], fn ($t) => $t === 'addon')),
+                            'parked_domains' => array_keys(array_filter($this->whmOtherDomains[$user] ?? [], fn ($t) => $t === 'parked')),
+                            'sub_domains' => array_keys(array_filter($this->whmOtherDomains[$user] ?? [], fn ($t) => $t === 'sub')),
+                        ],
                         'DomainInfo::single_domain_data' => ['domain' => $params['domain'], 'documentroot' => "/home/{$user}/public_html", 'homedir' => "/home/{$user}"],
                         'Fileman::save_file_content' => tap(['path' => "{$params['dir']}/{$params['file']}"], fn () => $this->whmFiles["{$params['dir']}/{$params['file']}"] = $params['content']),
                         'SSL::install_ssl' => tap(['domain' => $params['domain']], fn () => $this->whmCertificates[$params['domain']] = ['user' => $user, 'cert' => $params['cert'], 'key' => $params['key'], 'cabundle' => $params['cabundle'] ?? null]),

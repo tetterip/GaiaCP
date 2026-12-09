@@ -44,7 +44,8 @@ MyPlugin/
   own table and sent by a scheduled command, as `plugins/Webhooks` does. An exception there is reported and never
   undoes the action. Outside plugins, `Event::listen(GaiaEvent::class, …)` gets them too.
 - A server panel's provisioner may also implement the optional `App\Provisioning\OffersShortcuts` (client area
-  Quick shortcuts), `ListsAccounts` (Servers → Compare with the server), `ControlsPower` (Start / Shut down / Restart
+  Quick shortcuts), `ListsAccounts` (Servers → Compare with the server), `ListsDomains` (every domain on the server's
+  accounts, addon and alias ones too: Sales opportunities counts them as hosted), `ControlsPower` (Start / Shut down / Restart
   for a machine, as `plugins/Proxmox` does), `DescribesMachine` (the service pages show a machine's state, addresses,
   processors, memory and disk in place of usage, and its welcome email is the VPS Welcome Email), `InstallsCertificates` (validates and installs SSL certificates on a
   hosting account, as cPanel and Plesk do), `IssuesFreeCertificates` (the Account menu's Free SSL (Let's Encrypt), as

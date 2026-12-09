@@ -2,6 +2,12 @@
 
 Every version of this plugin, newest first. The version is in `plugin.json`; it ships with GaiaCP.
 
+## [1.13.0] - 2026-12-09
+
+- **Every domain on the server** (`ListsDomains`): WHM `get_domain_info` lists each account's main, addon and parked
+  domains, so Sales opportunities counts them as hosted; a login that may not call it reads each account's UAPI
+  `DomainInfo::list_domains`. Not yet tried on a real server
+
 ## [1.12.0] - 2026-12-03
 
 - **Reseller accounts:** a hosting product or service marked Reseller account is created as a WHM reseller

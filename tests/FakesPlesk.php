@@ -25,6 +25,9 @@ trait FakesPlesk
     /** @var array<string, list<string>> subscription domain => names of its other domains and subdomains (site get gen_info) */
     protected array $pleskSiteNames = [];
 
+    /** @var list<string> site aliases on the server (site-alias get) */
+    protected array $pleskAliases = [];
+
     /** @var array<string, string> the server's addresses (ip get), address => shared / exclusive */
     protected array $pleskIps = ['fe80::1' => 'shared', '203.0.113.5' => 'shared'];
 
@@ -138,7 +141,9 @@ trait FakesPlesk
 
             case 'site.get':
                 if (isset($op->dataset->gen_info)) {
-                    $names = $this->pleskSiteNames[(string) $op->filter->{'parent-name'}] ?? [];
+                    $names = isset($op->filter->{'parent-name'})
+                        ? $this->pleskSiteNames[(string) $op->filter->{'parent-name'}] ?? []
+                        : array_merge([], ...array_values($this->pleskSiteNames));
 
                     return array_map(fn (string $name) => "{$ok}<id>3</id><data><gen_info><name>{$name}</name></gen_info></data>", $names) ?: $notFound;
                 }
@@ -146,6 +151,9 @@ trait FakesPlesk
                 $sites = $this->pleskSites[(string) $op->filter->{'parent-name'}] ?? [];
 
                 return array_map(fn (int $traffic) => "{$ok}<id>2</id><data><stat><traffic>{$traffic}</traffic><traffic_prevday>0</traffic_prevday></stat></data>", $sites) ?: $notFound;
+
+            case 'site-alias.get':
+                return array_map(fn (string $name) => "{$ok}<id>7</id><info><site-id>1</site-id><name>{$name}</name></info>", $this->pleskAliases) ?: $notFound;
 
             case 'server.create_session':
                 return ["{$ok}<id>sess-".base64_decode((string) $op->data->user_ip)."-{$op->login}</id>"];

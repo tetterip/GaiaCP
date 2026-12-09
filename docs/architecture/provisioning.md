@@ -143,6 +143,11 @@ for users. Request shapes follow `upmind/provision-provider-shared-hosting` (WHM
   stores `server_load_readings` (pruned after 2 days), fills `servers.cpu_cores` from the panel, and logs
   `server.cpu_high` (bell) after 3 readings at or over `automation.cpu_warning_percent`, `server.cpu_normal` when it
   drops (`servers.cpu_alerted_at`). `LoadHistory` draws the dashboard's bar. Untested on real servers
+- **Domain list** (`App\Provisioning\ListsDomains`, cPanel and Plesk): `domains()` gives every domain the accounts
+  serve, for Sales opportunities' "Domains without hosting" (`App\Support\HostedDomains`). cPanel WHM `get_domain_info`
+  (main, addon, parked; `sub` left out), or, when the login may not call it, each account's UAPI
+  `DomainInfo::list_domains`; Plesk `webspace get`, `site get` and `site-alias get`, each with an empty filter.
+  Untested on real servers
 - **Account list** (`App\Provisioning\ListsAccounts`, every panel): `accounts()` gives every hosting account as a
   `PanelAccount` (username, domain, package, suspended). cPanel `listaccts` with no search; Plesk `webspace get` with an
   empty filter (`gen_info`, `hosting` for the FTP login, `subscriptions` for the plan guid, named from `service-plan

@@ -5,6 +5,10 @@ Every release of GaiaCP, newest first. The version number is in the `VERSION` fi
 
 ## [Unreleased]
 
+- **Sales opportunities:** "Domains without hosting" no longer lists a domain that is an addon, parked or alias domain
+  in a cPanel or Plesk account with several domains. The report reads every domain on your servers' accounts (every few
+  hours, and nightly with Compare with the server) instead of only each hosting service's main domain.
+- Plugin API: new optional `App\Provisioning\ListsDomains` for server panels (cPanel 1.13.0, Plesk 1.12.0).
 - **AI model picker:** the Model field of DeepSeek, ChatGPT and the other chat AI plugins opens the panel's own
   dropdown (full width, light and dark, with search) instead of the browser's small dark suggestion box; a model
   name you type that is not in the list is still accepted.

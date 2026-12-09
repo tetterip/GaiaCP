@@ -220,7 +220,9 @@ Billing → **Reports**:
 - **Domain profit** per TLD.
 - **Domains** and **Services**: pick the fields, filter, and export to CSV.
 - **Sales opportunities**: domains to transfer to you, domains without hosting and expired domains still within their
-  grace days, each with an email to send.
+  grace days, each with an email to send. A domain counts as hosted when it is a hosting service's domain or any
+  domain on an account of your cPanel or Plesk servers (addon, parked and alias domains too); the servers' lists are
+  read every few hours.
 - **Lead sources**: where your leads came from and how many became clients.
 
 Every report exports to CSV.
