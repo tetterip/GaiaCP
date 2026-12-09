@@ -5,6 +5,8 @@ Every release of GaiaCP, newest first. The version number is in the `VERSION` fi
 
 ## [Unreleased]
 
+- **Settings → Affiliates** warns while new clients cannot sign up: a visitor from an affiliate's link could not become
+  a client, so no commission would be earned.
 - **Product form:** Pricing, Sale and Prices in other currencies come right after the product's main details, before
   the Order page section.
 - **Public home page:** while new clients may sign up, the welcome card has Sign up and Log in buttons, so a visitor

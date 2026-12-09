@@ -2,11 +2,13 @@
 
 namespace App\Filament\Clusters\Settings\Pages;
 
+use App\Actions\ClientSignup;
 use App\Enums\AdminArea;
 use App\Filament\Clusters\Settings\SettingsFormPage;
 use BackedEnum;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Schemas\Components\Callout;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
@@ -48,6 +50,11 @@ class AffiliateSettings extends SettingsFormPage
         return $schema
             ->statePath('data')
             ->components([
+                // An affiliate's link only earns when its visitor can become a client
+                Callout::make(__('New clients cannot sign up'))
+                    ->description(__('A visitor who opens an affiliate\'s link cannot become a client, so no commission is earned. Turn on "New clients can sign up" under Settings → Client area.'))
+                    ->warning()
+                    ->visible(fn (Get $get) => $on($get) && ! ClientSignup::enabled()),
                 Section::make()
                     ->description(__('Clients join under Affiliates in the client area and get a link. A visitor who opens it and signs up becomes their referred client. The first payment of each service of a referred client earns the affiliate a commission on what was paid without tax; renewals earn nothing. After the waiting days it is added to the affiliate\'s credit, which pays their own payment notices.'))
                     ->columns(3)
