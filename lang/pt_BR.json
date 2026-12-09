@@ -4600,5 +4600,7 @@
     "GaiaCP 1.0, the first stable release: an affiliate program, reseller hosting accounts, your own product pictures and much faster pages.": "GaiaCP 1.0, a primeira versão estável: um programa de afiliados, contas de hospedagem de revenda, suas próprias imagens de produto e páginas muito mais rápidas.",
     "Reseller accounts": "Contas de revenda",
     "Product pictures": "Imagens de produto",
-    "Faster pages": "Páginas mais rápidas"
+    "Faster pages": "Páginas mais rápidas",
+    "New clients cannot sign up": "Novos clientes não podem se cadastrar",
+    "A visitor who opens an affiliate's link cannot become a client, so no commission is earned. Turn on \"New clients can sign up\" under Settings → Client area.": "Um visitante que abre o link de um afiliado não pode se tornar cliente, então nenhuma comissão é ganha. Ative \"Novos clientes podem se cadastrar\" em Configurações → Área do cliente."
 }

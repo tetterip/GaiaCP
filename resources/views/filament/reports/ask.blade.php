@@ -34,7 +34,7 @@
 
     <div class="gcp-ask-examples">
         @foreach ($this->examples() as $example)
-            <x-filament::button color="gray" size="xs" wire:click="ask(@js($example))" wire:key="example-{{ $loop->index }}">{{ $example }}</x-filament::button>
+            <x-filament::button color="gray" size="xs" wire:click="ask({{ \Illuminate\Support\Js::from($example) }})" wire:key="example-{{ $loop->index }}">{{ $example }}</x-filament::button>
         @endforeach
     </div>
 

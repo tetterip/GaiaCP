@@ -12,14 +12,14 @@
         <x-filament-actions::modals />
     @else
         @if ($link = $this->link())
-            <section class="fi-section gx-card" x-data="{ copied: false }">
+            <section class="fi-section gx-card" x-data="{ copied: false, link: @js($link) }">
                 <div class="gx-hero-label">{{ __('Your link') }}</div>
                 <div style="display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; margin-top: .5rem">
                     <x-filament::input.wrapper style="flex: 1 1 16rem; min-width: 0">
-                        <x-filament::input type="text" readonly :value="$link" x-on:focus="$event.target.select()" />
+                        <x-filament::input type="text" readonly :value="$link" x-ref="link" x-on:focus="$event.target.select()" />
                     </x-filament::input.wrapper>
                     <x-filament::button icon="heroicon-o-clipboard-document" color="gray"
-                        x-on:click="window.navigator.clipboard.writeText(@js($link)); copied = true; setTimeout(() => copied = false, 2000)">
+                        x-on:click="(window.navigator.clipboard ? window.navigator.clipboard.writeText(link) : Promise.reject()).catch(() => { $refs.link.select(); document.execCommand('copy') }); copied = true; setTimeout(() => copied = false, 2000)">
                         <span x-show="! copied">{{ __('Copy') }}</span>
                         <span x-show="copied" x-cloak>{{ __('Copied') }}</span>
                     </x-filament::button>

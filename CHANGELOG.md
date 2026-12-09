@@ -5,6 +5,17 @@ Every release of GaiaCP, newest first. The version number is in the `VERSION` fi
 
 ## [Unreleased]
 
+- **AI model picker:** the Model field of DeepSeek, ChatGPT and the other chat AI plugins opens the panel's own
+  dropdown (full width, light and dark, with search) instead of the browser's small dark suggestion box; a model
+  name you type that is not in the list is still accepted.
+- **Settings → Affiliates** warns while new clients cannot sign up: a visitor from an affiliate's link could not become
+  a client, so no commission would be earned.
+- **Product form:** Pricing, Sale and Prices in other currencies come right after the product's main details, before
+  the Order page section.
+- **Public home page:** while new clients may sign up, the welcome card has Sign up and Log in buttons, so a visitor
+  who opens an affiliate's link on a site with nothing else on its home page has a way in.
+- **Fixed: the affiliate page's Copy button did nothing,** and so did the example questions under Reports → Ask
+  your data. Copy also works on a site without HTTPS now.
 - **Move to another client:** the message afterwards reminds you to change the account on the server only for a
   hosting account, and the registrant only for a domain; a maintenance or other service gets no reminder.
 - **Spotlight TLDs picker:** Settings → Domains lists the TLDs to pick in the panel's own dropdown (full width,

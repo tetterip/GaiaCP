@@ -117,7 +117,8 @@ class AffiliatesTest extends TestCase
 
         $affiliate = $this->partner->affiliate()->sole();
         $this->assertMatchesRegularExpression('/^[a-z0-9]{8}$/', $affiliate->code);
-        $this->get(AffiliatesPage::getUrl())->assertOk()->assertSee(Affiliates::link($affiliate));
+        $this->get(AffiliatesPage::getUrl())->assertOk()->assertSee(Affiliates::link($affiliate))
+            ->assertDontSee('@js(', false); // the Copy button gets the link itself
         $this->assertSame($affiliate->id, app(Affiliates::class)->join($this->partner)->id, 'joining twice changes nothing');
         $this->assertDatabaseHas('activity_logs', ['event' => 'affiliate.joined', 'client_id' => $this->partner->id]);
     }
@@ -341,7 +342,11 @@ class AffiliatesTest extends TestCase
 
         $this->get(AffiliateResource::getUrl())->assertOk()->assertSee($this->partner->name);
         $this->get(AffiliateCommissionResource::getUrl())->assertOk();
-        $this->get(AffiliateSettings::getUrl())->assertOk();
+        // An affiliate's link earns nothing while nobody can sign up: the settings page says so
+        $this->get(AffiliateSettings::getUrl())->assertOk()->assertDontSee(__('New clients cannot sign up'));
+        config(['gaiacp.client_area.signup' => false]);
+        $this->get(AffiliateSettings::getUrl())->assertOk()->assertSee(__('New clients cannot sign up'));
+        config(['gaiacp.client_area.signup' => true]);
 
         [$first, $other] = AffiliateCommission::query()->orderBy('id')->get()->all();
         Livewire::test(ListAffiliateCommissions::class)
