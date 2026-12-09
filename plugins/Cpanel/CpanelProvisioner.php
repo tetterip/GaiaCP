@@ -10,6 +10,7 @@ use App\Provisioning\HostingProvisioner;
 use App\Provisioning\InstallsCertificates;
 use App\Provisioning\LinksClientArea;
 use App\Provisioning\ListsAccounts;
+use App\Provisioning\ListsDomains;
 use App\Provisioning\ManagesWordPress;
 use App\Provisioning\OffersShortcuts;
 use App\Provisioning\PackageLimits;
@@ -30,7 +31,7 @@ use Illuminate\Support\Str;
  * WHM's reseller functions, which act on every account it owns too; its login opens WHM. Needs a server login that may
  * make resellers (root).
  */
-class CpanelProvisioner implements DescribesPackages, HostingProvisioner, InstallsCertificates, LinksClientArea, ListsAccounts, ManagesWordPress, OffersShortcuts, ProvisionsResellers, ReportsLoad
+class CpanelProvisioner implements DescribesPackages, HostingProvisioner, InstallsCertificates, LinksClientArea, ListsAccounts, ListsDomains, ManagesWordPress, OffersShortcuts, ProvisionsResellers, ReportsLoad
 {
     public function __construct(private WhmClient $whm) {}
 
@@ -119,6 +120,45 @@ class CpanelProvisioner implements DescribesPackages, HostingProvisioner, Instal
             ))
             ->values()
             ->all();
+    }
+
+    /**
+     * Every domain of every account: main, addon and parked (WHM API 1 get_domain_info, subdomains left out). A login
+     * that may not call it (a reseller's, depending on its privileges) asks each account's own cPanel instead (UAPI
+     * DomainInfo::list_domains).
+     */
+    public function domains(): array
+    {
+        try {
+            $data = $this->whm->call('get_domain_info', timeout: 60);
+
+            return collect($data['domains'] ?? [])
+                ->filter(fn ($row) => is_array($row) && ($row['domain_type'] ?? '') !== 'sub' && filled($row['domain'] ?? null))
+                ->map(fn (array $row) => (string) $row['domain'])
+                ->values()->all();
+        } catch (ProvisioningException) {
+            $domains = [];
+
+            foreach ($this->accounts() as $account) {
+                $list = rescue(fn () => $this->uapi($account->username, 'DomainInfo', 'list_domains'), null, report: false);
+
+                if (! is_array($list)) {
+                    if ($account->domain) {
+                        $domains[] = $account->domain;
+                    }
+
+                    continue;
+                }
+
+                array_push($domains, ...array_filter([
+                    (string) ($list['main_domain'] ?? $account->domain ?? ''),
+                    ...array_map('strval', (array) ($list['addon_domains'] ?? [])),
+                    ...array_map('strval', (array) ($list['parked_domains'] ?? [])),
+                ]));
+            }
+
+            return array_values(array_unique($domains));
+        }
     }
 
     public function accountDomain(Service $service): ?string

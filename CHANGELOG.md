@@ -5,6 +5,11 @@ Every release of GaiaCP, newest first. The version number is in the `VERSION` fi
 
 ## [Unreleased]
 
+- **Sales opportunities:** "Domains without hosting" no longer lists a domain that is an addon, parked or alias domain
+  in a cPanel or Plesk account with several domains. The report reads every domain on your servers' accounts (every few
+  hours, and nightly with Compare with the server) instead of only each hosting service's main domain.
+- Plugin API: new optional `App\Provisioning\ListsDomains` for server panels (cPanel 1.13.0, Plesk 1.12.0).
+
 - **Move to another client:** the message afterwards reminds you to change the account on the server only for a
   hosting account, and the registrant only for a domain; a maintenance or other service gets no reminder.
 - **Spotlight TLDs picker:** Settings → Domains lists the TLDs to pick in the panel's own dropdown (full width,

@@ -115,7 +115,9 @@ Where each part of the app lives (enums, actions, invoices, reports, plugins, mo
   (Domains, Services): `fields()` lists each field once and builds both the toggleable columns and the CSV, which
   exports the filtered, sorted rows with the columns shown. `Csv::download()` writes UTF-8 with a BOM.
   `SalesOpportunities` (the report class: `ids($kind)` for transfer / hosting / winback, a TLD without grace days counts
-  30) feeds the page of that name (`HasTabs`, a tab per kind; Email sends the kind's template through
+  30; "hosted" = a live hosting service's domain or a name in `App\Support\HostedDomains`, every domain the active
+  servers' panels list through `ListsDomains`, kept per server in the cache as a plain array for 6 hours, refreshed by
+  gaiacp:compare-servers, last list kept when a panel can't be read) feeds the page of that name (`HasTabs`, a tab per kind; Email sends the kind's template through
   `ClientMailer::send(…, text:)` with the admin's edited text; "Emailed" is the last `email.sent` log with that
   template). `ClientHealth` is the client page's "Payment record" box (`ClientSummary`): delay = paid on − the due date
   it covered (early = 0, one per notice), plus open overdue notices' days so far; thresholds are its constants

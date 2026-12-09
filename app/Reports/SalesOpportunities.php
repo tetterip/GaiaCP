@@ -9,6 +9,7 @@ use App\Enums\ServiceType;
 use App\Models\Service;
 use App\Models\Tld;
 use App\Support\DomainName;
+use App\Support\HostedDomains;
 use App\Support\Money;
 use App\Support\Region;
 use Carbon\CarbonImmutable;
@@ -19,7 +20,8 @@ use Illuminate\Database\Eloquent\Builder;
  * Reports → Sales opportunities: services that point to something more to sell, from what is already recorded.
  *
  * - transfer: a domain we only track (registered elsewhere), or a hosting account whose domain has no domain service here
- * - hosting: a domain registered here with no hosting account for it here
+ * - hosting: a domain registered here with no hosting account for it here: neither a hosting service's domain nor one
+ *   that a server's accounts serve (addon, parked or alias domains too, App\Support\HostedDomains)
  * - winback: a domain that expired and was not renewed, still within its TLD's grace days (before redemption)
  *
  * Each kind has its email template, sent from the page after the admin reads and edits it.
@@ -85,6 +87,10 @@ final class SalesOpportunities
     {
         $hosted = self::names(Service::query()->where('type', ServiceType::Hosting)
             ->whereIn('status', [ServiceStatus::Pending, ServiceStatus::Active, ServiceStatus::Suspended]));
+
+        foreach (array_keys(HostedDomains::names()) as $domain) {
+            $hosted[self::name($domain)] = true;
+        }
 
         return self::domains()->where('status', ServiceStatus::Active)
             ->whereDoesntHave('domainDetails', fn (Builder $q) => $q->where('registration_type', DomainRegistrationType::External))

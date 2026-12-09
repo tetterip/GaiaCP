@@ -125,7 +125,8 @@ Everything GaiaCP does today, what it leaves out on purpose, and the order it wa
   Messages per minute) with a Recipients list. Informational ones end with an unsubscribe link (the client's
   "Informational emails" switch); ones about their services reach everyone matched
 - Sales opportunities (Reports → Sales opportunities): domains to transfer to you (tracked domains, hosting whose domain
-  is registered elsewhere), domains without hosting, and expired domains still within their TLD's grace days; each row
+  is registered elsewhere), domains without hosting (addon, parked and alias domains on a cPanel / Plesk account count
+  as hosted), and expired domains still within their TLD's grace days; each row
   has an Email button that opens its template (Domain Transfer Offer, Hosting Offer, Expired Domain Win-back) to edit
   before sending, and shows when it was last sent
 - Client page "Payment record": income from the client, their average payment delay over 12 months (rated Pays on time

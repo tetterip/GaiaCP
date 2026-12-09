@@ -12,21 +12,27 @@ use App\Models\ActivityLog;
 use App\Models\Client;
 use App\Models\Invoice;
 use App\Models\Payment;
+use App\Models\Server;
 use App\Models\Service;
 use App\Models\Tld;
 use App\Models\User;
 use App\Reports\ClientHealth;
 use App\Reports\SalesOpportunities;
+use App\Support\HostedDomains;
 use Carbon\CarbonImmutable;
 use Filament\Actions\Testing\TestAction;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
 use Livewire\Livewire;
+use Tests\FakesPlesk;
+use Tests\FakesWhm;
 use Tests\TestCase;
 
 /** Client health (App\Reports\ClientHealth) and Reports → Sales opportunities (App\Reports\SalesOpportunities). */
 class SalesOpportunitiesTest extends TestCase
 {
+    use FakesPlesk;
+    use FakesWhm;
     use RefreshDatabase;
 
     private Client $client;
@@ -116,6 +122,49 @@ class SalesOpportunitiesTest extends TestCase
         $this->assertSame('€12.00', SalesOpportunities::values('transfer', $tracked)['transfer_price']);
         $this->assertSame(['domain' => 'lapsed.gr', 'expiry_date' => '15/10/2026', 'renewal_price' => '€40.00'], SalesOpportunities::values('winback', $expired));
         $this->assertSame(__('Expired on :date, recoverable until :last', ['date' => '15/10/2026', 'last' => '30/10/2026']), SalesOpportunities::detail('winback', $expired));
+    }
+
+    public function test_addon_parked_and_alias_domains_on_a_server_count_as_hosted(): void
+    {
+        $this->fakeWhm();
+        $this->fakePlesk();
+        $cpanel = Server::factory()->create(['name' => 'nl1']);
+        Server::factory()->plesk()->create(['name' => 'pl1']);
+        $this->whmAccounts = ['shop' => false];
+        $this->whmDomains = ['shop' => 'main.gr'];
+        $this->whmOtherDomains = ['shop' => ['addon.gr' => 'addon', 'Parked.GR' => 'parked', 'sub.main.gr' => 'sub']];
+        $this->pleskWebspaces = ['plesk-main.gr' => ['owner' => 10, 'status' => 0, 'plan' => 'Starter', 'ftp_login' => 'pm', 'ip' => '203.0.113.5']];
+        $this->pleskSiteNames = ['plesk-main.gr' => ['plesk-addon.gr']];
+        $this->pleskAliases = ['plesk-alias.gr'];
+
+        $ids = collect(['main.gr', 'addon.gr', 'parked.gr', 'plesk-main.gr', 'plesk-addon.gr', 'plesk-alias.gr', 'bare.gr'])
+            ->mapWithKeys(fn (string $name) => [$name => $this->domain($name)->id]);
+
+        $this->assertSame([$ids['bare.gr']], SalesOpportunities::ids('hosting'));
+        $this->assertNotContains('sub.main.gr', HostedDomains::forServer($cpanel), 'subdomains are not domains to sell hosting for');
+
+        // Read once, then from the cache for a few hours
+        $calls = count($this->whmCalls) + count($this->pleskCalls);
+        SalesOpportunities::ids('hosting');
+        $this->assertSame($calls, count($this->whmCalls) + count($this->pleskCalls));
+
+        // A server that can't be read keeps its last list
+        $this->travel(HostedDomains::FRESH_HOURS + 1)->hours();
+        $this->whmFailures['get_domain_info'] = 'down';
+        $this->whmFailures['listaccts'] = 'down';
+        $this->assertContains('addon.gr', HostedDomains::forServer($cpanel));
+    }
+
+    public function test_a_reseller_login_reads_each_accounts_domains(): void
+    {
+        $this->fakeWhm();
+        $server = Server::factory()->create();
+        $this->whmAccounts = ['one' => false, 'two' => true];
+        $this->whmDomains = ['one' => 'one.gr', 'two' => 'two.gr'];
+        $this->whmOtherDomains = ['two' => ['extra.gr' => 'addon', 'alias.gr' => 'parked', 'www2.two.gr' => 'sub']];
+        $this->whmFailures['get_domain_info'] = 'Permission denied';
+
+        $this->assertEqualsCanonicalizing(['one.gr', 'two.gr', 'extra.gr', 'alias.gr'], HostedDomains::forServer($server));
     }
 
     public function test_the_page_sends_the_edited_email_and_shows_when(): void

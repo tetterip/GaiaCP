@@ -7,6 +7,7 @@ use App\Filament\Resources\Servers\Pages\CompareServer;
 use App\Models\ActivityLog;
 use App\Models\Server;
 use App\Provisioning\ProvisioningException;
+use App\Support\HostedDomains;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
@@ -50,6 +51,7 @@ class CompareServers extends Command
             }
 
             $server->forceFill(['compare_alerted' => array_keys($problems)])->save();
+            HostedDomains::forServer($server, fresh: true); // Sales opportunities read it from the cache in the morning
 
             if ($new !== []) {
                 ActivityLog::record('server.accounts_differ', Str::limit("{$server->name}: ".implode('; ', $new), 250), properties: [

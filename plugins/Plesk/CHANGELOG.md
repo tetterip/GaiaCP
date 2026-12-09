@@ -2,6 +2,12 @@
 
 Every version of this plugin, newest first. The version is in `plugin.json`; it ships with GaiaCP.
 
+## [1.12.0] - 2026-12-09
+
+- **Every domain on the server** (`ListsDomains`): subscriptions, their other domains and site aliases (`webspace`,
+  `site` and `site-alias get` with an empty filter), so Sales opportunities counts them as hosted. Not yet tried on a
+  real server
+
 ## [1.11.0] - 2026-12-03
 
 - **Reseller accounts:** a hosting product or service marked Reseller account is created as a Plesk reseller (`reseller

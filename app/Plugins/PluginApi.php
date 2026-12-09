@@ -96,6 +96,7 @@ use App\Provisioning\IssuesFreeCertificates;
 use App\Provisioning\LimitsUsernameLength;
 use App\Provisioning\LinksClientArea;
 use App\Provisioning\ListsAccounts;
+use App\Provisioning\ListsDomains;
 use App\Provisioning\ListsTldPrices;
 use App\Provisioning\MachineDetails;
 use App\Provisioning\ManagesChildNameservers;
@@ -167,6 +168,7 @@ final class PluginApi
         ProvisionsResellers::class,
         LinksClientArea::class,
         ListsAccounts::class,
+        ListsDomains::class,
         ControlsPower::class,
         DescribesMachine::class,
         MachineDetails::class,

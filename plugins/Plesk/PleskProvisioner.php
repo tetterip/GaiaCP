@@ -12,6 +12,7 @@ use App\Provisioning\DescribesPackages;
 use App\Provisioning\HostingProvisioner;
 use App\Provisioning\InstallsCertificates;
 use App\Provisioning\ListsAccounts;
+use App\Provisioning\ListsDomains;
 use App\Provisioning\ManagesWordPress;
 use App\Provisioning\OffersShortcuts;
 use App\Provisioning\PackageLimits;
@@ -39,7 +40,7 @@ use SimpleXMLElement;
  * customers and subscriptions. Suspending, unsuspending, terminating (which removes everything it owns), the plan,
  * the password and the login all act on the reseller.
  */
-class PleskProvisioner implements DescribesPackages, HostingProvisioner, InstallsCertificates, ListsAccounts, ManagesWordPress, OffersShortcuts, ProvisionsResellers, ReportsLoad, SharesPanelLogin
+class PleskProvisioner implements DescribesPackages, HostingProvisioner, InstallsCertificates, ListsAccounts, ListsDomains, ManagesWordPress, OffersShortcuts, ProvisionsResellers, ReportsLoad, SharesPanelLogin
 {
     /** webspace gen_setup status values */
     private const ACTIVE = 0;
@@ -171,6 +172,28 @@ class PleskProvisioner implements DescribesPackages, HostingProvisioner, Install
                 suspended: (int) $webspace->data->gen_info->status !== self::ACTIVE,
             );
         }, $webspaces), ...$this->resellerAccounts()];
+    }
+
+    /**
+     * Every domain of every subscription: its main domain (webspace get), its other domains and subdomains (site get)
+     * and the aliases of them all (site-alias get), each with an empty filter. Aliases are skipped when Plesk refuses them.
+     */
+    public function domains(): array
+    {
+        $name = fn (SimpleXMLElement $result) => (string) ($result->data->gen_info->name ?? '');
+
+        $domains = [
+            ...array_map($name, $this->plesk->call('webspace', 'get', ['filter' => [], 'dataset' => ['gen_info' => []]], allowNotFound: true, timeout: 60)),
+            ...array_map($name, $this->plesk->call('site', 'get', ['filter' => [], 'dataset' => ['gen_info' => []]], allowNotFound: true, timeout: 60)),
+        ];
+
+        $aliases = rescue(fn () => $this->plesk->call('site-alias', 'get', ['filter' => []], allowNotFound: true, timeout: 60), [], report: false);
+
+        foreach ($aliases as $alias) {
+            $domains[] = (string) ($alias->info->name ?? '');
+        }
+
+        return array_values(array_unique(array_filter($domains)));
     }
 
     /**
