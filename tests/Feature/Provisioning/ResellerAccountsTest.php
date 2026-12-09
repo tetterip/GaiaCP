@@ -87,6 +87,13 @@ class ResellerAccountsTest extends TestCase
         // Its login opens WHM
         $this->assertStringContainsString(':2087/', $this->lifecycle->loginUrl($service, '203.0.113.9'));
 
+        // A first try that made the account but failed on its privilege list is put right by the retry
+        $this->whmResellers['agency'] = null;
+        $service->update(['status' => ServiceStatus::Pending]);
+        $this->lifecycle->create($service, sendWelcome: false);
+        $this->assertSame('basic-reseller', $this->whmResellers['agency']);
+        $this->assertCount(1, array_filter($this->whmFunctions(), fn ($function) => $function === 'createacct'));
+
         // Suspend and unsuspend act on the reseller and its accounts
         $this->lifecycle->suspend($service, 'Overdue');
         $this->assertContains('suspendreseller', $this->whmFunctions());

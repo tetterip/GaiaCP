@@ -108,6 +108,12 @@ class ChatCompletionsAiTest extends TestCase
         $this->assertSame('sk-proj-new', config('gaiacp.openai.api_key'));
         $this->assertSame('gpt-5.6', (new OpenAiPlugin)->model());
         $this->assertFalse((new OpenAiPlugin)->enabledByDefault());
+
+        // A model is a name (gpt-5.5, llama3:8b, org/model@v1), never anything else
+        foreach (['llama3:8b', 'org/model@v1'] as $name) {
+            Livewire::test(OpenAiSettings::class)->fillForm(['openai' => ['model' => $name]])->call('save')->assertHasNoFormErrors();
+        }
+        Livewire::test(OpenAiSettings::class)->fillForm(['openai' => ['model' => 'gpt 5 <b>']])->call('save')->assertHasFormErrors(['openai.model']);
     }
 
     public function test_test_connection_lists_the_models_and_warns_about_a_missing_one(): void

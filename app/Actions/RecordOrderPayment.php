@@ -29,8 +29,13 @@ class RecordOrderPayment
         $this->setupErrors = [];
 
         foreach ($this->unpaid($order) as $service) {
-            $recorded[] = $this->payments->handle($service, self::amount($service), $paidOn, $method, $reference, "Order #{$order->id}",
-                RecordServicePayment::expected($service) !== null ? $service->next_due_date : null);
+            // Always for the due date read here: a second request recording the same order at the same moment finds
+            // the item paid once it holds the service's row lock, and leaves it (an item without a notice line too)
+            try {
+                $recorded[] = $this->payments->handle($service, self::amount($service), $paidOn, $method, $reference, "Order #{$order->id}", $service->next_due_date);
+            } catch (AlreadyPaid) {
+                continue;
+            }
 
             if ($this->payments->setupError !== null) {
                 $this->setupErrors[$service->label] = $this->payments->setupError;

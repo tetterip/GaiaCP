@@ -129,6 +129,8 @@ abstract class ChatCompletionsSettings extends SettingsFormPage
                             ->getOptionLabelUsing(fn (?string $value) => $value)
                             ->placeholder(fn () => static::plugin()->defaultModel())
                             ->rule('max:100')
+                            // A model's name as the providers write them (gpt-5.5, llama3:8b, org/model@v1), nothing else
+                            ->rule('regex:/^[A-Za-z0-9][A-Za-z0-9._:\/@-]*$/')
                             ->helperText(fn () => __('Empty: :model. Test connection lists the models your key can use, which are then offered here.', ['model' => static::plugin()->defaultModel()])),
                         Text::make(fn () => new HtmlString(__('What the assistant may do, and a monthly limit: <a href=":url" class="underline">Settings → AI assistant</a>.', ['url' => AiSettings::getUrl()]))),
                     ]),

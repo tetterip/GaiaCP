@@ -102,6 +102,12 @@ class ServiceLifecycle
             if (strcasecmp((string) $domain, (string) $service->domain) !== 0) {
                 throw new ProvisioningException("{$service->server->name} already has a different account for this service ({$domain}). Change the username or check the server.");
             }
+
+            // The first try may have made the reseller and then failed on its privilege list: give it again, so the
+            // account never stays with the server's default privileges (only WHM keeps a list apart from the package)
+            if ($service->reseller && filled($service->reseller_acl) && filled($service->package)) {
+                $panel->changePackage($service, $service->package);
+            }
         });
 
         if ($wasPending) {

@@ -5,6 +5,10 @@ Every release of GaiaCP, newest first. The version number is in the `VERSION` fi
 
 ## [Unreleased]
 
+- **Security hardening** (from an outside audit, all low): a cPanel reseller whose privilege list failed on the first
+  try gets it on the retry; two admins recording the same order's payment at the same moment pay each item once; the
+  AI model field takes a model's name only; coming back from PayPal, only the notice's own client is told how the
+  payment went (PayPal 1.2.2).
 - **Sales opportunities:** "Domains without hosting" no longer lists a domain that is an addon, parked or alias domain
   in a cPanel or Plesk account with several domains. The report reads every domain on your servers' accounts (every few
   hours, and nightly with Compare with the server) instead of only each hosting service's main domain.
