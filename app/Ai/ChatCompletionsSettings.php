@@ -8,6 +8,7 @@ use App\Filament\Clusters\Settings\SettingsFormPage;
 use App\Plugins\PluginManager;
 use BackedEnum;
 use Filament\Actions\Action;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Section;
@@ -113,11 +114,21 @@ abstract class ChatCompletionsSettings extends SettingsFormPage
                             ->placeholder(fn () => filled(config("gaiacp.{$id}.api_key")) ? '••••••••' : 'sk-…')
                             ->helperText(__('Stored encrypted. Leave blank to keep the saved one.'))
                             ->maxLength(255),
-                        TextInput::make("{$id}.model")
+                        // A Select that also takes a typed name, not a text input with a browser <datalist>: that is
+                        // drawn as a small dark tooltip that ignores the panel's theme and width
+                        Select::make("{$id}.model")
                             ->label('Model')
-                            ->datalist(fn () => static::plugin()->knownModels())
+                            ->options(fn () => array_combine($models = static::plugin()->knownModels(), $models))
+                            ->searchable()
+                            ->getSearchResultsUsing(fn (string $search) => collect(static::plugin()->knownModels())
+                                ->filter(fn (string $model) => str_contains(strtolower($model), strtolower(trim($search))))
+                                ->when(trim($search) !== '', fn ($models) => $models->push(trim($search)))
+                                ->unique()
+                                ->mapWithKeys(fn (string $model) => [$model => $model])
+                                ->all())
+                            ->getOptionLabelUsing(fn (?string $value) => $value)
                             ->placeholder(fn () => static::plugin()->defaultModel())
-                            ->maxLength(100)
+                            ->rule('max:100')
                             ->helperText(fn () => __('Empty: :model. Test connection lists the models your key can use, which are then offered here.', ['model' => static::plugin()->defaultModel()])),
                         Text::make(fn () => new HtmlString(__('What the assistant may do, and a monthly limit: <a href=":url" class="underline">Settings → AI assistant</a>.', ['url' => AiSettings::getUrl()]))),
                     ]),

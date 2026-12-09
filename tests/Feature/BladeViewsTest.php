@@ -25,4 +25,22 @@ class BladeViewsTest extends TestCase
 
         $this->assertSame([], $found, 'A component tag does not compile @js() / @json() in its attributes.');
     }
+
+    /**
+     * A browser <datalist> (a text input's datalist(), a tags input's suggestions()) is drawn by the browser as a small
+     * dark box that ignores the panel's theme and width. Offer the choices in a Select instead (one that also takes a
+     * typed value: App\Ai\ChatCompletionsSettings).
+     */
+    public function test_no_field_suggests_through_the_browsers_own_box(): void
+    {
+        $found = [];
+
+        foreach (Finder::create()->files()->name('*.php')->in([app_path(), base_path('plugins'), resource_path('views')]) as $file) {
+            if (preg_match('/->(?:datalist|suggestions)\(|<datalist\b(?! ?>)/', $file->getContents()) === 1) {
+                $found[] = $file->getRelativePathname();
+            }
+        }
+
+        $this->assertSame([], $found);
+    }
 }

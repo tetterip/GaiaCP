@@ -103,8 +103,7 @@ class DomainRegistrarActions
                     ->required()
                     ->maxLength(63)
                     ->regex('/^[a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?$/')
-                    ->suffix('.'.$record->domain)
-                    ->datalist(collect($record->registration()->child_nameservers ?? [])->map(fn (array $ns) => substr($ns['host'], 0, -strlen((string) $record->domain) - 1))->all()),
+                    ->suffix('.'.$record->domain),
                 TextInput::make('ip')
                     ->label('IP address')
                     ->ip()

@@ -5,6 +5,9 @@ Every release of GaiaCP, newest first. The version number is in the `VERSION` fi
 
 ## [Unreleased]
 
+- **AI model picker:** the Model field of DeepSeek, ChatGPT and the other chat AI plugins opens the panel's own
+  dropdown (full width, light and dark, with search) instead of the browser's small dark suggestion box; a model
+  name you type that is not in the list is still accepted.
 - **Settings → Affiliates** warns while new clients cannot sign up: a visitor from an affiliate's link could not become
   a client, so no commission would be earned.
 - **Product form:** Pricing, Sale and Prices in other currencies come right after the product's main details, before
