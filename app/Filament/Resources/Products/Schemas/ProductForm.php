@@ -142,6 +142,72 @@ class ProductForm
                             ->default(fn () => Currencies::base()),
                     ]),
 
+                Section::make(__('Pricing'))
+                    ->description(__('Price per cycle and a one-off setup fee, charged with the first payment. Enable the cycles you offer.'))
+                    ->columnSpanFull()
+                    ->schema(collect(BillingCycle::cases())->map(fn (BillingCycle $cycle) => Grid::make(3)
+                        // One time only for other services
+                        ->visible(fn (Get $get) => array_key_exists($cycle->value, BillingCycle::optionsFor(self::type($get))))
+                        ->schema([
+                            Toggle::make("prices.{$cycle->value}.enabled")
+                                ->label($cycle->getLabel())
+                                ->inline(false)
+                                ->live(),
+                            self::money("prices.{$cycle->value}.price_cents", __('Price'))
+                                ->required(fn (Get $get) => (bool) $get("prices.{$cycle->value}.enabled")),
+                            self::money("prices.{$cycle->value}.setup_cents", __('Setup fee'))
+                                ->placeholder('0.00'),
+                        ]))->all()),
+
+                Section::make(__('Sale'))
+                    ->description(__('A lower price for orders placed between these days, for their first period; renewals are at the price above. Clients see the price above struck through and a Sale badge. Leave a price empty when that cycle is not on sale.'))
+                    ->columnSpanFull()
+                    ->collapsible()
+                    ->collapsed(fn (?Product $record) => ! collect($record->prices ?? [])->contains(fn (array $price) => filled($price['sale_cents'] ?? null)))
+                    ->columns(['default' => 1, 'sm' => 2])
+                    ->schema([
+                        DatePicker::make('sale_starts_on')
+                            ->label('Sale from')
+                            ->placeholder(__('Now')),
+                        DatePicker::make('sale_ends_on')
+                            ->label('Sale until')
+                            ->afterOrEqual('sale_starts_on')
+                            ->placeholder(__('Until removed'))
+                            ->helperText(__('The last day of the sale; the day after, the normal prices apply again by themselves.')),
+                        Grid::make(['default' => 1, 'sm' => 3])
+                            ->columnSpanFull()
+                            ->schema(collect(BillingCycle::cases())->map(fn (BillingCycle $cycle) => self::money("prices.{$cycle->value}.sale_cents", $cycle->getLabel())
+                                ->visible(fn (Get $get) => (bool) $get("prices.{$cycle->value}.enabled"))
+                                ->rule(fn (Get $get) => function (string $attribute, mixed $value, \Closure $fail) use ($get, $cycle) {
+                                    $price = $get("prices.{$cycle->value}.price_cents");
+
+                                    try {
+                                        if (filled($value) && filled($price) && Money::toCents($value) >= Money::toCents($price)) {
+                                            $fail(__('A sale price must be lower than the price.'));
+                                        }
+                                    } catch (\InvalidArgumentException) {
+                                        // a malformed amount: its own rule says so
+                                    }
+                                }))->all()),
+                    ]),
+
+                Section::make(__('Prices in other currencies'))
+                    ->description(__('For clients billed in another currency. Empty = the price above at that currency\'s rate; Update product prices on Settings → Currencies sets them all at today\'s rates.'))
+                    ->columnSpanFull()
+                    ->collapsible()
+                    ->visible(fn () => Currencies::multiple())
+                    ->schema(fn () => collect(Currencies::others())->map(fn (string $code) => Fieldset::make($code)
+                        ->columns(1)
+                        ->schema(collect(BillingCycle::cases())->map(fn (BillingCycle $cycle) => Grid::make(3)
+                            ->visible(fn (Get $get) => (bool) $get("prices.{$cycle->value}.enabled"))
+                            ->schema([
+                                Text::make($cycle->getLabel()),
+                                self::money("currency_prices.{$code}.{$cycle->value}.price_cents", __('Price'), $code)
+                                    ->placeholder(fn (Get $get) => self::converted($get("prices.{$cycle->value}.price_cents"), $code)),
+                                self::money("currency_prices.{$code}.{$cycle->value}.setup_cents", __('Setup fee'), $code)
+                                    ->placeholder(fn (Get $get) => self::converted($get("prices.{$cycle->value}.setup_cents"), $code) ?? '0.00'),
+                            ]))->all()))->all()),
+
                 Section::make(__('Order page'))
                     ->description(__('Where clients find it when they order (Settings → Product groups) and what its card and the compare table show.'))
                     ->columns(2)
@@ -270,72 +336,6 @@ class ProductForm
                         self::limit('stock', __('Quantity available'), __('How many more can be ordered. Each order takes one and a cancelled order gives it back; at 0 clients see it as out of stock.'), min: 0),
                         self::limit('client_limit', __('Client limit'), __('How many services of it one client can have at once, cancelled and terminated ones not counted. 1 for a free trial.'), min: 1),
                     ]),
-
-                Section::make(__('Pricing'))
-                    ->description(__('Price per cycle and a one-off setup fee, charged with the first payment. Enable the cycles you offer.'))
-                    ->columnSpanFull()
-                    ->schema(collect(BillingCycle::cases())->map(fn (BillingCycle $cycle) => Grid::make(3)
-                        // One time only for other services
-                        ->visible(fn (Get $get) => array_key_exists($cycle->value, BillingCycle::optionsFor(self::type($get))))
-                        ->schema([
-                            Toggle::make("prices.{$cycle->value}.enabled")
-                                ->label($cycle->getLabel())
-                                ->inline(false)
-                                ->live(),
-                            self::money("prices.{$cycle->value}.price_cents", __('Price'))
-                                ->required(fn (Get $get) => (bool) $get("prices.{$cycle->value}.enabled")),
-                            self::money("prices.{$cycle->value}.setup_cents", __('Setup fee'))
-                                ->placeholder('0.00'),
-                        ]))->all()),
-
-                Section::make(__('Sale'))
-                    ->description(__('A lower price for orders placed between these days, for their first period; renewals are at the price above. Clients see the price above struck through and a Sale badge. Leave a price empty when that cycle is not on sale.'))
-                    ->columnSpanFull()
-                    ->collapsible()
-                    ->collapsed(fn (?Product $record) => ! collect($record->prices ?? [])->contains(fn (array $price) => filled($price['sale_cents'] ?? null)))
-                    ->columns(['default' => 1, 'sm' => 2])
-                    ->schema([
-                        DatePicker::make('sale_starts_on')
-                            ->label('Sale from')
-                            ->placeholder(__('Now')),
-                        DatePicker::make('sale_ends_on')
-                            ->label('Sale until')
-                            ->afterOrEqual('sale_starts_on')
-                            ->placeholder(__('Until removed'))
-                            ->helperText(__('The last day of the sale; the day after, the normal prices apply again by themselves.')),
-                        Grid::make(['default' => 1, 'sm' => 3])
-                            ->columnSpanFull()
-                            ->schema(collect(BillingCycle::cases())->map(fn (BillingCycle $cycle) => self::money("prices.{$cycle->value}.sale_cents", $cycle->getLabel())
-                                ->visible(fn (Get $get) => (bool) $get("prices.{$cycle->value}.enabled"))
-                                ->rule(fn (Get $get) => function (string $attribute, mixed $value, \Closure $fail) use ($get, $cycle) {
-                                    $price = $get("prices.{$cycle->value}.price_cents");
-
-                                    try {
-                                        if (filled($value) && filled($price) && Money::toCents($value) >= Money::toCents($price)) {
-                                            $fail(__('A sale price must be lower than the price.'));
-                                        }
-                                    } catch (\InvalidArgumentException) {
-                                        // a malformed amount: its own rule says so
-                                    }
-                                }))->all()),
-                    ]),
-
-                Section::make(__('Prices in other currencies'))
-                    ->description(__('For clients billed in another currency. Empty = the price above at that currency\'s rate; Update product prices on Settings → Currencies sets them all at today\'s rates.'))
-                    ->columnSpanFull()
-                    ->collapsible()
-                    ->visible(fn () => Currencies::multiple())
-                    ->schema(fn () => collect(Currencies::others())->map(fn (string $code) => Fieldset::make($code)
-                        ->columns(1)
-                        ->schema(collect(BillingCycle::cases())->map(fn (BillingCycle $cycle) => Grid::make(3)
-                            ->visible(fn (Get $get) => (bool) $get("prices.{$cycle->value}.enabled"))
-                            ->schema([
-                                Text::make($cycle->getLabel()),
-                                self::money("currency_prices.{$code}.{$cycle->value}.price_cents", __('Price'), $code)
-                                    ->placeholder(fn (Get $get) => self::converted($get("prices.{$cycle->value}.price_cents"), $code)),
-                                self::money("currency_prices.{$code}.{$cycle->value}.setup_cents", __('Setup fee'), $code)
-                                    ->placeholder(fn (Get $get) => self::converted($get("prices.{$cycle->value}.setup_cents"), $code) ?? '0.00'),
-                            ]))->all()))->all()),
             ]);
     }
 

@@ -5,6 +5,8 @@ Every release of GaiaCP, newest first. The version number is in the `VERSION` fi
 
 ## [Unreleased]
 
+- **Product form:** Pricing, Sale and Prices in other currencies come right after the product's main details, before
+  the Order page section.
 - **Public home page:** while new clients may sign up, the welcome card has Sign up and Log in buttons, so a visitor
   who opens an affiliate's link on a site with nothing else on its home page has a way in.
 - **Fixed: the affiliate page's Copy button did nothing,** and so did the example questions under Reports → Ask
