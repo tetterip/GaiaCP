@@ -233,6 +233,20 @@ class PayPalPaymentsTest extends TestCase
         $this->assertSame(1, $this->captures);
     }
 
+    public function test_someone_else_coming_back_is_told_nothing_but_the_payment_is_still_recorded(): void
+    {
+        $this->start();
+        $this->approve();
+        $this->actingAs(User::factory()->create(['role' => UserRole::Client, 'client_id' => Client::factory()->create()->id]), 'client');
+
+        $this->get('/paypal/return?token=ORDER1&PayerID=P1')
+            ->assertRedirect(Filament::getPanel('client')->getUrl());
+        $this->assertStringNotContainsString('Thank you', json_encode(session('filament.notifications', [])));
+
+        $this->assertSame(1, Payment::count());
+        $this->assertSame(InvoiceStatus::Paid, $this->notice->fresh()->status);
+    }
+
     public function test_coming_back_without_approving_takes_nothing(): void
     {
         $this->start();

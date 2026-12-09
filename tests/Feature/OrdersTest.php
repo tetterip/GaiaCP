@@ -6,6 +6,7 @@ use App\Actions\CompleteOrder;
 use App\Actions\PlaceOrder;
 use App\Actions\RecordInvoicePayment;
 use App\Actions\RecordOrderPayment;
+use App\Actions\RecordPayment;
 use App\Enums\AutoSetup;
 use App\Enums\BillingCycle;
 use App\Enums\DomainRegistrationType;
@@ -22,6 +23,7 @@ use App\Models\ActivityLog;
 use App\Models\Client;
 use App\Models\Domain;
 use App\Models\Order;
+use App\Models\Payment;
 use App\Models\Product;
 use App\Models\Registrar;
 use App\Models\Server;
@@ -162,6 +164,29 @@ class OrdersTest extends TestCase
         $this->assertSame([], $this->registrarCalls); // the registration already covers the first year
         $this->assertTrue($order->services()->get()->every(fn ($s) => $s->next_due_date->toDateString() === '2027-10-09'));
         $this->assertSame([], app(RecordOrderPayment::class)->handle($order, CarbonImmutable::parse('2026-10-09'), 'bank_transfer'));
+    }
+
+    public function test_two_requests_recording_the_same_order_at_once_pay_each_item_once(): void
+    {
+        $order = $this->place();
+        app(CompleteOrder::class)->handle($order);
+
+        // The second request read the unpaid items before the first one recorded them
+        $late = new class(app(RecordPayment::class)) extends RecordOrderPayment
+        {
+            public $stale;
+
+            public function unpaid(Order $order)
+            {
+                return $this->stale ??= parent::unpaid($order);
+            }
+        };
+        $late->unpaid($order);
+
+        $this->assertCount(3, app(RecordOrderPayment::class)->handle($order, CarbonImmutable::parse('2026-10-09'), 'bank_transfer'));
+        $this->assertSame([], $late->handle($order, CarbonImmutable::parse('2026-10-09'), 'bank_transfer'));
+        $this->assertSame(3, Payment::count());
+        $this->assertTrue($order->services()->get()->every(fn ($s) => $s->next_due_date->toDateString() === '2027-10-09'));
     }
 
     public function test_admin_places_and_completes_an_order(): void

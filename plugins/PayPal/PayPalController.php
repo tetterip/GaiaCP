@@ -81,6 +81,14 @@ class PayPalController
             $order->refresh(); // PayPal will tell us through the webhook
         }
 
+        // The payment is read from PayPal whoever comes back, but only its own client is told how it went and taken to
+        // the notice (as the Nexi XPay and Mastercard returns do)
+        $user = Filament::getPanel('client')->auth()->user();
+
+        if ($user === null || (int) $user->client_id !== (int) $order->invoice?->client_id) {
+            return redirect()->to(Filament::getPanel('client')->getUrl());
+        }
+
         $notification = match ($order->status) {
             PayPalOrder::PAID => Notification::make()->success()->title(__('Thank you, your payment is recorded.')),
             PayPalOrder::UNMATCHED => Notification::make()->warning()->persistent()->title(__('Your PayPal payment went through.'))
