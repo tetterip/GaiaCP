@@ -4600,5 +4600,7 @@
     "GaiaCP 1.0, the first stable release: an affiliate program, reseller hosting accounts, your own product pictures and much faster pages.": "GaiaCP 1.0, η πρώτη σταθερή έκδοση: πρόγραμμα συνεργατών, λογαριασμοί reseller, δικές σας εικόνες στα προϊόντα και πολύ πιο γρήγορες σελίδες.",
     "Reseller accounts": "Λογαριασμοί reseller",
     "Product pictures": "Εικόνες προϊόντων",
-    "Faster pages": "Πιο γρήγορες σελίδες"
+    "Faster pages": "Πιο γρήγορες σελίδες",
+    "New clients cannot sign up": "Οι νέοι πελάτες δεν μπορούν να εγγραφούν",
+    "A visitor who opens an affiliate's link cannot become a client, so no commission is earned. Turn on \"New clients can sign up\" under Settings → Client area.": "Ένας επισκέπτης που ανοίγει τον σύνδεσμο ενός συνεργάτη δεν μπορεί να γίνει πελάτης, οπότε δεν κερδίζεται προμήθεια. Ενεργοποίησε το «Οι νέοι πελάτες μπορούν να εγγραφούν» στις Ρυθμίσεις → Περιοχή πελατών."
 }

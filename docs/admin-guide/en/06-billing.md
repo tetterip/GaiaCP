@@ -173,6 +173,8 @@ the client area (or you add one with **Add affiliate** under Billing → Affilia
 with `?ref=` and their code. A visitor who opens it keeps the code in a cookie for the days you set (the last link
 opened wins); signing up within them makes them that affiliate's referred client, for good. A signed-in client, a
 client you add yourself and the affiliate's own address are never referred. A visit counts once a day per address.
+The visitor has to be able to sign up: keep **New clients can sign up** on (Settings → Client area), or the page warns
+you that links earn nothing.
 
 The first payment of each service of a referred client earns the affiliate a commission: the percentage you set (or the
 affiliate's own) of what was paid without tax, in the affiliate's currency. Renewals and later payments earn nothing.

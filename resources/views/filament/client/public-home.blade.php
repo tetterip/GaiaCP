@@ -28,6 +28,14 @@
             </form>
             @include('filament.client.spotlight-prices', ['prices' => \App\Support\DomainSearch::spotlightPrices(\App\Support\Currencies::forClient(filament()->auth()->user()?->client))])
         @endif
+
+        {{-- The way in for a visitor who came to sign up (an affiliate's link opens this page) --}}
+        @if (\App\Actions\ClientSignup::enabled())
+            <div class="gcp-public-actions gcp-public-way-in">
+                <x-filament::button tag="a" :href="filament()->getRegistrationUrl()" icon="heroicon-o-user-plus">{{ __('Sign up') }}</x-filament::button>
+                <x-filament::button tag="a" :href="filament()->getLoginUrl()" color="gray" icon="heroicon-o-arrow-right-end-on-rectangle">{{ __('Log in') }}</x-filament::button>
+            </div>
+        @endif
     </section>
 
     @foreach ($sections as $group)

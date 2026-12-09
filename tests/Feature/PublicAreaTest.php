@@ -102,6 +102,16 @@ class PublicAreaTest extends TestCase
         $this->get('/')->assertOk()->assertDontSee('Hosting Business')->assertDontSee(__('Domain names'));
     }
 
+    public function test_the_home_page_offers_sign_up_while_new_clients_may_sign_up(): void
+    {
+        config(['gaiacp.public_area.home' => true]);
+        $this->get('/')->assertOk()->assertDontSee('gcp-public-way-in', false);
+
+        config(['gaiacp.client_area.signup' => true]);
+        $this->get('/')->assertOk()
+            ->assertSeeInOrder(['gcp-public-way-in', 'href="'.Filament::getPanel('client')->getRegistrationUrl().'"', __('Sign up')], false);
+    }
+
     public function test_signed_in_clients_go_to_their_own_home(): void
     {
         config(['gaiacp.public_area.home' => true]);

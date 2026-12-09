@@ -100,7 +100,7 @@ message under Server problems.
 Settings → Client area → **Public area** opens parts of the client area to visitors who are not logged in, each off
 until you switch it on:
 
-- a **home page** with your welcome text, the domain search and what you sell;
+- a **home page** with your welcome text, the domain search and what you sell (and Sign up / Log in buttons while new clients may sign up);
 - **domain search** and a **domain prices** page;
 - a **WHOIS lookup** (`/whois`), for clients too: whether a domain is registered, its registrar, dates, statuses and
   nameservers, never the owner's contact details;

@@ -4600,5 +4600,7 @@
     "GaiaCP 1.0, the first stable release: an affiliate program, reseller hosting accounts, your own product pictures and much faster pages.": "GaiaCP 1.0, ilk kararlı sürüm: ortaklık programı, bayi barındırma hesapları, kendi ürün görselleriniz ve çok daha hızlı sayfalar.",
     "Reseller accounts": "Bayi hesapları",
     "Product pictures": "Ürün görselleri",
-    "Faster pages": "Daha hızlı sayfalar"
+    "Faster pages": "Daha hızlı sayfalar",
+    "New clients cannot sign up": "Yeni müşteriler kaydolamıyor",
+    "A visitor who opens an affiliate's link cannot become a client, so no commission is earned. Turn on \"New clients can sign up\" under Settings → Client area.": "Bir ortağın bağlantısını açan ziyaretçi müşteri olamaz, bu yüzden komisyon kazanılmaz. Ayarlar → Müşteri paneli altında \"Yeni müşteriler kayıt olabilir\" seçeneğini açın."
 }
