@@ -15,6 +15,8 @@ Every release of GaiaCP, newest first. The version number is in the `VERSION` fi
   database up to date and shows the home page without an error; if not, the old version and the database are put
   back. Two updates can no longer run at once, and an update first checks the disk space and that it can write to the
   app's folders.
+- **Security updates of libraries:** Laravel 13.46, Carbon 3.15.2 and Guzzle 8.7 (advisories published in December:
+  denial of service and input checks in validation, slow date formats, HTTP client fixes).
 
 ## [1.0.0] - 2026-12-09
 
