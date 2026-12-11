@@ -45,6 +45,7 @@ class SchedulerMonitor
         'gaiacp:prune-logs',
         'gaiacp:check-plugin-catalogue',
         'gaiacp:check-for-update',
+        'gaiacp:auto-update',
         'gaiacp:usage-statistics',
     ];
 

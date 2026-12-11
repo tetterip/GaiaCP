@@ -3,6 +3,7 @@
 use App\Plugins\PluginManager;
 use App\Support\Demo;
 use App\Support\Health\SpeedCaches;
+use App\Updates\AutoUpdates;
 use Illuminate\Console\Scheduling\Schedule as Scheduler;
 use Illuminate\Support\Facades\Schedule;
 
@@ -132,6 +133,12 @@ Schedule::command('gaiacp:prune-logs')
 // Settings → Updates: the bell (and the daily summary) once for each new GaiaCP release
 Schedule::command('gaiacp:check-for-update')
     ->dailyAt('05:50')
+    ->withoutOverlapping(720)
+    ->onOneServer();
+
+// Settings → Updates → Install updates automatically (the command does nothing while it is off)
+Schedule::command('gaiacp:auto-update')
+    ->dailyAt(AutoUpdates::time())
     ->withoutOverlapping(720)
     ->onOneServer();
 
