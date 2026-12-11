@@ -12,9 +12,7 @@
 {{ __('From :since to :until', ['since' => $summary->since->format($dateFormat.' H:i'), 'until' => $summary->until->format($dateFormat.' H:i')]) }}
 
 @foreach ($summary->updates as $log)
-{{ __('GaiaCP :version is out', ['version' => $log->properties['version'] ?? '']) }} {{ ($log->properties['git'] ?? false)
-    ? __('Installed here: :version. This copy is deployed from Git: deploy to update it.', ['version' => $log->properties['installed'] ?? ''])
-    : __('Installed here: :version. Update it under Settings → Updates.', ['version' => $log->properties['installed'] ?? '']) }}
+{{ __('GaiaCP :version is out', ['version' => $log->properties['version'] ?? '']) }} {{ AdminAlerts::updateAvailable($log->properties ?? []) }}
 
 @endforeach
 {{ __('Overdue amount') }}: {{ Money::format($summary->overdueTotal()) }} ({{ trans_choice(':count payment notice|:count payment notices', $summary->overdueNotices->count()) }})

@@ -5,6 +5,17 @@ Every release of GaiaCP, newest first. The version number is in the `VERSION` fi
 
 ## [Unreleased]
 
+- **Automatic updates:** Settings → System → Updates → Install updates automatically (off by default, super admins).
+  GaiaCP installs new releases by itself at a time you pick, a few days after they come out: fixes only (1.0.x) or fixes
+  and new features (1.x); a new major version always waits for the Update button. Only signed releases, never on a Git
+  checkout, in Docker or the demo. The super admins get an email after each one, a failed version is not tried again by
+  itself, and Skip this version leaves one for the Update button. `php artisan gaiacp:auto-update --dry-run` shows what
+  it would do.
+- **Safer updates:** before an update comes out of maintenance mode, GaiaCP checks that the new version starts, has its
+  database up to date and shows the home page without an error; if not, the old version and the database are put
+  back. Two updates can no longer run at once, and an update first checks the disk space and that it can write to the
+  app's folders.
+
 ## [1.0.0] - 2026-12-09
 
 - **GaiaCP 1.0, the first stable release.** The Beta label is gone from the admin footer, the installer and

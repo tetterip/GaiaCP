@@ -73,7 +73,8 @@ docker compose down -v                          # stop and delete everything, to
 
 To update, pull the new code and build again (`git pull && docker compose up -d --build`); the migrations run when
 the `app` container starts. The **Update** button under Settings → System → Updates changes the files inside the
-container only, which a new container loses, so update the image instead.
+container only, which a new container loses, so update the image instead. For the same reason Install updates
+automatically is not offered in Docker (the image sets `GAIACP_DOCKER=true`).
 
 Plugins uploaded from the panel are kept in the container too: copy their folders into `plugins/` and build again to
 keep them in the image.

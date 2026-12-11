@@ -67,5 +67,9 @@ hand. A `--dry-run` shows what the command would do and changes nothing.
   (Settings → System → Usage statistics, `App\Support\UsageStatistics`; daily at 05:55, sends once a week; public totals at
   gaiacp.digital/stats, receiver in the gaiacp-website repo)
 - `php artisan gaiacp:check-for-update`: ring the bell once per new GaiaCP release (daily at 05:50; also in the daily summary)
+- `php artisan gaiacp:auto-update [--dry-run]`: install the latest release by itself when Settings → Updates → Install
+  updates automatically is on and allows it (daily at the time set there, 03:45 by default); emails the super admins
+- `php artisan gaiacp:check-install [version]`: check that this copy starts, is that version and has every migration
+  run; the updater runs it in a fresh PHP process before an update comes out of maintenance mode
 - `php artisan gaiacp:demo-reset [--rebuild]`: the public demo only (`GAIACP_DEMO=true`, `docs/demo-site.md`): put its
   made-up data (`DemoSeeder`) back; every `GAIACP_DEMO_RESET_MINUTES` from the scheduler
