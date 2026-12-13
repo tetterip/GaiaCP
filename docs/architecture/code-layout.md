@@ -602,4 +602,13 @@ runs the dump statement by statement on MySQL, writes `files/` only under storag
   `storage/app/private/updates/<version>/previous`, moving back into `database/`, `plugins/` and `public/` what the release
   lacks, then migrate; any failure after the swap puts the old code back, and a failed migration also the database via
   `RestoreBackup::database()`; if that fails the site stays down and the log names the backup). Never for a Git checkout. Used by
-  `Pages/Updates` (Settings → System → Updates) and `gaiacp:update`
+  `Pages/Updates` (Settings → System → Updates) and `gaiacp:update`. Before `up` the updater checks the new release
+  (`checkHealth()`, `gaiacp.updates.health_check`): `gaiacp:check-install <version>` in a fresh PHP process (the CLI PHP:
+  this one, or the scheduler heartbeat's from the web), then the home page through `down --secret`; a failure rolls back
+  like a failed migration (connection errors and 503 don't count). `update.failed` carries `from`/`to`/`stage`/`auto`;
+  a cache lock keeps two updates apart; `problems()` (zip, writable folders, 300 MB free) runs first.
+  Automatic updates: `AutoUpdates` (Settings `updates.auto.enabled/level/time/wait_days`, edited on `Pages/Updates`, now
+  a `SettingsFormPage`) decides; `gaiacp:auto-update` (daily at `updates.auto.time`) installs and notifies super admins
+  (`AutoUpdateReport`, `update.completed` in the bell). Never major, signed releases only, not on Git / Docker
+  (`GAIACP_DOCKER`, set by the image) / demo; a version failed at swap/migrate/restore stage or `update.skipped` is not
+  retried by itself

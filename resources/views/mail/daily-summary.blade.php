@@ -88,9 +88,7 @@
         <tr><td class="gcp-pad" style="padding: 20px 32px 0;">
             <div class="gcp-tilebg" style="background: #eff6ff; border-left: 4px solid #2563eb; border-radius: 8px; padding: 12px 16px; font-size: 14px; line-height: 1.5;">
                 <strong class="gcp-ink" style="color: #1e3a8a;">{{ __('GaiaCP :version is out', ['version' => $log->properties['version'] ?? '']) }}</strong>
-                <span class="gcp-ink" style="color: #1f2a27;">{{ ($log->properties['git'] ?? false)
-                    ? __('Installed here: :version. This copy is deployed from Git: deploy to update it.', ['version' => $log->properties['installed'] ?? ''])
-                    : __('Installed here: :version. Update it under Settings → Updates.', ['version' => $log->properties['installed'] ?? '']) }}</span>
+                <span class="gcp-ink" style="color: #1f2a27;">{{ AdminAlerts::updateAvailable($log->properties ?? []) }}</span>
             </div>
         </td></tr>
     @endforeach

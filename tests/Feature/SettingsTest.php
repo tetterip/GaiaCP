@@ -31,6 +31,7 @@ use App\Filament\Pages\ErrorLog;
 use App\Filament\Pages\FailedJobs;
 use App\Filament\Pages\Plugins;
 use App\Filament\Pages\SystemHealth;
+use App\Filament\Pages\Updates;
 use App\Filament\Resources\CannedReplies\CannedReplyResource;
 use App\Filament\Resources\ClientFields\ClientFieldResource;
 use App\Filament\Resources\EmailLogs\EmailLogResource;
@@ -85,7 +86,7 @@ class SettingsTest extends TestCase
         ProductResource::class, ProductOptionGroupResource::class, ServerResource::class, RegistrarResource::class, DomainSettings::class, ClientAreaSettings::class, PublicAreaSettings::class, MenuSettings::class, CookieSettings::class,
         SupportSettings::class, TicketDepartmentResource::class, CannedReplyResource::class, TicketMailSettings::class,
         MailSettings::class, EmailTemplates::class,
-        AutomationSettings::class, BackupSettings::class, SystemHealth::class, UsageStatisticsSettings::class,
+        AutomationSettings::class, BackupSettings::class, SystemHealth::class, UsageStatisticsSettings::class, Updates::class,
         LoggingSettings::class, ModuleLogResource::class, EmailLogResource::class, ErrorLog::class, FailedJobs::class,
         LoginSecuritySettings::class, IpBanResource::class,
         CyberPanelSettings::class,

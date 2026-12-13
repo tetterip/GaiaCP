@@ -478,6 +478,20 @@ return [
         'keys' => array_values(array_filter(array_merge([
             'uWY+PDTVEoOmd9Nw3O5FnC7+9iryo5k3JpgtwZT6poA=', // official, made 2026-10-27 (php bin/release-key keygen)
         ], array_map('trim', explode(',', (string) env('GAIACP_UPDATE_KEYS', '')))))),
+        // Settings → System → Updates → Install updates automatically (App\Updates\AutoUpdates, gaiacp:auto-update): off
+        // until an admin turns it on. `level` patch = 1.0.x only, minor = 1.x (a new major version is always installed by
+        // hand); installed at `time` (Region's timezone) once the release is `wait_days` old. Signed releases only.
+        'auto' => [
+            'enabled' => false,
+            'level' => 'patch',
+            'time' => '03:45',
+            'wait_days' => 2,
+        ],
+        // After the new code and migrations are in, and before the site comes back up, a fresh PHP process loads the
+        // new release and the site is asked for a page through the maintenance bypass; a failure puts the old version back
+        'health_check' => (bool) env('GAIACP_UPDATE_HEALTH_CHECK', true),
+        // Set by the Docker image: its code lives in the image, so it is updated by pulling a new image, not in place
+        'docker' => (bool) env('GAIACP_DOCKER', false),
     ],
 
     // Anonymous usage statistics (App\Support\UsageStatistics, Settings → System → Usage statistics): once a week, when an

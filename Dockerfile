@@ -23,6 +23,8 @@ COPY composer.json composer.lock ./
 RUN composer install --no-dev --no-interaction --no-progress --prefer-dist --no-scripts --no-autoloader
 
 COPY . .
+# Updated by pulling a new image: Settings → Updates says so, and installing updates automatically stays off
+ENV GAIACP_DOCKER=true
 # .env lives in the storage volume. The link belongs to www-data: /var/www/html is world-writable with the sticky
 # bit, and where the kernel protects symlinks (fs.protected_symlinks, on in Ubuntu) www-data can't follow root's link
 RUN composer dump-autoload --no-dev --optimize --no-interaction \

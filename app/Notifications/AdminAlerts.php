@@ -37,6 +37,8 @@ use App\Push\WebPush;
 use App\Support\ActivityText;
 use App\Support\Money;
 use App\Support\Region;
+use App\Updates\AutoUpdates;
+use App\Updates\Updater;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterval;
 use Filament\Actions\Action;
@@ -92,6 +94,7 @@ class AdminAlerts
         'blacklist.delisted' => null,
         'backup.failed' => null,
         'update.failed' => null,
+        'update.completed' => null,
         'plugin.update_available' => null,
         'plugin.update_waiting' => null,
         'gaiacp.update_available' => null,
@@ -348,11 +351,17 @@ class AdminAlerts
                 'heroicon-o-puzzle-piece', 'info',
                 ($log->properties['gaiacp'] ?? false) ? Updates::getUrl(panel: 'admin') : self::cataloguePage($log->properties ?? []),
             ],
+            'update.completed' => [
+                __('GaiaCP was updated to :version', ['version' => $log->properties['to'] ?? '']),
+                ($log->properties['auto'] ?? false)
+                    ? __('Installed automatically, from :from.', ['from' => $log->properties['from'] ?? ''])
+                    : __('Installed with the Update button, from :from.', ['from' => $log->properties['from'] ?? '']),
+                'heroicon-o-check-circle', 'success',
+                Updates::getUrl(panel: 'admin'),
+            ],
             'gaiacp.update_available' => [
                 __('GaiaCP :version is out', ['version' => $log->properties['version'] ?? '']),
-                ($log->properties['git'] ?? false)
-                    ? __('Installed here: :version. This copy is deployed from Git: deploy to update it.', ['version' => $log->properties['installed'] ?? ''])
-                    : __('Installed here: :version. Update it under Settings → Updates.', ['version' => $log->properties['installed'] ?? '']),
+                self::updateAvailable($log->properties ?? []),
                 'heroicon-o-arrow-up-circle', 'info',
                 Updates::getUrl(panel: 'admin'),
             ],
@@ -403,6 +412,30 @@ class AdminAlerts
     }
 
     /** @param  array<string, mixed>  $properties  of a plugin.update_waiting log (also in the daily summary) */
+    /**
+     * The line under "GaiaCP x is out" (bell, daily summary): deploy, update by hand, or when it goes in by itself.
+     *
+     * @param  array<string, mixed>  $properties  of gaiacp.update_available
+     */
+    public static function updateAvailable(array $properties): string
+    {
+        $installed = ['version' => $properties['installed'] ?? ''];
+
+        if ($properties['git'] ?? false) {
+            return __('Installed here: :version. This copy is deployed from Git: deploy to update it.', $installed);
+        }
+
+        $at = ! AutoUpdates::enabled() ? null : rescue(function () use ($properties) {
+            $release = app(Updater::class)->latest();
+
+            return $release !== null && $release->version === ($properties['version'] ?? null) ? app(AutoUpdates::class)->plannedFor($release) : null;
+        }, report: false);
+
+        return $at !== null
+            ? __('Installed here: :version. It will be installed automatically on :date.', $installed + ['date' => $at->format(Region::dateFormat().' H:i')])
+            : __('Installed here: :version. Update it under Settings → Updates.', $installed);
+    }
+
     public static function pluginWaiting(array $properties): string
     {
         return __('Installed here: :version. It needs :needs or later: update that first, then the plugin from the plugin catalogue.', [

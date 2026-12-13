@@ -5,10 +5,16 @@ namespace App\Updates;
 use App\Backups\RestoreBackup;
 use App\Backups\RunBackup;
 use App\Models\ActivityLog;
+use App\Support\Health\SchedulerMonitor;
 use App\Support\Version;
+use GuzzleHttp\Cookie\CookieJar;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Process;
+use Illuminate\Support\Str;
 use RuntimeException;
 use SodiumException;
 use Throwable;
@@ -18,7 +24,8 @@ use ZipArchive;
  * Updates this install to a newer release (Settings → System → Updates, `gaiacp:update`): downloads and checks the
  * release zip (its SHA-256, signed by a trusted key when keys are set), puts the site in maintenance mode, backs up the
  * database (with its logs, so nothing done meanwhile is missing from it), swaps in the new code (keeping .env, storage/,
- * the SQLite file, other plugins and anything added to public/), runs the migrations and comes back up. When a step
+ * the SQLite file, other plugins and anything added to public/), runs the migrations, checks that the new code works
+ * (checkHealth()) and comes back up. When a step
  * after the swap fails, the old code is put back and the database is restored from that backup: on MySQL / MariaDB each
  * migration commits its own changes, so a failed one would leave the old code on a half-changed database. If the
  * restore fails too, the site stays in maintenance mode with the backup's name logged for gaiacp:restore.
@@ -44,6 +51,11 @@ class Updater
     private const KEPT = ['.env', 'storage', '.git'];
 
     private const CACHE_KEY = 'gaiacp.updates.latest';
+
+    private const LOCK = 'gaiacp.updates.running';
+
+    /** Free disk space an update needs: the zip, it unzipped, and the backup. */
+    private const FREE_SPACE = 300 * 1048576;
 
     public function __construct(private GitHubReleases $releases) {}
 
@@ -75,9 +87,40 @@ class Updater
     }
 
     /**
-     * @param  callable(string): void|null  $progress  told each step, for the command's output
+     * What stops an update here before anything is changed: no zip extension, a folder the web user can't write to,
+     * too little free space. Empty when it can go ahead.
+     *
+     * @return list<string>
      */
-    public function update(Release $release, ?callable $progress = null): void
+    public function problems(): array
+    {
+        $problems = [];
+        $root = $this->root();
+
+        if (! class_exists(ZipArchive::class)) {
+            $problems[] = 'Updating needs the zip PHP extension.';
+        }
+
+        $unwritable = collect([$root, ...array_map(fn ($entry) => "{$root}/{$entry}", array_diff(scandir($root) ?: [], ['.', '..', ...self::KEPT]))])
+            ->filter(fn (string $path) => is_dir($path) && ! is_link($path) && ! is_writable($path))
+            ->map(fn (string $path) => $path === $root ? '.' : basename($path));
+        if ($unwritable->isNotEmpty()) {
+            $problems[] = 'The web user can\'t write to '.$unwritable->implode(', ').' in the app\'s folder.';
+        }
+
+        $free = @disk_free_space(storage_path());
+        if ($free !== false && $free < self::FREE_SPACE) {
+            $problems[] = 'Only '.round($free / 1048576).' MB of disk space is free; an update needs '.round(self::FREE_SPACE / 1048576).' MB.';
+        }
+
+        return $problems;
+    }
+
+    /**
+     * @param  callable(string): void|null  $progress  told each step, for the command's output
+     * @param  bool  $auto  started by gaiacp:auto-update rather than an admin (kept in the log)
+     */
+    public function update(Release $release, ?callable $progress = null, bool $auto = false): void
     {
         $say = $progress ?? fn (string $step) => null;
         $from = Version::current();
@@ -88,9 +131,29 @@ class Updater
         if (! $this->isNewer($release)) {
             throw new RuntimeException("{$release->version} is not newer than {$from}.");
         }
-        if (! class_exists(ZipArchive::class)) {
-            throw new RuntimeException('Updating needs the zip PHP extension.');
+        if ($problems = $this->problems()) {
+            throw new RuntimeException(implode(' ', $problems));
         }
+
+        // The Update button and the automatic update never run at once
+        $lock = Cache::lock(self::LOCK, 3600);
+        if (! $lock->get()) {
+            throw new RuntimeException('Another update is running.');
+        }
+
+        try {
+            $this->install($release, $say, $from, $auto);
+        } finally {
+            $lock->release();
+        }
+    }
+
+    /** @param  callable(string): void  $say */
+    private function install(Release $release, callable $say, string $from, bool $auto): void
+    {
+        $failed = function (string $stage, string $description) use ($release, $from, $auto) {
+            ActivityLog::record('update.failed', $description, properties: ['from' => $from, 'to' => $release->version, 'stage' => $stage, 'auto' => $auto]);
+        };
 
         $work = storage_path('app/private/updates/'.$release->version);
         File::deleteDirectory($work);
@@ -101,14 +164,16 @@ class Updater
             $source = $this->download($release, $work);
         } catch (Throwable $e) {
             File::deleteDirectory($work);
-            ActivityLog::record('update.failed', "Update from {$from} to {$release->version} failed: {$e->getMessage()}");
+            $failed('download', "Update from {$from} to {$release->version} failed: {$e->getMessage()}");
 
             throw $e;
         }
 
-        // Down before the backup, so no order or payment made meanwhile is lost if the backup is put back
+        // Down before the backup, so no order or payment made meanwhile is lost if the backup is put back. The secret
+        // lets the health check ask the new code for a page while visitors still get the maintenance page.
         $say('Switching to maintenance mode');
-        Artisan::call('down', ['--retry' => 30]);
+        $secret = Str::random(40);
+        Artisan::call('down', ['--retry' => 30, '--secret' => $secret]);
 
         try {
             $say('Backing up the database');
@@ -119,7 +184,7 @@ class Updater
         } catch (Throwable $e) {
             Artisan::call('up');
             File::deleteDirectory($work);
-            ActivityLog::record('update.failed', "Update from {$from} to {$release->version} failed: {$e->getMessage()}");
+            $failed('backup', "Update from {$from} to {$release->version} failed: {$e->getMessage()}");
 
             throw $e;
         }
@@ -137,13 +202,18 @@ class Updater
             $say('Updating the database');
             $migrating = true;
             $this->migrate();
+
+            if (config('gaiacp.updates.health_check')) {
+                $say('Checking that the new version works');
+                $this->checkHealth($release, $secret);
+            }
         } catch (Throwable $e) {
             $this->restore("{$work}/previous");
             $file = basename((string) $backup->path);
 
             if (! $migrating) {
                 Artisan::call('up');
-                ActivityLog::record('update.failed', "Update from {$from} to {$release->version} failed, the code of {$from} was put back (the database was not changed yet): {$e->getMessage()}");
+                $failed('swap', "Update from {$from} to {$release->version} failed, the code of {$from} was put back (the database was not changed yet): {$e->getMessage()}");
 
                 throw new RuntimeException("The update failed and {$from} was put back: {$e->getMessage()}", previous: $e);
             }
@@ -153,13 +223,13 @@ class Updater
                 $this->restoreDatabase((string) $backup->path);
             } catch (Throwable $restoreError) {
                 // Old code on a database the new migrations half changed: better down than running on it
-                rescue(fn () => ActivityLog::record('update.failed', "Update from {$from} to {$release->version} failed and the code of {$from} was put back, but restoring the database failed too: {$restoreError->getMessage()}. The site stays in maintenance mode: run php artisan gaiacp:restore with {$file}, then php artisan up. The update failed with: {$e->getMessage()}"), report: false);
+                rescue(fn () => $failed('restore', "Update from {$from} to {$release->version} failed and the code of {$from} was put back, but restoring the database failed too: {$restoreError->getMessage()}. The site stays in maintenance mode: run php artisan gaiacp:restore with {$file}, then php artisan up. The update failed with: {$e->getMessage()}"), report: false);
 
                 throw new RuntimeException("The update failed and {$from} was put back, but the database could not be restored ({$restoreError->getMessage()}). The site stays in maintenance mode: restore the backup {$file} with php artisan gaiacp:restore, then run php artisan up. The update failed with: {$e->getMessage()}", previous: $e);
             }
 
             Artisan::call('up');
-            ActivityLog::record('update.failed', "Update from {$from} to {$release->version} failed, the code of {$from} and the database from the backup {$file} were put back: {$e->getMessage()}");
+            $failed('migrate', "Update from {$from} to {$release->version} failed, the code of {$from} and the database from the backup {$file} were put back: {$e->getMessage()}");
 
             throw new RuntimeException("The update failed and {$from} was put back, with the database as it was before: {$e->getMessage()}", previous: $e);
         }
@@ -168,8 +238,47 @@ class Updater
         File::deleteDirectory($work);
         Cache::forget(self::CACHE_KEY);
 
-        ActivityLog::record('update.completed', "Updated from {$from} to {$release->version}", properties: ['from' => $from, 'to' => $release->version]);
+        ActivityLog::record('update.completed', "Updated from {$from} to {$release->version}".($auto ? ' automatically' : ''), properties: ['from' => $from, 'to' => $release->version, 'auto' => $auto]);
         $say("GaiaCP {$release->version} is installed");
+    }
+
+    /**
+     * The new release, before visitors see it: a fresh PHP process loads its code and checks its database
+     * (gaiacp:check-install), then the site is asked for its home page through the maintenance bypass. A site that
+     * can't reach itself (no loopback, a firewall) is not held against the release; an error page (500) is.
+     */
+    protected function checkHealth(Release $release, string $secret): void
+    {
+        if ($php = $this->phpBinary()) {
+            $result = Process::path($this->root())->timeout(120)->run([$php, 'artisan', 'gaiacp:check-install', $release->version]);
+            $answer = trim($result->output()."\n".$result->errorOutput());
+
+            if (! $result->successful() || ! str_contains($result->output(), "GaiaCP {$release->version} works")) {
+                throw new RuntimeException('The new version does not start: '.Str::limit($answer !== '' ? $answer : 'no answer', 300));
+            }
+        }
+
+        try {
+            $response = Http::withOptions(['cookies' => new CookieJar])->timeout(30)->get(url($secret));
+        } catch (ConnectionException) {
+            return;
+        }
+
+        if ($response->serverError() && $response->status() !== 503) {
+            throw new RuntimeException("The new version answers the site's home page with an error ({$response->status()}).");
+        }
+    }
+
+    /** The PHP that runs artisan from the command line: this one in a command, else the one cron last used. */
+    private function phpBinary(): ?string
+    {
+        if (PHP_SAPI === 'cli') {
+            return PHP_BINARY;
+        }
+
+        $binary = app(SchedulerMonitor::class)->lastHeartbeat()['binary'] ?? null;
+
+        return is_string($binary) && $binary !== '' && is_executable($binary) ? $binary : null;
     }
 
     /** The database as the backup taken before the swap has it (the old code is back by then). */

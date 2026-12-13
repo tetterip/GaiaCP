@@ -65,6 +65,31 @@ raises the limit.
 
 An install deployed from Git has no Update button: it is updated by deploying.
 
+The update also checks the new version before visitors see it: while the site is still in maintenance mode, a fresh
+PHP process starts the new code and checks its database, and the site is asked for its home page. If either fails,
+the old version and the database come back as above. A site that can't reach its own address is not held against
+the release.
+
+### Installing updates automatically
+
+Under the release on the same page, **Install updates automatically** lets GaiaCP update itself, in exactly the steps of
+the Update button (backup, maintenance mode, the check, the old version back on any failure). It is off until you turn
+it on, and only super admins can change it.
+
+- **Which releases:** *Fixes only* (for 1.0.0: 1.0.1, 1.0.2…) or *Fixes and new features* (1.1, 1.2…). A new major
+  version (2.0) is always left for the Update button, since it can change how things work.
+- **At:** the time of day it runs (default 03:45, in your Region's timezone). The panel and the client area are in
+  maintenance mode for a minute or so.
+- **Wait after a release:** a new release waits this many days (default 2) before it goes in, so a problem found by
+  others is fixed first.
+
+Under the switch the page says when the latest release will be installed, or why it won't; the bell and the daily
+summary say it too. **Skip this version** leaves one release for the Update button. Each super admin with Receive system
+emails on gets an email after every automatic update, and the bell has it. When an update fails after the code was
+swapped, GaiaCP doesn't try that version again by itself; a failed download, backup or pre-check (disk space, a folder
+it can't write to) is tried again the next day. It only installs releases signed with a trusted key, and never on a copy
+deployed from Git, in Docker or on the demo. `php artisan gaiacp:auto-update --dry-run` says what it would do.
+
 After an update each admin sees **What's new** once, the next time they open the panel: what the new version
 brings, with a link to its release notes. The menu under your name → **What's new** shows it again.
 

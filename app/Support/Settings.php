@@ -216,6 +216,10 @@ class Settings
         'ai.domain_ideas_visitors',
         'ai.domains_per_day',
         'usage_statistics.enabled',
+        'updates.auto.enabled',
+        'updates.auto.level',
+        'updates.auto.time',
+        'updates.auto.wait_days',
     ];
 
     /** Secrets: stored encrypted with the app key, never sent back to the form (plus the plugins', see encrypted()). */

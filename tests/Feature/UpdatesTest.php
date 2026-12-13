@@ -5,16 +5,23 @@ namespace Tests\Feature;
 use App\Filament\Pages\Updates;
 use App\Mail\DailySummaryMail;
 use App\Models\ActivityLog;
+use App\Models\Setting;
 use App\Models\User;
+use App\Notifications\AutoUpdateReport;
 use App\Reports\DailySummary;
 use App\Support\Version;
+use App\Updates\AutoUpdates;
 use App\Updates\GitHubReleases;
+use App\Updates\Release;
 use App\Updates\Updater;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Factory;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Process;
 use Livewire\Livewire;
 use RuntimeException;
@@ -57,6 +64,7 @@ class UpdatesTest extends TestCase
             'gaiacp.updates.token' => null,
             'gaiacp.updates.keys' => [], // the official key is set in the code; the signing tests set their own
             'gaiacp.backups.directory' => $this->dir.'/backups',
+            'gaiacp.updates.health_check' => false, // the health check tests turn it on
         ]);
     }
 
@@ -493,5 +501,298 @@ class UpdatesTest extends TestCase
             ->expectsOutputToContain('Updated to GaiaCP '.self::NEXT)
             ->assertSuccessful();
         $this->assertFileExists("{$this->root}/app/New.php");
+    }
+
+    /** The next version of this one at that level: 1.0.0 → 1.0.1 / 1.1.0 / 2.0.0. */
+    private function next(string $level): string
+    {
+        [$major, $minor, $patch] = array_map('intval', explode('.', (string) preg_replace('/[-+].*$/', '', Version::current())));
+
+        return match ($level) {
+            'patch' => "{$major}.{$minor}.".($patch + 1),
+            'minor' => "{$major}.".($minor + 1).'.0',
+            default => ($major + 1).'.0.0',
+        };
+    }
+
+    /** Automatic updates on, with a trusted key; returns the secret key that signs releases. */
+    private function autoOn(string $level = 'patch'): string
+    {
+        [$secret, $public] = $this->keyPair();
+        config([
+            'gaiacp.updates.keys' => [$public],
+            'gaiacp.updates.auto' => ['enabled' => true, 'level' => $level, 'time' => '04:00', 'wait_days' => 2],
+        ]);
+
+        return $secret;
+    }
+
+    /** The Http::fake() pattern of this site's own pages. */
+    private function site(): string
+    {
+        return preg_replace('#^https?://#', '', url('/')).'/*';
+    }
+
+    public function test_the_bell_tells_the_other_super_admins_about_an_update(): void
+    {
+        $super = User::factory()->create(['super_admin' => true]);
+
+        ActivityLog::record('update.completed', 'Updated', properties: ['from' => '1.0.0', 'to' => '1.0.1', 'auto' => true]);
+
+        $this->assertSame('GaiaCP was updated to 1.0.1', $super->notifications()->first()->data['title']);
+        $this->assertSame('Installed automatically, from 1.0.0.', $super->notifications()->first()->data['body']);
+    }
+
+    /** The database restore, recorded instead of run (SQLite in memory can't be restored from a file). */
+    private function recordedRestore(array &$calls): void
+    {
+        $this->app->bind(Updater::class, function ($app) use (&$calls) {
+            return new class($app->make(GitHubReleases::class), $calls) extends Updater
+            {
+                public function __construct(GitHubReleases $releases, private array &$calls)
+                {
+                    parent::__construct($releases);
+                }
+
+                protected function restoreDatabase(string $backup): void
+                {
+                    $this->calls['restored'][] = $backup;
+                }
+            };
+        });
+    }
+
+    public function test_the_health_check_asks_the_new_code_and_the_site_before_coming_back_up(): void
+    {
+        config(['gaiacp.updates.health_check' => true]);
+        $this->fakeGitHub();
+        Http::fake([$this->site() => Http::response('home')]);
+        Process::fake(['*gaiacp:check-install*' => Process::result('GaiaCP '.self::NEXT.' works')]);
+
+        $this->updater()->update($this->updater()->latest(fresh: true));
+
+        $this->assertFileExists("{$this->root}/app/New.php");
+        Process::assertRan(fn ($process) => $process->path === $this->root && in_array(self::NEXT, (array) $process->command, true));
+        // Through the maintenance bypass: the secret is the path
+        Http::assertSent(fn ($request) => str_starts_with($request->url(), url('/').'/') && strlen(basename($request->url())) === 40);
+        $this->assertFalse(app()->isDownForMaintenance());
+    }
+
+    public function test_a_new_version_that_does_not_start_or_answers_with_an_error_is_put_back(): void
+    {
+        config(['gaiacp.updates.health_check' => true]);
+        $cases = [
+            'does not start' => [Process::result('', 'PHP Fatal error: Class not found', 255), Http::response('home'), 'does not start'],
+            'error page' => [Process::result('GaiaCP '.self::NEXT.' works'), Http::response('oops', 500), 'answers the site\'s home page with an error (500)'],
+        ];
+
+        foreach ($cases as $case => [$process, $site, $message]) {
+            $calls = [];
+            $this->recordedRestore($calls);
+            $this->freshHttp();
+            $this->fakeGitHub();
+            Http::fake([$this->site() => $site]);
+            Process::fake(['*' => $process]);
+
+            try {
+                $this->updater()->update($this->updater()->latest(fresh: true));
+                $this->fail("No exception: {$case}");
+            } catch (RuntimeException $e) {
+                $this->assertStringContainsString($message, $e->getMessage(), $case);
+                $this->assertStringContainsString('with the database as it was before', $e->getMessage(), $case);
+            }
+
+            $this->assertFileExists("{$this->root}/app/Old.php", $case);
+            $this->assertFileDoesNotExist("{$this->root}/app/New.php", $case);
+            $this->assertCount(1, $calls['restored'], $case);
+            $this->assertFalse(app()->isDownForMaintenance(), $case);
+        }
+
+        $this->assertSame(['migrate', 'migrate'], ActivityLog::query()->where('event', 'update.failed')->pluck('properties')->pluck('stage')->all());
+    }
+
+    public function test_a_site_that_cannot_reach_itself_is_not_held_against_the_release(): void
+    {
+        config(['gaiacp.updates.health_check' => true]);
+        $this->fakeGitHub();
+        Http::fake([$this->site() => fn () => throw new ConnectionException('Connection refused')]);
+        Process::fake(['*' => Process::result('GaiaCP '.self::NEXT.' works')]);
+
+        $this->updater()->update($this->updater()->latest(fresh: true));
+
+        $this->assertFileExists("{$this->root}/app/New.php");
+    }
+
+    public function test_an_update_does_not_start_while_another_runs(): void
+    {
+        $this->fakeGitHub();
+        $lock = Cache::lock('gaiacp.updates.running', 60);
+        $lock->get();
+
+        try {
+            $this->expectExceptionMessage('Another update is running');
+            $this->updater()->update($this->updater()->latest(fresh: true));
+        } finally {
+            $lock->release();
+            $this->assertFileExists("{$this->root}/app/Old.php");
+        }
+    }
+
+    public function test_check_install_says_whether_this_copy_works(): void
+    {
+        $this->artisan('gaiacp:check-install', ['version' => Version::current()])
+            ->expectsOutput('GaiaCP '.Version::current().' works')
+            ->assertSuccessful();
+
+        $this->artisan('gaiacp:check-install', ['version' => '0.0.1'])
+            ->expectsOutputToContain('not 0.0.1')
+            ->assertFailed();
+    }
+
+    public function test_automatic_updates_install_a_fix_release_and_email_the_super_admins(): void
+    {
+        Notification::fake();
+        $super = User::factory()->create(['super_admin' => true]);
+        $quiet = User::factory()->create(['super_admin' => true, 'system_emails' => false]);
+        $limited = User::factory()->create(['super_admin' => false]);
+        $version = $this->next('patch');
+        $this->fakeGitHub(version: $version, signedBy: $this->autoOn());
+
+        $this->artisan('gaiacp:auto-update', ['--dry-run' => true])->expectsOutputToContain('Would update GaiaCP '.Version::current()." to {$version}")->assertSuccessful();
+        $this->assertFileExists("{$this->root}/app/Old.php");
+
+        $this->artisan('gaiacp:auto-update')->expectsOutputToContain("Updated to GaiaCP {$version}")->assertSuccessful();
+
+        $this->assertFileExists("{$this->root}/app/New.php");
+        $log = ActivityLog::query()->where('event', 'update.completed')->sole();
+        $this->assertTrue($log->properties['auto']);
+        Notification::assertSentTo($super, AutoUpdateReport::class, fn (AutoUpdateReport $report) => $report->error === null && $report->to === $version);
+        Notification::assertNotSentTo([$quiet, $limited], AutoUpdateReport::class);
+    }
+
+    public function test_automatic_updates_leave_bigger_steps_new_releases_and_unsafe_copies_alone(): void
+    {
+        $patch = $this->next('patch');
+        $minor = $this->next('minor');
+        $major = $this->next('major');
+
+        $expect = function (string $version, string $output, array $fake = []) {
+            $this->freshHttp();
+            $this->fakeGitHub(...['version' => $version, ...$fake]);
+            $this->artisan('gaiacp:auto-update')->expectsOutputToContain($output)->assertSuccessful();
+            $this->assertFileExists("{$this->root}/app/Old.php");
+        };
+
+        $expect($patch, 'is off');
+
+        $secret = $this->autoOn();
+        $expect($minor, 'bigger step', ['signedBy' => $secret]);
+        $expect($major, 'bigger step', ['signedBy' => $secret]);
+        config(['gaiacp.updates.auto.level' => 'minor']);
+        $expect($major, 'bigger step', ['signedBy' => $secret]);
+        $this->assertTrue(app(AutoUpdates::class)->allows(new Release($minor, '', null, '', null, '')));
+
+        // Published two days ago less a minute
+        $this->travelTo(CarbonImmutable::parse('2026-10-13T07:59:00Z'));
+        $expect($patch, 'waits until', ['signedBy' => $secret]);
+        $this->travelBack();
+
+        config(['gaiacp.updates.keys' => []]);
+        $expect($patch, 'No release signing key');
+        config(['gaiacp.updates.keys' => [$this->keyPair()[1]], 'gaiacp.updates.docker' => true]);
+        $expect($patch, 'Docker');
+        config(['gaiacp.updates.docker' => false]);
+        mkdir("{$this->root}/.git");
+        $expect($patch, 'Git checkout');
+
+        $this->assertSame(0, ActivityLog::query()->whereIn('event', ['update.completed', 'update.failed'])->count());
+    }
+
+    public function test_a_failed_or_skipped_version_is_not_tried_again_by_itself(): void
+    {
+        Notification::fake();
+        $super = User::factory()->create(['super_admin' => true]);
+        $version = $this->next('patch');
+        $secret = $this->autoOn();
+        $calls = [];
+        $this->failingMigration($calls);
+        $this->fakeGitHub(version: $version, signedBy: $secret);
+
+        $this->artisan('gaiacp:auto-update')->expectsOutputToContain('table exists')->assertFailed();
+        Notification::assertSentTo($super, AutoUpdateReport::class, fn (AutoUpdateReport $report) => str_contains((string) $report->error, 'table exists') && ! $report->again);
+
+        $this->artisan('gaiacp:auto-update')->expectsOutputToContain('failed before')->assertSuccessful();
+        $this->assertSame(1, ActivityLog::query()->where('event', 'update.failed')->count());
+
+        // Skipped
+        ActivityLog::query()->delete();
+        ActivityLog::record('update.skipped', 'skipped', properties: ['version' => $version]);
+        $this->artisan('gaiacp:auto-update')->expectsOutputToContain('was skipped')->assertSuccessful();
+    }
+
+    public function test_a_failed_download_is_tried_again_the_next_day(): void
+    {
+        Notification::fake();
+        User::factory()->create(['super_admin' => true]);
+        $version = $this->next('patch');
+        $this->fakeGitHub(version: $version, checksum: str_repeat('0', 64), signedBy: $this->autoOn());
+
+        $this->artisan('gaiacp:auto-update')->expectsOutputToContain('SHA-256')->assertFailed();
+        Notification::assertSentTimes(AutoUpdateReport::class, 1);
+        $this->assertTrue(Notification::sent(User::query()->first(), AutoUpdateReport::class)->first()->again);
+        $this->assertFalse(app(AutoUpdates::class)->failedBefore($version));
+    }
+
+    public function test_the_page_turns_automatic_updates_on_and_says_when_the_release_goes_in(): void
+    {
+        $this->travelTo(CarbonImmutable::parse('2026-10-12T10:00:00', config('app.timezone')));
+        $version = $this->next('patch');
+        [$secret, $public] = $this->keyPair();
+        config(['gaiacp.updates.keys' => [$public]]);
+        $this->fakeGitHub(version: $version, signedBy: $secret);
+        $this->actingAs(User::factory()->create());
+
+        Livewire::test(Updates::class)
+            ->assertSee('Install updates automatically')
+            ->assertActionHidden('skip')
+            ->fillForm(['updates' => ['auto' => ['enabled' => true, 'level' => 'patch', 'time' => '04:30', 'wait_days' => 2]]])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertTrue(config('gaiacp.updates.auto.enabled'));
+        $this->assertSame('04:30', Setting::query()->where('key', 'updates.auto.time')->value('value'));
+
+        // Published 2026-10-11 08:00 UTC, two days to wait, at 04:30: the 14th
+        Livewire::test(Updates::class)
+            ->assertSee("GaiaCP {$version} will be installed on 14/10/2026 04:30")
+            ->assertActionVisible('skip')
+            ->callAction('skip');
+
+        $this->assertTrue(app(AutoUpdates::class)->skipped($version));
+        Livewire::test(Updates::class)->assertSee("{$version} was skipped.")->assertActionHidden('skip');
+    }
+
+    public function test_the_switch_cannot_be_turned_on_where_it_cannot_work(): void
+    {
+        $this->fakeGitHub();
+        mkdir("{$this->root}/.git");
+        $this->actingAs(User::factory()->create());
+
+        Livewire::test(Updates::class)
+            ->assertSee('Not available on this copy')
+            ->call('save');
+
+        $this->assertFalse((bool) Setting::query()->where('key', 'updates.auto.enabled')->value('value'));
+    }
+
+    public function test_the_bell_says_when_a_new_release_will_be_installed_by_itself(): void
+    {
+        $super = User::factory()->create(['super_admin' => true]);
+        $version = $this->next('patch');
+        $this->fakeGitHub(version: $version, signedBy: $this->autoOn());
+
+        $this->artisan('gaiacp:check-for-update')->assertSuccessful();
+
+        $this->assertStringContainsString('It will be installed automatically on', $super->notifications()->first()->data['body']);
     }
 }
