@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Clients\Actions;
 use App\Credit\ApplyCredit;
 use App\Credit\ClientCredit;
 use App\Enums\CreditType;
+use App\Filament\Resources\Clients\Pages\EditClient;
 use App\Filament\Resources\Invoices\InvoiceResource;
 use App\Models\Client;
 use App\Support\Money;
@@ -75,6 +76,10 @@ class ClientCreditActions
                     ->body($paid > 0 ? __(':amount of it paid unpaid payment notices.', ['amount' => Money::format($paid, $record->currencyCode())]) : null)
                     ->success()
                     ->send();
+
+                if ($livewire instanceof EditClient) {
+                    $livewire->refreshTabs(); // the Credit tab, after the first credit
+                }
 
                 $livewire->dispatch('$refresh');
             });
