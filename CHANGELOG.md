@@ -15,8 +15,9 @@ Every release of GaiaCP, newest first. The version number is in the `VERSION` fi
   database up to date and shows the home page without an error; if not, the old version and the database are put
   back. Two updates can no longer run at once, and an update first checks the disk space and that it can write to the
   app's folders.
-- **Security updates of libraries:** Laravel 13.46, Carbon 3.15.2 and Guzzle 8.7 (advisories published in December:
-  denial of service and input checks in validation, slow date formats, HTTP client fixes).
+- **Security updates of libraries:** Laravel 13.46, Carbon 3.15.2, Guzzle 8.8.1, Symfony 7.4.27 and nette/php-generator
+  4.2.5 (advisories published in December: denial of service and input checks in validation, slow date formats, HTTP
+  client fixes, HTML sanitizer, error logging, mail and routing fixes).
 - **Fixed:** the Credit tab on a client's page now appears as soon as their first credit is added, without reloading
   the page.
 
