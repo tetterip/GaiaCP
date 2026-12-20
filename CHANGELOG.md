@@ -17,6 +17,8 @@ Every release of GaiaCP, newest first. The version number is in the `VERSION` fi
   app's folders.
 - **Security updates of libraries:** Laravel 13.46, Carbon 3.15.2 and Guzzle 8.7 (advisories published in December:
   denial of service and input checks in validation, slow date formats, HTTP client fixes).
+- **Fixed:** the Credit tab on a client's page now appears as soon as their first credit is added, without reloading
+  the page.
 
 ## [1.0.0] - 2026-12-09
 
