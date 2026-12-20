@@ -100,6 +100,16 @@ class EditClient extends EditRecord
         ]);
     }
 
+    /**
+     * Builds the tabs again after a header action, so a tab that is shown only once the client has something (the
+     * first credit, say) appears without reloading the page; they are worked out before the action runs.
+     */
+    public function refreshTabs(): void
+    {
+        $this->cachedRelationManagers = null;
+        $this->cacheSchema('content', null);
+    }
+
     /** @return array<string, string> tab key ('' = Details) => label, for the phone's select */
     public function tabOptions(): array
     {

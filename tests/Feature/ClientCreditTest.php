@@ -337,6 +337,20 @@ class ClientCreditTest extends TestCase
             ->assertSee('Overpaid by bank transfer');
     }
 
+    public function test_the_credit_tab_appears_as_soon_as_the_first_credit_is_added(): void
+    {
+        $this->actingAs(User::factory()->create());
+
+        $page = Livewire::test(EditClient::class, ['record' => $this->client->getRouteKey()]);
+        $this->assertArrayNotHasKey('credit', $page->instance()->tabOptions());
+
+        $page->callAction('addCredit', data: ['amount' => '20', 'reason' => 'Goodwill', 'apply' => false])
+            ->assertHasNoActionErrors();
+
+        $this->assertArrayHasKey('credit', $page->instance()->tabOptions());
+        $page->assertSeeHtml('data-tab-key="credit"');
+    }
+
     public function test_admin_pays_a_notice_with_credit(): void
     {
         config(['gaiacp.credit.auto_apply' => false]);
