@@ -4640,5 +4640,15 @@
     "GaiaCP installs its own updates if you let it, checks a new version before visitors see it, and brings security updates of its libraries.": "GaiaCP installeert zijn eigen updates als u dat toestaat, controleert een nieuwe versie voordat bezoekers die zien en brengt beveiligingsupdates van zijn bibliotheken.",
     "Automatic updates": "Automatische updates",
     "Safer updates": "Veiligere updates",
-    "Security updates": "Beveiligingsupdates"
+    "Security updates": "Beveiligingsupdates",
+    "Use the account that is already there": "Het bestaande account gebruiken",
+    "Only if it belongs to :client. It is linked to this service as it is: its password does not change and no welcome email is sent.": "Alleen als het van :client is. Het wordt ongewijzigd aan deze dienst gekoppeld: het wachtwoord verandert niet en er wordt geen welkomstmail verstuurd.",
+    "Use the domain that is already there": "Het bestaande domein gebruiken",
+    "Only if it belongs to :client. It is linked to this service as it is: nothing is registered, transferred or changed at the registrar.": "Alleen als het van :client is. Het wordt ongewijzigd aan deze dienst gekoppeld: bij de registrar wordt niets geregistreerd, verhuisd of gewijzigd.",
+    "Account :username was already on :server and is linked to this service": "Account :username stond al op :server en is aan deze dienst gekoppeld",
+    ":domain was already at :registrar and is linked to this service": ":domain stond al bij :registrar en is aan deze dienst gekoppeld",
+    "Register domain": "Domein registreren",
+    "Request transfer": "Transfer aanvragen",
+    "Mark active": "Als actief markeren",
+    "Link existing": "Bestaande koppelen"
 }

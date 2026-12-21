@@ -6,6 +6,19 @@ Each server type and registrar is a plugin (`plugins/Cpanel`, `plugins/Plesk`, `
 `app/Provisioning/` (`ServerModule` → `HostingProvisioner`, `RegistrarModule` → `DomainRegistrar`) so the rest of the app
 never calls a panel API directly.
 
+**What is already there.** Setting up a pending service first looks whether its account or domain exists, so a retry
+never makes a second one. What it finds counts as its own only when the service asked for it: `services.setup_request`
+(`Service::askedFor()` / `rememberAsking()`, written just before `createAccount()` / `register()` / `transfer()`, the
+keys `account:<server>:<username>:<domain>` and `domain:<registrar>:<name>`) says so. A definite refusal of the
+registrar clears it (`forgetAsking()`), a lost connection keeps it, since the order may have gone through. Anything else
+stops the set up (`rememberFinding()`, then a `ProvisioningException` for the Module queue), and the Account / Registrar
+menu's window then shows "Use the account / domain that is already there" (`Service::foundThere()`): `create()` /
+`activate()` with `linkExisting: true` link it unchanged (`account.linked`, `domain.linked`; no password change, no
+welcome email, nothing asked of the registrar). An active or suspended service (Create on server after a move) takes
+the account it finds, as before. A plugin whose panel has usernames apart from its accounts implements
+`App\Provisioning\ChecksUsernames` (`usernameTaken()`), asked before creating. `UsernameGenerator::RESERVED` lists the
+names no account gets (system and panel logins): the next free `name1`, `name2`… is used.
+
 **Reseller accounts.** A hosting product or service with `reseller` on (the forms' "Reseller account", copied from
 the product to a new service by `Service::booted()`, fixed once the service leaves Pending) is a reseller on its panel.
 A panel that can do it implements `App\Provisioning\ProvisionsResellers` (`resellerPackages()` for the package
@@ -92,10 +105,11 @@ for users. Request shapes follow `upmind/provision-provider-shared-hosting` (WHM
   the login's API token from `/api/verifyConn` (`apiToken`, masked in the log; older CyberPanel: `Basic
   base64(user:password)`) in `Authorization`, which CyberPanel allows only for `admin`, so the server login must be
   `admin`. One website per service, owned by a CyberPanel user named after the service's username: `createWebsite`
-  (owner created with it, `phpSelection` from Settings → CyberPanel, it finishes in the background),
+  (owner created with it, `phpSelection` from Settings → CyberPanel, it finishes in the background; a user with that
+  name must not exist yet: `ChecksUsernames` through `getUserInfo`, and the server's own login always counts as taken),
   `submitWebsiteStatus` (`Suspend` / `Unsuspend`), `deleteWebsite` then `submitUserDeletion` when the owner has no
   website left (CyberPanel may already have removed it: `getUserInfo` first), `changePackageAPI`, `changeUserPassAPI`
-  (the CyberPanel login only), `listPackage`. State, `accounts()` and finding the website = cloud `fetchWebsites`
+  (the CyberPanel login only, never the server's own), `listPackage`. State, `accounts()` and finding the website = cloud `fetchWebsites`
   (ten a page, `data` is a JSON string; `admin` = owner, `state` Active / Suspended); usage = cloud `fetchWebsiteData`
   (MB, a limit of 0 = unlimited). No one-time login: `cloudAPI/access` would put the owner's lasting token in a link,
   so `loginUrl()` is the login page

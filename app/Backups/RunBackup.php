@@ -178,10 +178,14 @@ class RunBackup
     private function createZip(): string
     {
         File::ensureDirectoryExists(self::directory(), 0700);
+        $this->deleteUnfinished();
 
         $stamp = now()->format('Y-m-d-His');
         $zipPath = self::directory().'/'.self::PREFIX.$stamp.'.zip';
         $sqlPath = self::directory().'/'.self::PREFIX.$stamp.'.sql';
+
+        // PHP stopped by its memory or time limit never gets to the finally below
+        register_shutdown_function(fn () => @unlink($sqlPath));
 
         try {
             $this->dumper->dump($sqlPath, withoutData: $this->logs ? [] : self::LOG_TABLES);
@@ -252,6 +256,17 @@ class RunBackup
             'More: System -> Help -> Keeping GaiaCP healthy -> Restoring a backup.',
             '',
         ]);
+    }
+
+    /** The working files of a backup that was cut short (server restarted, process killed): one of today may still be running. */
+    private function deleteUnfinished(): void
+    {
+        foreach (File::files(self::directory()) as $file) {
+            if (preg_match('/^'.preg_quote(self::PREFIX, '/').'\d{4}-\d{2}-\d{2}-\d{6}\.(sql|zip\..+)$/', $file->getFilename())
+                && $file->getMTime() < now()->subDay()->getTimestamp()) {
+                File::delete($file->getPathname());
+            }
+        }
     }
 
     /** @return list<string> deleted file names */

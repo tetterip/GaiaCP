@@ -50,7 +50,8 @@ MyPlugin/
   processors, memory and disk in place of usage, and its welcome email is the VPS Welcome Email), `InstallsCertificates` (validates and installs SSL certificates on a
   hosting account, as cPanel and Plesk do), `IssuesFreeCertificates` (the Account menu's Free SSL (Let's Encrypt), as
   HestiaCP does), `ManagesWordPress` (the client area's WordPress sites, login and install, as
-  cPanel and Plesk do through WP Toolkit) and `LimitsUsernameLength`.
+  cPanel and Plesk do through WP Toolkit), `LimitsUsernameLength` and `ChecksUsernames` (for a panel that would put a new
+  account under a user it already has, as CyberPanel does).
 - A registrar may also implement `App\Provisioning\ChecksAvailability` (the client area's domain search asks it first),
   `EmailsEppCode`, `ManagesDomainContacts` (a domain's contact
   details), `ManagesChildNameservers` (private nameservers) and `ManagesRegistrarLock`; the domain screens offer each

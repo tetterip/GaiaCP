@@ -27,6 +27,7 @@ use App\Support\Locales;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Closure;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -47,10 +48,11 @@ class DomainLifecycle
      * Make a pending domain active the way its registration type says: register it,
      * request the transfer in, or (registered elsewhere) only mark it active.
      *
-     * Safe to re-run: a domain the registrar account already holds is not registered
-     * or transferred again, so a retry after a timeout only finishes the bookkeeping.
+     * Safe to re-run: a domain the registrar account holds since an earlier try, whose answer never came, is not
+     * registered or transferred again, so the retry only finishes the bookkeeping. One the account held before GaiaCP
+     * asked for it belongs to someone until an admin says it is this client's ($linkExisting).
      */
-    public function activate(Service $service): void
+    public function activate(Service $service, bool $linkExisting = false): void
     {
         $this->assertDomain($service);
 
@@ -75,20 +77,35 @@ class DomainLifecycle
         // The domain's own nameservers, else the defaults from Settings → Domains.
         $wanted = $type === DomainRegistrationType::Register ? fn () => $this->nameserversFor($details->nameservers) : null;
         $nameserversNotSet = null;
+        $linked = false;
 
-        [$expires, $nameservers] = $this->call($service, $registrar, $event, function (DomainRegistrar $api) use ($service, $details, $type, $years, $wanted, &$nameserversNotSet) {
+        [$expires, $nameservers] = $this->call($service, $registrar, $event, function (DomainRegistrar $api) use ($service, $registrar, $details, $type, $years, $wanted, $linkExisting, &$nameserversNotSet, &$linked) {
+            $domain = "domain:{$registrar->id}:{$this->name($service)}";
+
             // Any reply means the account holds it, even one without a real date yet (knownExpiry()): never register twice.
-            if ($this->expiryIn($api, $this->name($service)) === null) {
-                if ($type === DomainRegistrationType::Register) {
-                    $api->register($this->name($service), $years, $service->client, $wanted());
-                } else {
-                    $api->transfer($this->name($service), (string) $details->epp_code ?: throw new ProvisioningException("Enter the EPP code of {$service->domain} to transfer it."), $service->client);
+            if ($this->expiryIn($api, $this->name($service), orFail: true) === null) {
+                $this->ask($service, $domain, function () use ($api, $service, $details, $type, $years, $wanted) {
+                    if ($type === DomainRegistrationType::Register) {
+                        $api->register($this->name($service), $years, $service->client, $wanted());
+                    } else {
+                        $api->transfer($this->name($service), (string) $details->epp_code ?: throw new ProvisioningException("Enter the EPP code of {$service->domain} to transfer it."), $service->client);
+                    }
+                });
+            } elseif (! $service->askedFor($domain)) {
+                if (! $linkExisting) {
+                    $service->rememberFinding($domain);
+                    $action = $type === DomainRegistrationType::Register ? 'Register domain' : 'Request transfer';
+
+                    throw new ProvisioningException("{$registrar->name} already holds {$service->domain}, and not because of this service. If it belongs to this client, open the service, choose Registrar → {$action} and turn on \"Use the domain that is already there\".");
                 }
+
+                $service->rememberAsking($domain); // its own from now on
+                $linked = true;
             }
 
             // A transfer takes days, so its expiry and nameservers are read by a later sync. A registration's are read
             // now, so they show at once; a failed read leaves them to the daily sync and never fails the registration.
-            if ($type !== DomainRegistrationType::Register || ($expires = $this->expiryIn($api, $this->name($service))) === null) {
+            if (($type !== DomainRegistrationType::Register && ! $linked) || ($expires = $this->expiryIn($api, $this->name($service))) === null) {
                 return [null, []];
             }
 
@@ -97,7 +114,7 @@ class DomainLifecycle
             // A registrar can keep its own placeholders instead of the nameservers sent (easy.gr's nodns1.easy.gr on a
             // new .gr), and a retry finds a domain registered without them: set them once more. A refusal never fails
             // the registration; it is logged, so the admin sets them from the Registrar menu.
-            $want = rescue($wanted, [], report: false);
+            $want = $linked ? [] : rescue($wanted, [], report: false); // a linked domain stays as it is
 
             if ($nameservers !== [] && $want !== [] && ! self::sameNameservers($nameservers, $want)) {
                 try {
@@ -125,6 +142,12 @@ class DomainLifecycle
             'last_synced_at' => $expires ? now() : $details->last_synced_at,
         ]);
         $service->update(['status' => ServiceStatus::Active]);
+
+        if ($linked) {
+            ActivityLog::record('domain.linked', "{$service->domain} was already at {$registrar->name} and is linked to this service", $service, properties: ['registrar_id' => $registrar->id]);
+
+            return;
+        }
 
         ActivityLog::record($event, $type === DomainRegistrationType::Register
             ? "{$service->domain} registered for {$years} ".Str::plural('year', $years)." at {$registrar->name}"
@@ -611,12 +634,46 @@ class DomainLifecycle
         return $normal($a) === $normal($b);
     }
 
-    /** The domain's expiry when the registrar account holds it, else null. */
-    private function expiryIn(DomainRegistrar $api, string $domain): ?CarbonImmutable
+    /**
+     * Asks the registrar for the domain (register or transfer), remembered on the service while the answer is missing: a
+     * refusal is an answer, a connection that broke is not.
+     *
+     * @param  Closure(): void  $call
+     */
+    private function ask(Service $service, string $domain, Closure $call): void
+    {
+        $service->rememberAsking($domain);
+
+        try {
+            $call();
+        } catch (ProvisioningException $e) {
+            if (! self::unreachable($e)) {
+                $service->forgetAsking();
+            }
+
+            throw $e;
+        }
+    }
+
+    private static function unreachable(ProvisioningException $e): bool
+    {
+        return $e->getPrevious() instanceof ConnectionException;
+    }
+
+    /**
+     * The domain's expiry when the registrar account holds it, else null.
+     *
+     * @param  bool  $orFail  a registrar that can't be reached did not say it doesn't hold it: throw
+     */
+    private function expiryIn(DomainRegistrar $api, string $domain, bool $orFail = false): ?CarbonImmutable
     {
         try {
             return $api->expiryDate($domain);
-        } catch (ProvisioningException) {
+        } catch (ProvisioningException $e) {
+            if ($orFail && self::unreachable($e)) {
+                throw $e;
+            }
+
             return null;
         }
     }

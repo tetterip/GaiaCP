@@ -14,12 +14,15 @@ use App\Provisioning\ProvisioningException;
  * Sets up one pending service: a domain is registered / transferred / tracked, hosting is
  * created on its panel, an SSL certificate is ordered, anything else just becomes active. Its order is completed once no
  * item is pending. Failures are logged and throw ProvisioningException, leaving it pending.
+ *
+ * An account or domain that was already there, without GaiaCP having asked for it, is such a failure: an order can name
+ * any domain, so only an admin links it to the service ($linkExisting).
  */
 class SetUpService
 {
     public function __construct(private DomainLifecycle $domains, private ServiceLifecycle $lifecycle, private CertificateLifecycle $certificates) {}
 
-    public function handle(Service $service): void
+    public function handle(Service $service, bool $linkExisting = false): void
     {
         if ($service->status !== ServiceStatus::Pending) {
             return;
@@ -32,10 +35,10 @@ class SetUpService
         }
 
         match (true) {
-            $service->type === ServiceType::Domain => $this->domains->activate($service),
+            $service->type === ServiceType::Domain => $this->domains->activate($service, $linkExisting),
             $service->type === ServiceType::Ssl => $this->certificates->order($service),
             $service->type->needsServer() => $service->server_id
-                ? $this->lifecycle->create($service)
+                ? $this->lifecycle->create($service, linkExisting: $linkExisting)
                 : $this->fail($service, $service->product?->servers()->exists()
                     ? 'Every server of this product is full: choose a server for this hosting account.'
                     : 'Choose a server for this hosting account first.'),

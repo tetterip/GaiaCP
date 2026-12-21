@@ -147,10 +147,12 @@ Read the file for the area you are changing before you change it; don't read the
   `services.auto_setup` (copied from the product's, `AutoSetup`) says when a pending item is set up: on order
   (`PlaceOrder`), on the first payment (`RecordPayment`, outside its transaction), on Complete order (default) or
   never. All of them go through `SetUpService`, which completes the order once nothing is pending.
-- Provisioning is idempotent: `ServiceLifecycle` checks `accountState()` on the panel before acting, and a
-  failed call logs `provisioning.failed`, leaves the service unchanged and throws `ProvisioningException`. The failed
-  set ups, suspends, unsuspends, terminations and renewals wait in Services → Module queue (`App\Actions\ModuleQueue`).
-  `RecordPayment` unsuspends outside its transaction, so a panel failure never loses the payment.
+- Provisioning is idempotent: `ServiceLifecycle` checks `accountState()` on the panel before acting. A pending service
+  takes an account or domain that already exists only when it asked for it itself (`services.setup_request`) or an admin
+  links it (`linkExisting`, `docs/architecture/provisioning.md`). A failed call logs `provisioning.failed`, leaves the
+  service unchanged and throws `ProvisioningException`. The failed set ups, suspends, unsuspends, terminations and
+  renewals wait in Services → Module queue (`App\Actions\ModuleQueue`). `RecordPayment` unsuspends outside its
+  transaction, so a panel failure never loses the payment.
 - Suspend / Unsuspend check the panel's `accountState()` whatever the stored status, since the status field can be
   edited by hand; the Account menu offers both on a hosting account with a server. `override_suspend_until` exempts
   a service from auto-suspension until that date.

@@ -13,6 +13,7 @@ use App\Provisioning\ProvisioningException;
 use App\Provisioning\TldPrice;
 use App\Support\EppPhone;
 use Carbon\CarbonImmutable;
+use Illuminate\Http\Client\ConnectionException;
 use Tests\FakesRegistrar;
 
 /**
@@ -121,6 +122,10 @@ class TestRegistrar implements ChecksAvailability, DomainRegistrar, ListsTldPric
             'expires' => $this->account->registrarNoExpiryYet ? '0000-00-00 00:00:00' : now()->addYears($years)->toDateString(),
             'ns' => $this->account->registrarIgnoresNameservers ? ['nodns1.easy.gr', 'nodns2.easy.gr'] : array_values(array_filter([$params['ns1'], $params['ns2'], $params['ns3'], $params['ns4']])),
         ];
+
+        if ($this->account->registrarAnswerLost) {
+            $this->unreachable();
+        }
     }
 
     public function transfer(string $domain, string $eppCode, Client $registrant): void
@@ -213,9 +218,19 @@ class TestRegistrar implements ChecksAvailability, DomainRegistrar, ListsTldPric
 
         $this->account->registrarCalls[] = [$action, $params];
 
+        if (in_array($action, $this->account->registrarUnreachable, true)) {
+            $this->unreachable();
+        }
+
         if (isset($this->account->registrarFailures[$action])) {
             throw new ProvisioningException('Test registrar: '.collect($this->account->registrarFailures[$action])->map(fn (string $message, $code) => "{$code} - {$message}")->implode(', '));
         }
+    }
+
+    /** As every registrar module says it: the connection error is the exception's previous one. */
+    private function unreachable(): never
+    {
+        throw new ProvisioningException('Cannot reach Test registrar: Operation timed out', previous: new ConnectionException('cURL error 28: Operation timed out'));
     }
 
     /** @return array{expires: string, ns?: list<string>, epp?: string} */

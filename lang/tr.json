@@ -4640,5 +4640,15 @@
     "GaiaCP installs its own updates if you let it, checks a new version before visitors see it, and brings security updates of its libraries.": "GaiaCP izin verirseniz güncellemelerini kendisi kurar, yeni sürümü ziyaretçiler görmeden önce denetler ve kitaplıklarının güvenlik güncellemelerini getirir.",
     "Automatic updates": "Otomatik güncellemeler",
     "Safer updates": "Daha güvenli güncellemeler",
-    "Security updates": "Güvenlik güncellemeleri"
+    "Security updates": "Güvenlik güncellemeleri",
+    "Use the account that is already there": "Zaten var olan hesabı kullan",
+    "Only if it belongs to :client. It is linked to this service as it is: its password does not change and no welcome email is sent.": "Yalnızca :client müşterisine aitse. Bu hizmete olduğu gibi bağlanır: şifresi değişmez ve hoş geldin e-postası gönderilmez.",
+    "Use the domain that is already there": "Zaten var olan alan adını kullan",
+    "Only if it belongs to :client. It is linked to this service as it is: nothing is registered, transferred or changed at the registrar.": "Yalnızca :client müşterisine aitse. Bu hizmete olduğu gibi bağlanır: kayıt kuruluşunda hiçbir şey kaydedilmez, transfer edilmez veya değiştirilmez.",
+    "Account :username was already on :server and is linked to this service": ":username hesabı zaten :server üzerindeydi ve bu hizmete bağlandı",
+    ":domain was already at :registrar and is linked to this service": ":domain zaten :registrar üzerindeydi ve bu hizmete bağlandı",
+    "Register domain": "Alan adını kaydet",
+    "Request transfer": "Transfer iste",
+    "Mark active": "Etkin olarak işaretle",
+    "Link existing": "Var olanı bağla"
 }

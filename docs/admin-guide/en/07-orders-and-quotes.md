@@ -29,7 +29,8 @@ still charge your registrar account.
 **Complete order** sets everything up: it registers or transfers the domains, creates the hosting accounts, then
 activates the rest. Its window lets you pick each domain's registrar and each hosting account's server and package
 first. An item that fails stays pending with the error on screen and in the Activity log; fix the cause and press
-**Complete order** again (finished items are skipped).
+**Complete order** again (finished items are skipped). A hosting account or domain that you already had before the order
+stops its item too, until you link it yourself from the service's Account or Registrar menu.
 
 Each product's **Setup** choice decides when its items are set up without you: as soon as the order is placed, on the
 first recorded payment, on Complete order (the default), or never (you then use Account → Create on server or the

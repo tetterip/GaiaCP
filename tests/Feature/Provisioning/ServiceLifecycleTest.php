@@ -3,8 +3,10 @@
 namespace Tests\Feature\Provisioning;
 
 use App\Actions\ServiceLifecycle;
+use App\Actions\SetUpService;
 use App\Enums\ServiceStatus;
 use App\Models\ActivityLog;
+use App\Models\ModuleQueueItem;
 use App\Models\Service;
 use App\Provisioning\ProvisioningException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -77,13 +79,70 @@ class ServiceLifecycleTest extends TestCase
     public function test_create_retry_after_a_timeout_does_not_create_twice(): void
     {
         $service = $this->pending(['username' => 'acme']);
-        $this->whmAccounts['acme'] = false; // the first attempt did get through
+        $this->whmCreateTimesOut = true; // the first attempt does get through
+
+        try {
+            $this->lifecycle->create($service);
+            $this->fail('expected an exception');
+        } catch (ProvisioningException) {
+        }
+
+        $password = $service->fresh()->password;
         $this->whmDomains['acme'] = 'ACME-shop.gr';
 
-        $this->lifecycle->create($service);
+        $this->lifecycle->create($service->fresh());
 
-        $this->assertNotContains('createacct', $this->whmFunctions());
+        $this->assertSame(1, collect($this->whmFunctions())->filter(fn ($f) => $f === 'createacct')->count());
         $this->assertSame(ServiceStatus::Active, $service->fresh()->status);
+        $this->assertSame($this->whmCalls[1][1]['password'], $password);
+        $this->assertSame($password, $service->fresh()->password);
+    }
+
+    public function test_an_account_that_was_there_before_is_not_taken_for_the_services_own(): void
+    {
+        Mail::fake();
+        $this->whmAccounts['acmeshop'] = false;
+        $this->whmDomains['acmeshop'] = 'acme-shop.gr';
+        $service = $this->pending();
+
+        // Nor by the next try, which the Module queue makes by itself
+        foreach (range(1, 2) as $try) {
+            try {
+                $this->lifecycle->create($service->fresh());
+                $this->fail('expected an exception');
+            } catch (ProvisioningException $e) {
+                $this->assertStringContainsString('already has the account acmeshop for acme-shop.gr, which GaiaCP did not create for this service', $e->getMessage());
+            }
+        }
+
+        $this->assertSame(['listaccts', 'listaccts', 'listaccts', 'listaccts'], $this->whmFunctions());
+        $this->assertSame(ServiceStatus::Pending, $service->fresh()->status);
+        $this->assertTrue($service->fresh()->foundThere());
+        $this->assertSame(ModuleQueueItem::SETUP, ModuleQueueItem::query()->open()->sole()->action);
+        Mail::assertNothingSent();
+    }
+
+    public function test_an_admin_links_the_account_that_is_already_there(): void
+    {
+        Mail::fake();
+        $this->whmAccounts['acmeshop'] = false;
+        $this->whmDomains['acmeshop'] = 'acme-shop.gr';
+        $service = $this->pending();
+
+        app(SetUpService::class)->handle($service, linkExisting: true);
+
+        $service->refresh();
+        $this->assertSame([ServiceStatus::Active, 'acmeshop', null], [$service->status, $service->username, $service->password]);
+        $this->assertNotContains('createacct', $this->whmFunctions());
+        $this->assertNotContains('passwd', $this->whmFunctions());
+        $this->assertSame(['account.linked'], ActivityLog::query()->where('event', 'like', 'account.%')->whereNot('event', 'account.client_links')->pluck('event')->all());
+        Mail::assertNothingSent(); // its password is not known here, so there is nothing to welcome with
+
+        // Another domain's account is still refused
+        $this->whmAccounts['other'] = false;
+        $this->whmDomains['other'] = 'someone-else.com';
+        $this->expectExceptionMessage('already has a different account');
+        app(SetUpService::class)->handle($this->pending(['username' => 'other']), linkExisting: true);
     }
 
     public function test_create_refuses_a_username_taken_by_another_account_on_the_server(): void

@@ -98,7 +98,8 @@ privilege (WHM → Edit Reseller Nameservers and Privileges). Without it the acc
 is in the activity log as "account.client_links failed".
 
 On CyberPanel a hosting account is a **website** (the service's domain) owned by a CyberPanel user with the service's
-username; the password is that user's CyberPanel login. Packages read like `Default` (the built-in one) or `admin_Pro` (one an admin added). New websites start on the
+username; the password is that user's CyberPanel login. The username is always a new CyberPanel user: when one with that
+name is already there, the set up stops and asks for another username, and the password of `admin` is never changed from a service. Packages read like `Default` (the built-in one) or `admin_Pro` (one an admin added). New websites start on the
 PHP version picked under Settings → Integrations → **CyberPanel** (PHP 8.2 unless you change it).
 
 On Virtualmin (off until you switch it on under Settings → System → Plugins) a hosting account is a top-level **virtual server**
@@ -113,7 +114,8 @@ address (e.g. `cp.example.com`). A hosting product's package is the name of an E
 Enhance customer with a login under their email, and each hosting service a subscription to the plan with a website for
 its domain. The client has one Enhance login for all their services on that server: its password is the first
 service's, and **Change password** changes it for all of them. The client area's **Log in** opens Enhance already
-signed in. Customers and websites you made in Enhance yourself are found by the client's email and the domain.
+signed in. Customers and websites you made in Enhance yourself are found by the client's email and the domain; a website
+that was there before the order is used only when you say so (see The Account menu).
 It was built without a real Enhance server: try Test connection and one order first, and tell us what it says.
 
 ## Which server a new account goes to
@@ -130,7 +132,10 @@ A hosting service's page has an **Account** menu:
   area's button does (active accounts only).
 - **Create on server**: creates the account with the service's domain and package. The username (from the domain) and
   password are generated when left empty and kept encrypted on the service. It also works on an active account, to
-  recreate it on another server after a move (the old server is left alone).
+  recreate it on another server after a move (the old server is left alone). An account that was already on the server
+  before the order is never taken for the client's, even with the same username and domain: the service stays pending
+  and the Module queue says why. If it does belong to this client, open **Create on server** again and turn on **Use the
+  account that is already there**: it is linked as it is, with its own password and without a welcome email.
 - **Change package** (always sent to the server, even when the service already names that package), **Change password**.
 - On HestiaCP: **Free SSL (Let's Encrypt)** asks for a certificate for the account's domain and its aliases (www), and
   for its mail (mail.…), and puts it on the website. The domain must already point at the server. Run it again to

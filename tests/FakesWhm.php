@@ -2,6 +2,7 @@
 
 namespace Tests;
 
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 
@@ -52,6 +53,9 @@ trait FakesWhm
 
     /** @var array<string, string> function => error reason to return */
     protected array $whmFailures = [];
+
+    /** The next createacct makes the account, but its answer never arrives. */
+    protected bool $whmCreateTimesOut = false;
 
     protected function fakeWhm(): void
     {
@@ -148,6 +152,11 @@ trait FakesWhm
                     $this->whmDomains[$params['username']] = $params['domain'];
                     if (! empty($params['reseller'])) {
                         $this->whmResellers[$params['username']] = null;
+                    }
+                    if ($this->whmCreateTimesOut) {
+                        $this->whmCreateTimesOut = false;
+
+                        throw new ConnectionException('cURL error 28: Operation timed out');
                     }
 
                     return $ok();

@@ -147,6 +147,53 @@ class BackupTest extends TestCase
         return [$pdo, fn () => $pdo->exec("DROP DATABASE IF EXISTS `{$name}`")];
     }
 
+    public function test_the_dump_reads_a_big_table_in_small_pieces(): void
+    {
+        for ($i = 0; $i < 48; $i++) {
+            ModuleLog::create(['module' => 'plesk', 'action' => 'get', 'url' => 'POST x', 'response' => str_repeat('0123456789abcdef', 32 * 1024), 'created_at' => now()]);
+        }
+
+        $path = $this->dir.'/dump.sql';
+        File::ensureDirectoryExists($this->dir);
+        gc_collect_cycles();
+        memory_reset_peak_usage();
+        $before = memory_get_usage();
+
+        app(DatabaseDumper::class)->dump($path);
+
+        $this->assertGreaterThan(24 * 1048576, filesize($path));
+        $this->assertLessThan(8 * 1048576, memory_get_peak_usage() - $before);
+        // Other queries work again on the same connection
+        $this->assertSame(48, ModuleLog::query()->count());
+    }
+
+    public function test_the_dump_is_readable_by_its_owner_only(): void
+    {
+        $path = $this->dir.'/dump.sql';
+        File::ensureDirectoryExists($this->dir);
+
+        app(DatabaseDumper::class)->dump($path);
+
+        $this->assertSame('0600', substr(sprintf('%o', fileperms($path)), -4));
+    }
+
+    public function test_what_a_backup_cut_short_left_behind_is_deleted_by_the_next_one(): void
+    {
+        File::ensureDirectoryExists($this->dir);
+        foreach (['gaiacp-backup-2026-01-01-030000.sql', 'gaiacp-backup-2026-01-01-030000.zip.a1B2c3', 'my-own.sql'] as $old) {
+            File::put("{$this->dir}/{$old}", 'old');
+            touch("{$this->dir}/{$old}", now()->subDays(2)->getTimestamp());
+        }
+        File::put("{$this->dir}/gaiacp-backup-2026-01-03-030000.sql", 'another backup still running');
+
+        app(RunBackup::class)();
+
+        $this->assertFileDoesNotExist("{$this->dir}/gaiacp-backup-2026-01-01-030000.sql");
+        $this->assertFileDoesNotExist("{$this->dir}/gaiacp-backup-2026-01-01-030000.zip.a1B2c3");
+        $this->assertFileExists("{$this->dir}/my-own.sql");
+        $this->assertFileExists("{$this->dir}/gaiacp-backup-2026-01-03-030000.sql");
+    }
+
     public function test_backup_is_zipped_uploaded_and_emailed(): void
     {
         Mail::fake();

@@ -80,11 +80,15 @@ class AutoUpdate extends Command
             return self::SUCCESS;
         }
 
+        $failed = function (string $message) use ($auto, $from, $release) {
+            $this->error($message);
+            $this->report($from, $release->version, $message, again: ! $auto->failedBefore($release->version));
+        };
+
         try {
-            $updater->update($release, fn (string $step) => $this->line("  {$step}..."), auto: true);
+            $updater->update($release, fn (string $step) => $this->line("  {$step}..."), auto: true, stopped: $failed);
         } catch (Throwable $e) {
-            $this->error($e->getMessage());
-            $this->report($from, $release->version, $e->getMessage(), again: ! $auto->failedBefore($release->version));
+            $failed($e->getMessage());
 
             return self::FAILURE;
         }

@@ -145,8 +145,10 @@ Where each part of the app lives (enums, actions, invoices, reports, plugins, mo
   storage/app/private without `SKIPPED_FOLDERS`, plugins not bundled; Include files) + `app-key.txt` only with a zip
   password + `README.txt` → zip, every entry AES-256 with Settings → Backups' zip password → kept in
   `storage/app/private/backups`, newest `keep` → FTP via `FtpUploader` (ext-ftp, FTP/FTPS) → `BackupMail` to the admin;
-  each copy fails on its own and is logged as `backup.created` / `backup.failed`), `DatabaseDumper` (pure PHP,
-  MySQL/MariaDB and SQLite, no mysqldump needed; `RunBackup::LOG_TABLES` are written without rows unless
+  each copy fails on its own and is logged as `backup.created` / `backup.failed`; an unfinished `.sql` / `.zip.*` is
+  removed when PHP stops, or by the next backup a day later), `DatabaseDumper` (pure PHP,
+  MySQL/MariaDB and SQLite, no mysqldump needed; rows are read one at a time (unbuffered on MySQL) and an INSERT closes at
+  100 rows or 1 MB, so the memory used does not grow with a table; the file is 0600; `RunBackup::LOG_TABLES` are written without rows unless
   `backups.include_logs`), `RestoreBackup` (`gaiacp:restore`: checks the zip and engine first, drops all tables and
 runs the dump statement by statement on MySQL, writes `files/` only under storage/app and plugins/, sets APP_KEY in
 .env, migrates). Scheduled in `routes/console.php` only when enabled. System health → Biggest tables is
@@ -601,7 +603,9 @@ runs the dump statement by statement on MySQL, writes `files/` only under storag
   `Updater` (download + SHA-256, only from the host of `gaiacp.updates.api` and only entries under `gaiacp-<version>/` with no symlinks, `down`, RunBackup with logs and without files, swap the release's top-level entries into place with the old ones in
   `storage/app/private/updates/<version>/previous`, moving back into `database/`, `plugins/` and `public/` what the release
   lacks, then migrate; any failure after the swap puts the old code back, and a failed migration also the database via
-  `RestoreBackup::database()`; if that fails the site stays down and the log names the backup). Never for a Git checkout. Used by
+  `RestoreBackup::database()`; if that fails the site stays down and the log names the backup). Each step gives its own undo to `step()`, which runs it
+  on an exception and, through `stopped()` (a shutdown function), on a PHP fatal error such as out of memory; `stopped:`
+  tells the caller then (`AutoUpdate` still sends its email). Never for a Git checkout. Used by
   `Pages/Updates` (Settings → System → Updates) and `gaiacp:update`. Before `up` the updater checks the new release
   (`checkHealth()`, `gaiacp.updates.health_check`): `gaiacp:check-install <version>` in a fresh PHP process (the CLI PHP:
   this one, or the scheduler heartbeat's from the web), then the home page through `down --secret`; a failure rolls back

@@ -61,6 +61,31 @@ class AccountActionsTest extends TestCase
         $this->assertArrayHasKey('shop', $this->whmAccounts);
     }
 
+    public function test_an_account_already_on_the_server_is_linked_only_when_the_admin_says_so(): void
+    {
+        $this->whmAccounts['shop'] = false;
+        $this->whmDomains['shop'] = 'shop.gr';
+        $service = Service::factory()->create(['status' => ServiceStatus::Pending, 'username' => null, 'domain' => 'shop.gr']);
+
+        Livewire::test(EditService::class, ['record' => $service->id])
+            ->mountAction('createAccount')
+            ->assertSchemaComponentHidden('link_existing')
+            ->callMountedAction()
+            ->assertNotified('Failed');
+        $this->assertSame(ServiceStatus::Pending, $service->refresh()->status);
+
+        Livewire::test(EditService::class, ['record' => $service->id])
+            ->mountAction('createAccount')
+            ->assertSchemaComponentVisible('link_existing')
+            ->assertSchemaStateSet(['link_existing' => false])
+            ->fillForm(['link_existing' => true])
+            ->callMountedAction()
+            ->assertNotified('Account created')
+            ->assertSchemaStateSet(['status' => ServiceStatus::Active, 'username' => 'shop']);
+
+        $this->assertNotContains('createacct', array_column($this->whmCalls, 0));
+    }
+
     public function test_create_an_active_service_on_its_new_server(): void
     {
         $service = Service::factory()->create(['username' => 'acme', 'domain' => 'shop.gr']);

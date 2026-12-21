@@ -5,6 +5,21 @@ Every release of GaiaCP, newest first. The version number is in the `VERSION` fi
 
 ## [Unreleased]
 
+- **Updates and backups on little memory:** a backup reads the database row by row, so its size no longer decides how
+  much memory PHP needs. If PHP stops in the middle of an update, the previous version and the database are put back,
+  the site comes out of maintenance mode and the super admins get the email of a failed automatic update. The update to
+  this version is still done by the old one: with a very large Module log, clean it up first (Settings → Logging → Clean up).
+- **Hosting and domain orders:** setting up an order never takes an account that was already on the server, or a domain
+  that was already in your registrar account, for the client's own. The item stays pending, the Module queue says why,
+  and if it does belong to that client you link it with a new switch in the Account or Registrar menu, without a password
+  change, a welcome email or a request to the registrar.
+- **Usernames of new accounts:** names that servers and panels keep for themselves (`root`, `admin`, `mail`…) are no
+  longer given; the next free one is used (`admin1`).
+- **CyberPanel 1.1.1:** a new hosting account always gets a new CyberPanel user, and the password of the server's own
+  login is never changed from a service.
+- **Fixed:** the Registrar menu's Register domain, Request transfer and Mark active are now translated.
+- Plugin API: new optional `App\Provisioning\ChecksUsernames` for server panels.
+
 ## [1.1.0] - 2026-12-21
 
 - **Automatic updates:** Settings → System → Updates → Install updates automatically (off by default, super admins).

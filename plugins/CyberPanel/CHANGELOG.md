@@ -2,6 +2,12 @@
 
 Every version of this plugin, newest first. The version is in `plugin.json`; it ships with GaiaCP.
 
+## [1.1.1] - 2026-12-21
+
+- A new website is no longer created under a CyberPanel user that was there before: GaiaCP asks first (`getUserInfo`)
+  and says to change the username
+- The password of the login GaiaCP itself uses (`admin`) is never changed from a service
+
 ## [1.1.0] - 2026-11-24
 
 - CPU on the dashboard: the load average and processor cores from the cloud API's `systemStatus` (`ReportsLoad`), read every 5 minutes (not yet tried on a real server)

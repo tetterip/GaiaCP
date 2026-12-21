@@ -121,9 +121,9 @@ class CyberPanelLifecycleTest extends TestCase
 
         $service->refresh();
         $this->assertSame(ServiceStatus::Active, $service->status);
-        $this->assertSame(['verifyConn', 'fetchWebsites', 'createWebsite'], $this->cpActions());
+        $this->assertSame(['verifyConn', 'fetchWebsites', 'getUserInfo', 'createWebsite'], $this->cpActions());
 
-        $params = $this->cpCalls[2][1];
+        $params = $this->cpCalls[3][1];
         $this->assertSame(
             ['admin', $this->cpPassword, 'xn--yxadbght4c.gr', 'maria@example.com', 'Default', $service->username, $service->password, 'PHP 8.3'],
             [$params['adminUser'], $params['adminPass'], $params['domainName'], $params['ownerEmail'], $params['packageName'], $params['websiteOwner'], $params['ownerPassword'], $params['phpSelection']],
@@ -132,10 +132,63 @@ class CyberPanelLifecycleTest extends TestCase
         $this->assertSame('φούρνος.gr', app(ProvisionerFactory::class)->forServer($this->server)->accountDomain($service));
     }
 
+    public function test_a_new_website_never_goes_to_a_user_that_was_there_before(): void
+    {
+        $this->cpUsers = ['admin' => $this->cpPassword, 'reseller' => 'Theirs-1'];
+
+        foreach (['admin', 'reseller'] as $username) {
+            $service = $this->pending(['username' => $username]);
+
+            try {
+                $this->lifecycle->create($service);
+                $this->fail('expected an exception');
+            } catch (ProvisioningException $e) {
+                $this->assertStringContainsString("already has a user {$username}, which GaiaCP did not create for this service. Change the username.", $e->getMessage());
+            }
+
+            $this->assertSame(ServiceStatus::Pending, $service->fresh()->status);
+        }
+
+        $this->assertNotContains('createWebsite', $this->cpActions());
+        $this->assertSame(['admin' => $this->cpPassword, 'reseller' => 'Theirs-1'], $this->cpUsers);
+    }
+
+    public function test_a_retry_goes_on_with_the_user_its_first_try_made(): void
+    {
+        $service = $this->pending(['username' => 'bakery']);
+        $this->lifecycle->create($service);
+        $service->update(['status' => ServiceStatus::Pending]);
+        $this->cpWebsites = []; // CyberPanel made the user, then gave up on the website in the background
+
+        $this->lifecycle->create($service);
+
+        $this->assertSame('bakery', $this->cpWebsites['bakery-shop.gr']['admin']);
+        $this->assertSame(ServiceStatus::Active, $service->fresh()->status);
+    }
+
+    public function test_the_password_of_the_panels_own_login_is_never_changed(): void
+    {
+        $this->cpUsers['admin'] = $this->cpPassword;
+        $this->cpWebsites['bakery-shop.gr'] = ['admin' => 'admin', 'package' => 'Default', 'state' => 'Active'];
+        $service = $this->pending(['username' => 'Admin', 'status' => ServiceStatus::Active]); // added from Compare with the server
+
+        try {
+            $this->lifecycle->changePassword($service, 'Chosen-By-Client-1');
+            $this->fail('expected an exception');
+        } catch (ProvisioningException $e) {
+            $this->assertStringContainsString('is the login GaiaCP itself uses', $e->getMessage());
+        }
+
+        $this->assertNotContains('changeUserPassAPI', $this->cpActions());
+        $this->assertSame($this->cpPassword, $this->cpUsers['admin']);
+    }
+
     public function test_create_retry_finds_its_own_website_and_refuses_another_domain(): void
     {
         $service = $this->pending(['username' => 'bakery']);
-        $this->cpWebsites['bakery-shop.gr'] = ['admin' => 'bakery', 'package' => 'Default', 'state' => 'Active'];
+        $this->lifecycle->create($service);
+        $service->update(['status' => ServiceStatus::Pending]); // as when the panel's answer never came
+        $this->cpCalls = [];
 
         $this->lifecycle->create($service);
 
@@ -251,7 +304,7 @@ class CyberPanelLifecycleTest extends TestCase
         $this->lifecycle->create($service);
 
         $logs = ModuleLog::where('module', 'cyberpanel')->orderBy('id')->get();
-        $this->assertSame(['verifyConn', 'fetchWebsites', 'createWebsite'], $logs->pluck('action')->all());
+        $this->assertSame(['verifyConn', 'fetchWebsites', 'getUserInfo', 'createWebsite'], $logs->pluck('action')->all());
         $all = $logs->map(fn (ModuleLog $l) => $l->url.$l->request.$l->response)->implode('');
         $this->assertStringContainsString('bakery-shop.gr', $all);
         foreach ([$service->fresh()->password, $this->cpPassword, 'AdminSecret\/1', 'cp_TOKEN0123456789'] as $secret) {

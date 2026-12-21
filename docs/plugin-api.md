@@ -49,7 +49,7 @@ can be added.
   `App\Provisioning\DescribesMachine` (with `App\Provisioning\MachineDetails`), `App\Provisioning\DescribesPackages`
   (with `App\Provisioning\PackageLimits`: each package's disk space and bandwidth in the package pickers), `App\Provisioning\InstallsCertificates`,
   `App\Provisioning\IssuesFreeCertificates` (Account → Free SSL (Let's Encrypt), as HestiaCP does),
-  `App\Provisioning\LimitsUsernameLength`, `App\Provisioning\SharesPanelLogin`, `App\Provisioning\ProvisionsResellers`
+  `App\Provisioning\LimitsUsernameLength`, `App\Provisioning\ChecksUsernames`, `App\Provisioning\SharesPanelLogin`, `App\Provisioning\ProvisionsResellers`
   (reseller accounts: a hosting service with `reseller` on), `App\Provisioning\LinksClientArea`
   (the client area's links inside the client's panel, as cPanel's integration links), `App\Provisioning\ManagesWordPress` (with
   `App\Provisioning\WordPressSite` and `App\Provisioning\WordPressInstall`), `App\Provisioning\ReportsLoad` (with

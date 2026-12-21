@@ -4640,5 +4640,15 @@
     "GaiaCP installs its own updates if you let it, checks a new version before visitors see it, and brings security updates of its libraries.": "GaiaCP instala sus propias actualizaciones si se lo permite, comprueba cada versión nueva antes de que la vean los visitantes y trae actualizaciones de seguridad de sus bibliotecas.",
     "Automatic updates": "Actualizaciones automáticas",
     "Safer updates": "Actualizaciones más seguras",
-    "Security updates": "Actualizaciones de seguridad"
+    "Security updates": "Actualizaciones de seguridad",
+    "Use the account that is already there": "Usar la cuenta que ya existe",
+    "Only if it belongs to :client. It is linked to this service as it is: its password does not change and no welcome email is sent.": "Solo si pertenece a :client. Se vincula a este servicio tal como está: su contraseña no cambia y no se envía ningún email de bienvenida.",
+    "Use the domain that is already there": "Usar el dominio que ya existe",
+    "Only if it belongs to :client. It is linked to this service as it is: nothing is registered, transferred or changed at the registrar.": "Solo si pertenece a :client. Se vincula a este servicio tal como está: no se registra, transfiere ni cambia nada en el registrador.",
+    "Account :username was already on :server and is linked to this service": "La cuenta :username ya estaba en :server y se ha vinculado a este servicio",
+    ":domain was already at :registrar and is linked to this service": ":domain ya estaba en :registrar y se ha vinculado a este servicio",
+    "Register domain": "Registrar dominio",
+    "Request transfer": "Solicitar transferencia",
+    "Mark active": "Marcar como activo",
+    "Link existing": "Vincular existente"
 }

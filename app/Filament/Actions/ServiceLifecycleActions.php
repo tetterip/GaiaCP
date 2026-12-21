@@ -83,14 +83,20 @@ class ServiceLifecycleActions
                     'package' => $record->package ?: __('(no package!)'),
                     'server' => $record->server->name,
                 ]))
-            ->schema(fn (Service $record) => $record->status === ServiceStatus::Pending ? [] : [
+            ->schema(fn (Service $record) => $record->status === ServiceStatus::Pending ? [
+                Toggle::make('link_existing')
+                    ->label('Use the account that is already there')
+                    ->helperText(__('Only if it belongs to :client. It is linked to this service as it is: its password does not change and no welcome email is sent.', ['client' => $record->client->name]))
+                    ->visible($record->foundThere())
+                    ->default(false),
+            ] : [
                 Toggle::make('send_welcome')
                     ->label('Email the client the hosting welcome message with the new details')
                     ->default(false),
             ])
             ->action(self::run(
                 fn (Service $record, ServiceLifecycle $lifecycle, array $data) => $record->status === ServiceStatus::Pending
-                    ? app(SetUpService::class)->handle($record)
+                    ? app(SetUpService::class)->handle($record, linkExisting: (bool) ($data['link_existing'] ?? false))
                     : $lifecycle->create($record, (bool) ($data['send_welcome'] ?? false)),
                 __('Account created'),
             ));

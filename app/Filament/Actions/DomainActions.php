@@ -15,6 +15,7 @@ use Closure;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Support\Icons\Heroicon;
 
@@ -44,15 +45,22 @@ class DomainActions
     {
         return Action::make('activateDomain')
             ->label(fn (Service $record) => match ($record->registration()->registration_type) {
-                DomainRegistrationType::Register => 'Register domain',
-                DomainRegistrationType::Transfer => 'Request transfer',
-                DomainRegistrationType::External => 'Mark active',
+                DomainRegistrationType::Register => __('Register domain'),
+                DomainRegistrationType::Transfer => __('Request transfer'),
+                DomainRegistrationType::External => __('Mark active'),
             })
             ->icon(Heroicon::OutlinedPlusCircle)
             ->visible(fn (Service $record) => self::isDomain($record) && $record->status === ServiceStatus::Pending)
             ->requiresConfirmation()
             ->modalDescription(fn (Service $record) => self::activateDescription($record))
-            ->action(self::run(fn (Service $record) => app(SetUpService::class)->handle($record), __('Done')));
+            ->schema(fn (Service $record) => [
+                Toggle::make('link_existing')
+                    ->label('Use the domain that is already there')
+                    ->helperText(__('Only if it belongs to :client. It is linked to this service as it is: nothing is registered, transferred or changed at the registrar.', ['client' => $record->client->name]))
+                    ->visible($record->foundThere())
+                    ->default(false),
+            ])
+            ->action(self::run(fn (Service $record, DomainLifecycle $domains, array $data) => app(SetUpService::class)->handle($record, linkExisting: (bool) ($data['link_existing'] ?? false)), __('Done')));
     }
 
     private static function sync(): Action

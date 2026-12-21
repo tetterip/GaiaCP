@@ -91,6 +91,10 @@ inside the TLD's grace days), soonest due first; the rest are under **All**. On 
 - **Registration** says what happens when it is set up: **Register**, **Transfer in** (with the EPP code), or
   **Registered elsewhere (track only)** for a domain at a registrar GaiaCP doesn't manage, which is billed but never
   renewed or synced. Once active, Register reads as "At the registrar".
+- A domain that is already in your registrar account when its order is set up is never taken for the client's: it stays
+  pending and the Module queue says why. If it does belong to this client, open **Register domain** or **Request
+  transfer** in the Registrar menu and turn on **Use the domain that is already there**: it is linked as it is, and
+  nothing is asked of the registrar.
 - The **Registrar** menu registers or transfers a pending domain, **syncs** the expiry and nameservers, **changes
   nameservers** and gets the **EPP code** (Enom and NameSilo email it to the domain owner instead; Namecheap's API gives none, so get
   it in your Namecheap account). **Send EPP code** emails the client a code you read elsewhere, with the Domain EPP

@@ -7,12 +7,17 @@ use App\Backups\RunBackup;
 use App\Models\ActivityLog;
 use App\Support\Health\SchedulerMonitor;
 use App\Support\Version;
+use Closure;
 use GuzzleHttp\Cookie\CookieJar;
+use Illuminate\Contracts\Cache\Lock;
+use Illuminate\Foundation\Bootstrap\HandleExceptions;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use RuntimeException;
@@ -28,7 +33,8 @@ use ZipArchive;
  * (checkHealth()) and comes back up. When a step
  * after the swap fails, the old code is put back and the database is restored from that backup: on MySQL / MariaDB each
  * migration commits its own changes, so a failed one would leave the old code on a half-changed database. If the
- * restore fails too, the site stays in maintenance mode with the backup's name logged for gaiacp:restore.
+ * restore fails too, the site stays in maintenance mode with the backup's name logged for gaiacp:restore. PHP stopping
+ * in the middle of a step (its memory limit, a fatal error) is undone the same way (stopped()).
  *
  * A Git checkout (staging, deployed from Git) is updated by deploying instead: update() refuses it.
  */
@@ -56,6 +62,12 @@ class Updater
 
     /** Free disk space an update needs: the zip, it unzipped, and the backup. */
     private const FREE_SPACE = 300 * 1048576;
+
+    /** Memory set aside while updating, for the work after PHP hit its limit. */
+    private const RESERVED_MEMORY = 4 * 1048576;
+
+    /** @var (Closure(Throwable): Throwable)|null undoes the step that runs now; null while no update runs */
+    private ?Closure $undo = null;
 
     public function __construct(private GitHubReleases $releases) {}
 
@@ -119,8 +131,9 @@ class Updater
     /**
      * @param  callable(string): void|null  $progress  told each step, for the command's output
      * @param  bool  $auto  started by gaiacp:auto-update rather than an admin (kept in the log)
+     * @param  callable(string): void|null  $stopped  told the error when PHP itself stops: the caller never gets an exception then
      */
-    public function update(Release $release, ?callable $progress = null, bool $auto = false): void
+    public function update(Release $release, ?callable $progress = null, bool $auto = false, ?callable $stopped = null): void
     {
         $say = $progress ?? fn (string $step) => null;
         $from = Version::current();
@@ -141,10 +154,69 @@ class Updater
             throw new RuntimeException('Another update is running.');
         }
 
+        // From the panel this is a web request: a big database takes longer than one may run
+        if (function_exists('set_time_limit')) {
+            @set_time_limit(0);
+        }
+        HandleExceptions::$reservedMemory = str_repeat('x', self::RESERVED_MEMORY);
+        register_shutdown_function(fn () => $this->stopped($lock, $stopped));
+
         try {
             $this->install($release, $say, $from, $auto);
         } finally {
+            $this->undo = null;
             $lock->release();
+        }
+    }
+
+    /**
+     * Runs as PHP ends. With a step still to undo, PHP was stopped in the middle of it, where no catch or finally gets
+     * to run: undone here, so the site is not left in maintenance mode.
+     */
+    private function stopped(Lock $lock, ?callable $told): void
+    {
+        if ($this->undo === null) {
+            return;
+        }
+
+        $undo = $this->undo;
+        $this->undo = null;
+        $last = error_get_last();
+        HandleExceptions::$reservedMemory = null;
+        @ini_set('memory_limit', '-1');
+
+        try {
+            DB::reconnect(); // a query may have been cut in the middle too
+            $e = $undo(new RuntimeException('PHP stopped: '.Str::before($last['message'] ?? 'no reason given', "\n")));
+            $lock->release();
+
+            if ($told !== null) {
+                $told($e->getMessage());
+            }
+        } catch (Throwable $e) {
+            Log::error('An update was cut short and could not be undone', ['error' => $e->getMessage()]);
+        }
+    }
+
+    /**
+     * One step of an update, with how to put things back when it fails.
+     *
+     * @template T
+     *
+     * @param  Closure(): T  $step
+     * @param  Closure(Throwable): Throwable  $undo  returns what the caller gets to see
+     * @return T
+     */
+    private function step(Closure $step, Closure $undo): mixed
+    {
+        $this->undo = $undo;
+
+        try {
+            return $step();
+        } catch (Throwable $e) {
+            $this->undo = null;
+
+            throw $undo($e);
         }
     }
 
@@ -160,81 +232,84 @@ class Updater
         File::deleteDirectory($work);
         File::ensureDirectoryExists($work);
 
-        try {
+        $source = $this->step(function () use ($release, $say, $work) {
             $say("Downloading GaiaCP {$release->version}");
-            $source = $this->download($release, $work);
-        } catch (Throwable $e) {
+
+            return $this->download($release, $work);
+        }, undo: function (Throwable $e) use ($release, $from, $failed, $work) {
             File::deleteDirectory($work);
             $failed('download', "Update from {$from} to {$release->version} failed: {$e->getMessage()}");
 
-            throw $e;
-        }
+            return $e;
+        });
 
-        // Down before the backup, so no order or payment made meanwhile is lost if the backup is put back. The secret
-        // lets the health check ask the new code for a page while visitors still get the maintenance page.
-        $say('Switching to maintenance mode');
         $secret = Str::random(40);
-        Artisan::call('down', ['--retry' => 30, '--secret' => $secret]);
 
-        try {
+        $backup = $this->step(function () use ($say, $secret) {
+            // Down before the backup, so no order or payment made meanwhile is lost if the backup is put back. The secret
+            // lets the health check ask the new code for a page while visitors still get the maintenance page.
+            $say('Switching to maintenance mode');
+            Artisan::call('down', ['--retry' => 30, '--secret' => $secret]);
+
             $say('Backing up the database');
             $backup = app(RunBackup::class)(includeLogs: true, includeFiles: false);
             if (isset($backup->errors['backup'])) {
                 throw new RuntimeException('The backup failed, so nothing was changed: '.$backup->errors['backup']);
             }
-        } catch (Throwable $e) {
+
+            return (string) $backup->path;
+        }, undo: function (Throwable $e) use ($release, $from, $failed, $work) {
             Artisan::call('up');
             File::deleteDirectory($work);
             $failed('backup', "Update from {$from} to {$release->version} failed: {$e->getMessage()}");
 
-            throw $e;
-        }
+            return $e;
+        });
 
-        $migrating = false;
-
-        try {
+        $this->step(function () use ($say, $source, $work) {
             $say('Replacing the code');
             $this->swap($source, "{$work}/previous");
 
             if (function_exists('opcache_reset')) {
                 @opcache_reset();
             }
+        }, undo: function (Throwable $e) use ($release, $from, $failed, $work) {
+            $this->restore("{$work}/previous");
+            Artisan::call('up');
+            $failed('swap', "Update from {$from} to {$release->version} failed, the code of {$from} was put back (the database was not changed yet): {$e->getMessage()}");
 
+            return new RuntimeException("The update failed and {$from} was put back: {$e->getMessage()}", previous: $e);
+        });
+
+        $this->step(function () use ($release, $say, $secret) {
             $say('Updating the database');
-            $migrating = true;
             $this->migrate();
 
             if (config('gaiacp.updates.health_check')) {
                 $say('Checking that the new version works');
                 $this->checkHealth($release, $secret);
             }
-        } catch (Throwable $e) {
+        }, undo: function (Throwable $e) use ($release, $say, $from, $failed, $work, $backup) {
             $this->restore("{$work}/previous");
-            $file = basename((string) $backup->path);
-
-            if (! $migrating) {
-                Artisan::call('up');
-                $failed('swap', "Update from {$from} to {$release->version} failed, the code of {$from} was put back (the database was not changed yet): {$e->getMessage()}");
-
-                throw new RuntimeException("The update failed and {$from} was put back: {$e->getMessage()}", previous: $e);
-            }
+            $file = basename($backup);
 
             try {
                 $say('Putting the database back');
-                $this->restoreDatabase((string) $backup->path);
+                $this->restoreDatabase($backup);
             } catch (Throwable $restoreError) {
                 // Old code on a database the new migrations half changed: better down than running on it
                 rescue(fn () => $failed('restore', "Update from {$from} to {$release->version} failed and the code of {$from} was put back, but restoring the database failed too: {$restoreError->getMessage()}. The site stays in maintenance mode: run php artisan gaiacp:restore with {$file}, then php artisan up. The update failed with: {$e->getMessage()}"), report: false);
 
-                throw new RuntimeException("The update failed and {$from} was put back, but the database could not be restored ({$restoreError->getMessage()}). The site stays in maintenance mode: restore the backup {$file} with php artisan gaiacp:restore, then run php artisan up. The update failed with: {$e->getMessage()}", previous: $e);
+                return new RuntimeException("The update failed and {$from} was put back, but the database could not be restored ({$restoreError->getMessage()}). The site stays in maintenance mode: restore the backup {$file} with php artisan gaiacp:restore, then run php artisan up. The update failed with: {$e->getMessage()}", previous: $e);
             }
 
             Artisan::call('up');
             $failed('migrate', "Update from {$from} to {$release->version} failed, the code of {$from} and the database from the backup {$file} were put back: {$e->getMessage()}");
 
-            throw new RuntimeException("The update failed and {$from} was put back, with the database as it was before: {$e->getMessage()}", previous: $e);
-        }
+            return new RuntimeException("The update failed and {$from} was put back, with the database as it was before: {$e->getMessage()}", previous: $e);
+        });
 
+        $this->undo = null; // the new version is in
         Artisan::call('up');
         File::deleteDirectory($work);
         Cache::forget(self::CACHE_KEY);
