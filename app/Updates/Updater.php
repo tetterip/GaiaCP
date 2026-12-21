@@ -152,7 +152,8 @@ class Updater
     private function install(Release $release, callable $say, string $from, bool $auto): void
     {
         $failed = function (string $stage, string $description) use ($release, $from, $auto) {
-            ActivityLog::record('update.failed', $description, properties: ['from' => $from, 'to' => $release->version, 'stage' => $stage, 'auto' => $auto]);
+            // One line: what a failed command or the database printed may hold line breaks
+            ActivityLog::record('update.failed', trim((string) preg_replace('/[\x00-\x1F\x7F]+/', ' ', $description)), properties: ['from' => $from, 'to' => $release->version, 'stage' => $stage, 'auto' => $auto]);
         };
 
         $work = storage_path('app/private/updates/'.$release->version);
@@ -254,7 +255,7 @@ class Updater
             $answer = trim($result->output()."\n".$result->errorOutput());
 
             if (! $result->successful() || ! str_contains($result->output(), "GaiaCP {$release->version} works")) {
-                throw new RuntimeException('The new version does not start: '.Str::limit($answer !== '' ? $answer : 'no answer', 300));
+                throw new RuntimeException('The new version does not start: '.Str::limit($answer !== '' ? Str::squish($answer) : 'no answer', 300));
             }
         }
 
@@ -317,10 +318,19 @@ class Updater
         }
 
         $archive = new ZipArchive;
-        if ($archive->open($zip) !== true || ! $archive->extractTo("{$work}/new")) {
+        if ($archive->open($zip) !== true) {
             throw new RuntimeException('Could not unzip the release.');
         }
-        $archive->close();
+
+        try {
+            $this->checkEntries($archive, $release);
+
+            if (! $archive->extractTo("{$work}/new")) {
+                throw new RuntimeException('Could not unzip the release.');
+            }
+        } finally {
+            $archive->close();
+        }
 
         $source = "{$work}/new/gaiacp-{$release->version}";
         $version = is_file("{$source}/VERSION") ? trim((string) file_get_contents("{$source}/VERSION")) : null;
@@ -330,6 +340,28 @@ class Updater
         }
 
         return $source;
+    }
+
+    /**
+     * Every entry sits in the release's own folder and none is a symbolic link, as the plugin installer asks of a
+     * plugin's zip: the signature says who built the zip, and this that nothing in it lands outside the new code.
+     */
+    private function checkEntries(ZipArchive $archive, Release $release): void
+    {
+        $folder = "gaiacp-{$release->version}/";
+
+        for ($i = 0; $i < $archive->numFiles; $i++) {
+            $name = str_replace('\\', '/', (string) $archive->getNameIndex($i));
+
+            if (! str_starts_with($name, $folder) || str_contains($name, "\0") || preg_match('#(^|/)\.\.(/|$)#', $name) === 1) {
+                throw new RuntimeException("The zip has a file outside the release's folder ({$name}), so it is not installed.");
+            }
+
+            $archive->getExternalAttributesIndex($i, $system, $attributes);
+            if ($system === ZipArchive::OPSYS_UNIX && (($attributes >> 16) & 0170000) === 0120000) {
+                throw new RuntimeException("The zip has a symbolic link ({$name}), so it is not installed.");
+            }
+        }
     }
 
     /** @return list<string> the trusted public keys, raw bytes */

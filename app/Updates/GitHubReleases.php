@@ -71,7 +71,7 @@ class GitHubReleases
     public function download(string $url, string $to): void
     {
         try {
-            $this->http(null)->accept('application/octet-stream')->timeout(300)->sink($to)->get($url)->throw();
+            $this->http(null)->accept('application/octet-stream')->timeout(300)->sink($to)->get($this->ours($url))->throw();
         } catch (RequestException $e) {
             throw new RuntimeException($this->rateLimited($e->response) ?? "Download failed ({$e->response->status()}).", previous: $e);
         }
@@ -80,10 +80,28 @@ class GitHubReleases
     public function text(string $url, string $action = 'checksum'): string
     {
         try {
-            return $this->http($action)->accept('application/octet-stream')->get($url)->throw()->body();
+            return $this->http($action)->accept('application/octet-stream')->get($this->ours($url))->throw()->body();
         } catch (RequestException $e) {
             throw new RuntimeException($this->rateLimited($e->response) ?? "Download failed ({$e->response->status()}).", previous: $e);
         }
+    }
+
+    /**
+     * A release's files are fetched only from the address the releases are read from (`gaiacp.updates.api`), as the
+     * plugin catalogue keeps its zips on its own host: an answer naming another address would otherwise send this
+     * server, and its GAIACP_UPDATE_TOKEN, there.
+     */
+    private function ours(string $url): string
+    {
+        $api = parse_url((string) config('gaiacp.updates.api')) ?: [];
+        $file = parse_url($url) ?: [];
+        $part = fn (array $parts, string $key) => strtolower((string) ($parts[$key] ?? ''));
+
+        if ($part($file, 'host') === '' || $part($file, 'host') !== $part($api, 'host') || $part($file, 'scheme') !== $part($api, 'scheme') || ($file['port'] ?? null) !== ($api['port'] ?? null)) {
+            throw new RuntimeException('The release names a file at another address than '.($api['host'] ?? 'the releases\' own').', so it is not downloaded.');
+        }
+
+        return $url;
     }
 
     /**
