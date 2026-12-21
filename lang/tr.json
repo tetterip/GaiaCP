@@ -4636,5 +4636,9 @@
     "This copy runs in Docker, so it is updated by pulling a new image.": "Bu kopya Docker'da çalışıyor, bu yüzden yeni bir imajla güncellenir.",
     "Wait after a release (days)": "Bir sürümden sonra bekleme (gün)",
     "Wait days": "Bekleme günleri",
-    "Which releases": "Hangi sürümler"
+    "Which releases": "Hangi sürümler",
+    "GaiaCP installs its own updates if you let it, checks a new version before visitors see it, and brings security updates of its libraries.": "GaiaCP izin verirseniz güncellemelerini kendisi kurar, yeni sürümü ziyaretçiler görmeden önce denetler ve kitaplıklarının güvenlik güncellemelerini getirir.",
+    "Automatic updates": "Otomatik güncellemeler",
+    "Safer updates": "Daha güvenli güncellemeler",
+    "Security updates": "Güvenlik güncellemeleri"
 }

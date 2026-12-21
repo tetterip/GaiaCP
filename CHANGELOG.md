@@ -5,6 +5,8 @@ Every release of GaiaCP, newest first. The version number is in the `VERSION` fi
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-21
+
 - **Automatic updates:** Settings → System → Updates → Install updates automatically (off by default, super admins).
   GaiaCP installs new releases by itself at a time you pick, a few days after they come out: fixes only (1.0.x) or fixes
   and new features (1.x); a new major version always waits for the Update button. Only signed releases, never on a Git

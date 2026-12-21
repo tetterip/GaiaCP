@@ -4636,5 +4636,9 @@
     "This copy runs in Docker, so it is updated by pulling a new image.": "Αυτό το αντίγραφο τρέχει σε Docker, οπότε ενημερώνεται με νέο image.",
     "Wait after a release (days)": "Αναμονή μετά από μια έκδοση (ημέρες)",
     "Wait days": "Ημέρες αναμονής",
-    "Which releases": "Ποιες εκδόσεις"
+    "Which releases": "Ποιες εκδόσεις",
+    "GaiaCP installs its own updates if you let it, checks a new version before visitors see it, and brings security updates of its libraries.": "Το GaiaCP εγκαθιστά μόνο του τις ενημερώσεις του αν το επιτρέψετε, ελέγχει κάθε νέα έκδοση πριν τη δουν οι επισκέπτες και φέρνει ενημερώσεις ασφαλείας στις βιβλιοθήκες του.",
+    "Automatic updates": "Αυτόματες ενημερώσεις",
+    "Safer updates": "Ασφαλέστερες ενημερώσεις",
+    "Security updates": "Ενημερώσεις ασφαλείας"
 }
