@@ -20,6 +20,10 @@ Every release of GaiaCP, newest first. The version number is in the `VERSION` fi
 - **Security updates of libraries:** Laravel 13.46, Carbon 3.15.2, Guzzle 8.8.1, Symfony 7.4.27 and nette/php-generator
   4.2.5 (advisories published in December: denial of service and input checks in validation, slow date formats, HTTP
   client fixes, HTML sanitizer, error logging, mail and routing fixes).
+- **Update hardening** (from an outside audit, all low): a release's files are downloaded only from the address the
+  releases are read from, so the update token is never sent anywhere else; a zip with a file outside its own
+  `gaiacp-<version>/` folder or with a symbolic link is refused before it is unpacked; a failed update's line in the
+  activity log is always one line.
 - **Fixed:** the Credit tab on a client's page now appears as soon as their first credit is added, without reloading
   the page.
 

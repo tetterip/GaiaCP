@@ -212,6 +212,76 @@ class UpdatesTest extends TestCase
         $this->assertFalse(app()->isDownForMaintenance());
     }
 
+    public function test_a_zip_with_a_file_outside_the_releases_folder_or_a_link_is_not_unpacked(): void
+    {
+        $cases = [
+            'outside' => [fn (ZipArchive $zip) => $zip->addFromString("evil\nUpdated from 1 to 2.php", '<?php'), 'outside the release\'s folder'],
+            'climbing out' => [fn (ZipArchive $zip) => $zip->addFromString('gaiacp-'.self::NEXT.'/../../public/evil.php', '<?php'), 'outside the release\'s folder'],
+            'link' => [function (ZipArchive $zip) {
+                $zip->addFromString('gaiacp-'.self::NEXT.'/storage/link', '/etc');
+                $zip->setExternalAttributesName('gaiacp-'.self::NEXT.'/storage/link', ZipArchive::OPSYS_UNIX, 0120777 << 16);
+            }, 'symbolic link'],
+        ];
+
+        foreach ($cases as $case => [$add, $message]) {
+            $this->releaseZip();
+            $zip = new ZipArchive;
+            $zip->open("{$this->dir}/gaiacp-".self::NEXT.'.zip');
+            $add($zip);
+            $zip->close();
+
+            $this->freshHttp();
+            $this->fakeGitHub(zip: (string) file_get_contents("{$this->dir}/gaiacp-".self::NEXT.'.zip'));
+            unlink("{$this->dir}/gaiacp-".self::NEXT.'.zip');
+
+            try {
+                $this->updater()->update($this->updater()->latest(fresh: true));
+                $this->fail("No exception: {$case}");
+            } catch (RuntimeException $e) {
+                $this->assertStringContainsString($message, $e->getMessage(), $case);
+            }
+
+            $this->assertFileExists("{$this->root}/app/Old.php", $case);
+            $this->assertDirectoryDoesNotExist(storage_path('app/private/updates/'.self::NEXT), $case);
+            $this->assertFalse(app()->isDownForMaintenance(), $case);
+        }
+
+        // What the zip names its files cannot add lines of its own to the log
+        $logged = ActivityLog::query()->where('event', 'update.failed')->pluck('description');
+        $this->assertCount(3, $logged);
+        $logged->each(fn (string $line) => $this->assertDoesNotMatchRegularExpression('/[\x00-\x1F]/', $line));
+    }
+
+    public function test_a_releases_files_are_fetched_only_from_the_releases_own_address(): void
+    {
+        config(['gaiacp.updates.token' => 'a-token']);
+
+        foreach (['https://files.example.com/gaiacp.zip', 'http://api.github.com/repos/tetterip/GaiaCP/releases/assets/1', 'https://api.github.com:8443/assets/1', 'https://api.github.com@files.example.com/assets/1'] as $address) {
+            $this->freshHttp();
+            Http::fake([
+                'api.github.com/repos/tetterip/GaiaCP/releases/latest' => Http::response([
+                    'tag_name' => 'v'.self::NEXT,
+                    'assets' => [
+                        ['name' => 'gaiacp-'.self::NEXT.'.zip', 'url' => $address],
+                        ['name' => 'gaiacp-'.self::NEXT.'.zip.sha256', 'url' => $address],
+                    ],
+                ]),
+                '*' => Http::response('not ours'),
+            ]);
+
+            try {
+                $this->updater()->update($this->updater()->latest(fresh: true));
+                $this->fail("No exception: {$address}");
+            } catch (RuntimeException $e) {
+                $this->assertStringContainsString('another address than api.github.com', $e->getMessage(), $address);
+            }
+
+            // Only the question about the latest release went out, so the token went nowhere else
+            Http::assertSentCount(1);
+            $this->assertFileExists("{$this->root}/app/Old.php", $address);
+        }
+    }
+
     /** @return array{0: string, 1: string} a secret key and its public key (base64), as php bin/release-key keygen makes them */
     private function keyPair(): array
     {
