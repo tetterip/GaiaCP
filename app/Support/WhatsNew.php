@@ -73,6 +73,14 @@ class WhatsNew
     private static function versions(): array
     {
         return [
+            '1.1.0' => [
+                'summary' => __('GaiaCP installs its own updates if you let it, checks a new version before visitors see it, and brings security updates of its libraries.'),
+                'features' => [
+                    self::feature(Heroicon::OutlinedArrowPathRoundedSquare, __('Automatic updates')),
+                    self::feature(Heroicon::OutlinedShieldCheck, __('Safer updates')),
+                    self::feature(Heroicon::OutlinedLockClosed, __('Security updates')),
+                ],
+            ],
             '1.0.0' => [
                 'summary' => __('GaiaCP 1.0, the first stable release: an affiliate program, reseller hosting accounts, your own product pictures and much faster pages.'),
                 'features' => [

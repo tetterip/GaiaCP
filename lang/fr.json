@@ -4636,5 +4636,9 @@
     "This copy runs in Docker, so it is updated by pulling a new image.": "Cette copie tourne dans Docker : elle se met à jour avec une nouvelle image.",
     "Wait after a release (days)": "Attente après une version (jours)",
     "Wait days": "Jours d'attente",
-    "Which releases": "Quelles versions"
+    "Which releases": "Quelles versions",
+    "GaiaCP installs its own updates if you let it, checks a new version before visitors see it, and brings security updates of its libraries.": "GaiaCP installe lui-même ses mises à jour si vous l'autorisez, vérifie chaque nouvelle version avant que les visiteurs ne la voient et apporte des mises à jour de sécurité de ses bibliothèques.",
+    "Automatic updates": "Mises à jour automatiques",
+    "Safer updates": "Mises à jour plus sûres",
+    "Security updates": "Mises à jour de sécurité"
 }
