@@ -17,6 +17,8 @@ Every release of GaiaCP, newest first. The version number is in the `VERSION` fi
   longer given; the next free one is used (`admin1`).
 - **CyberPanel 1.1.1:** a new hosting account always gets a new CyberPanel user, and the password of the server's own
   login is never changed from a service.
+- **Security update of a library:** league/commonmark 2.11.1, which turns Markdown into pages (advisory of 22 December:
+  memory use with very many tables).
 - **Fixed:** the Registrar menu's Register domain, Request transfer and Mark active are now translated.
 - Plugin API: new optional `App\Provisioning\ChecksUsernames` for server panels.
 
