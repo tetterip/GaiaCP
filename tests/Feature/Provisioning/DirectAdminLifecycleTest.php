@@ -105,7 +105,9 @@ class DirectAdminLifecycleTest extends TestCase
     public function test_create_retry_finds_its_own_user_and_refuses_another_domain(): void
     {
         $service = $this->pending(['username' => 'bakery']);
-        $this->daUsers['bakery'] = ['domain' => 'bakery-shop.gr', 'suspended' => 'no'];
+        $this->lifecycle->create($service);
+        $service->update(['status' => ServiceStatus::Pending]); // as when the panel's answer never came
+        $this->daCalls = [];
 
         $this->lifecycle->create($service);
 

@@ -8,12 +8,23 @@ use App\Plugins\PluginManager;
 /**
  * cPanel-safe usernames from a domain: lowercase letters and digits, starts
  * with a letter, at most 16 characters (fewer where the server's panel says so,
- * LimitsUsernameLength), never starting with "test", and not already used by
- * another service on the same server.
+ * LimitsUsernameLength), never starting with "test", never a name of RESERVED,
+ * and not already used by another service on the same server.
  */
 class UsernameGenerator
 {
     public const MAX_LENGTH = 16;
+
+    /** Users of the server's system and of the panels themselves; a domain like admin.gr gets admin1. */
+    private const RESERVED = [
+        'adm', 'admin', 'administrator', 'all', 'apache', 'backup', 'bin', 'bind', 'centos', 'clamav', 'cpanel', 'cyberpanel', 'daemon',
+        'dbus', 'debian', 'default', 'diradmin', 'directadmin', 'dovecot', 'exim', 'ftp', 'games', 'halt', 'hestia', 'hestiamail',
+        'hestiaweb', 'httpd', 'localhost', 'lp', 'lsadm', 'lscpd', 'mail', 'mailman', 'mailnull', 'man', 'mariadb', 'memcached',
+        'munin', 'mysql', 'named', 'news', 'nfsnobody', 'nginx', 'nobody', 'ntp', 'opendkim', 'operator', 'phpmyadmin', 'plesk',
+        'popuser', 'postfix', 'postgres', 'postgresql', 'postmaster', 'proxy', 'psaadm', 'psaftp', 'redis', 'root', 'roundcube', 'rpc',
+        'rspamd', 'sendmail', 'shutdown', 'spamd', 'squid', 'ssh', 'sshd', 'sudo', 'sync', 'sys', 'system', 'systemd', 'toor', 'ubuntu',
+        'usermin', 'uucp', 'virtfs', 'virtualmin', 'vmail', 'webmail', 'webmaster', 'webmin', 'wheel', 'whm', 'www', 'wwwdata',
+    ];
 
     public function forService(Service $service): string
     {
@@ -24,7 +35,7 @@ class UsernameGenerator
             $suffix = $i === 0 ? '' : (string) $i;
             $candidate = substr($base, 0, $max - strlen($suffix)).$suffix;
 
-            $taken = Service::query()
+            $taken = in_array($candidate, self::RESERVED, true) || Service::query()
                 ->where('server_id', $service->server_id)
                 ->where('username', $candidate)
                 ->whereKeyNot($service->getKey())

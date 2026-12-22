@@ -103,7 +103,9 @@ class HestiaLifecycleTest extends TestCase
     public function test_create_retry_finds_its_own_user(): void
     {
         $service = $this->pending(['username' => 'bakery']);
-        $this->hestiaUsers['bakery'] = ['SUSPENDED' => 'no', 'PACKAGE' => 'Starter', 'domains' => ['bakery.gr']];
+        $this->lifecycle->create($service);
+        $service->update(['status' => ServiceStatus::Pending]); // as when the panel's answer never came
+        $this->hestiaCalls = [];
 
         $this->lifecycle->create($service);
 

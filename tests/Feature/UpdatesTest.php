@@ -24,6 +24,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Process;
 use Livewire\Livewire;
+use PDO;
 use RuntimeException;
 use Tests\TestCase;
 use ZipArchive;
@@ -571,6 +572,95 @@ class UpdatesTest extends TestCase
             ->expectsOutputToContain('Updated to GaiaCP '.self::NEXT)
             ->assertSuccessful();
         $this->assertFileExists("{$this->root}/app/New.php");
+    }
+
+    /**
+     * gaiacp:auto-update in a PHP process of its own that runs out of memory during that step.
+     *
+     * @return array{output: string, storage: string, db: PDO, version: string}
+     */
+    private function updateThatRunsOutOfMemory(string $during): array
+    {
+        $version = $this->next('patch');
+        $zip = $this->releaseZip($version);
+        $checksum = hash('sha256', $zip)."  gaiacp-{$version}.zip\n";
+        $secret = $this->autoOn();
+        $assets = 'https://api.github.com/repos/tetterip/GaiaCP/releases/assets';
+        $storage = $this->dir.'/storage';
+        foreach (['app/private', 'framework/cache/data', 'framework/views', 'logs'] as $folder) {
+            File::ensureDirectoryExists("{$storage}/{$folder}");
+        }
+        touch($database = $this->dir.'/data.sqlite');
+
+        file_put_contents("{$this->dir}/case", serialize([
+            'storage' => $storage,
+            'during' => $during,
+            'config' => ['gaiacp.updates' => config('gaiacp.updates'), 'gaiacp.backups.directory' => $this->dir.'/backups'],
+            'http' => [
+                'api.github.com/repos/tetterip/GaiaCP/releases/latest' => json_encode([
+                    'tag_name' => "v{$version}",
+                    'body' => 'A fix',
+                    'published_at' => '2026-10-11T08:00:00Z',
+                    'html_url' => 'https://github.com/tetterip/GaiaCP/releases',
+                    'assets' => [
+                        ['name' => "gaiacp-{$version}.zip", 'url' => "{$assets}/1"],
+                        ['name' => "gaiacp-{$version}.zip.sha256", 'url' => "{$assets}/2"],
+                        ['name' => "gaiacp-{$version}.zip.sha256.sig", 'url' => "{$assets}/3"],
+                    ],
+                ]),
+                substr("{$assets}/1", 8) => $zip,
+                substr("{$assets}/2", 8) => $checksum,
+                substr("{$assets}/3", 8) => base64_encode(sodium_crypto_sign_detached($checksum, $secret)),
+            ],
+        ]));
+
+        $result = Process::timeout(120)
+            ->env(['DB_CONNECTION' => 'sqlite', 'DB_DATABASE' => $database, 'CACHE_STORE' => 'database', 'MAIL_MAILER' => 'log', 'LOG_CHANNEL' => 'single'])
+            ->run([PHP_BINARY, base_path('tests/Fixtures/update-cut-short.php'), "{$this->dir}/case"]);
+        $output = $result->output().$result->errorOutput();
+
+        $this->assertFalse($result->successful(), $output);
+        $this->assertStringContainsString('The site is down', $output);
+        $this->assertStringContainsString('Allowed memory size', $output);
+
+        return ['output' => $output, 'storage' => $storage, 'db' => new PDO("sqlite:{$database}"), 'version' => $version];
+    }
+
+    /** What an update that PHP cut short leaves behind is what a failed one does: the site up, a log line, an email. */
+    private function assertUpdateGaveUp(array $run, string $stage): void
+    {
+        $this->assertFileDoesNotExist($run['storage'].'/framework/down', $run['output']);
+        $this->assertFileDoesNotExist($run['storage'].'/framework/maintenance.php');
+        $this->assertSame([], glob($this->dir.'/backups/*.sql'));
+        $this->assertSame(0, (int) $run['db']->query("SELECT COUNT(*) FROM cache_locks WHERE \"key\" LIKE '%updates.running'")->fetchColumn(), 'another update can start');
+
+        $logs = $run['db']->query("SELECT description, properties FROM activity_logs WHERE event = 'update.failed'")->fetchAll(PDO::FETCH_ASSOC);
+        $this->assertCount(1, $logs);
+        $this->assertSame($stage, json_decode($logs[0]['properties'], true)['stage']);
+        $this->assertStringContainsString('Allowed memory size', $logs[0]['description']);
+
+        $emails = file_get_contents($run['storage'].'/logs/laravel.log');
+        $this->assertStringContainsString('To: super@example.com', $emails);
+        $this->assertStringContainsString("The automatic update to GaiaCP {$run['version']} failed", $emails);
+    }
+
+    public function test_when_php_stops_during_the_backup_the_site_comes_back_up(): void
+    {
+        $run = $this->updateThatRunsOutOfMemory('backup');
+
+        $this->assertUpdateGaveUp($run, 'backup');
+        $this->assertDirectoryDoesNotExist($run['storage'].'/app/private/updates/'.$run['version']);
+        $this->assertFileExists("{$this->root}/app/Old.php");
+    }
+
+    public function test_when_php_stops_during_the_database_changes_the_old_code_and_database_come_back(): void
+    {
+        $run = $this->updateThatRunsOutOfMemory('migrate');
+
+        $this->assertUpdateGaveUp($run, 'migrate');
+        $this->assertFileExists("{$this->root}/app/Old.php");
+        $this->assertFileDoesNotExist("{$this->root}/app/New.php");
+        $this->assertFalse($run['db']->query("SELECT name FROM sqlite_master WHERE name = 'half_made'")->fetchColumn());
     }
 
     /** The next version of this one at that level: 1.0.0 → 1.0.1 / 1.1.0 / 2.0.0. */

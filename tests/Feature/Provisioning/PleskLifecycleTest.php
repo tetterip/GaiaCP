@@ -143,8 +143,9 @@ class PleskLifecycleTest extends TestCase
     public function test_create_retry_finds_its_own_subscription(): void
     {
         $service = $this->pending(['username' => 'bakery']);
-        $this->pleskCustomers[50] = ['login' => 'bakery', 'external_id' => "gaiacp-client-{$service->client_id}"];
-        $this->pleskWebspaces['bakery.gr'] = ['owner' => 50, 'status' => 0, 'plan' => 'Starter', 'ftp_login' => 'bakery', 'ip' => '203.0.113.5'];
+        $this->lifecycle->create($service);
+        $service->update(['status' => ServiceStatus::Pending]); // as when the panel's answer never came
+        $this->pleskCalls = [];
 
         $this->lifecycle->create($service);
 

@@ -104,6 +104,8 @@ final class ActivityText
         ],
         'service.completed' => [':service paid once: completed'],
         'account.created' => ['Account :username created on :server', 'Reseller account :username created on :server'],
+        'account.linked' => ['Account :username was already on :server and is linked to this service'],
+        'domain.linked' => [':domain was already at :registrar and is linked to this service'],
         'domain.renewed' => [':domain renewed for :count year at :registrar|:domain renewed for :count years at :registrar'],
         'domain.synced' => [':domain expires on :date'],
         'email.sent' => [':template sent to :email'],

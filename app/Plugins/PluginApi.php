@@ -83,6 +83,7 @@ use App\Providers\AppServiceProvider;
 use App\Provisioning\AccountState;
 use App\Provisioning\AccountUsage;
 use App\Provisioning\ChecksAvailability;
+use App\Provisioning\ChecksUsernames;
 use App\Provisioning\ControlsPower;
 use App\Provisioning\DescribesMachine;
 use App\Provisioning\DescribesPackages;
@@ -179,6 +180,7 @@ final class PluginApi
         InstallsCertificates::class,
         IssuesFreeCertificates::class,
         LimitsUsernameLength::class,
+        ChecksUsernames::class,
 
         // Domain registrars
         RegistrarModule::class,

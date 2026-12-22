@@ -9,6 +9,7 @@ use App\Models\ActivityLog;
 use App\Models\Service;
 use App\Provisioning\AccountState;
 use App\Provisioning\AccountUsage;
+use App\Provisioning\ChecksUsernames;
 use App\Provisioning\ControlsPower;
 use App\Provisioning\DescribesMachine;
 use App\Provisioning\HostingProvisioner;
@@ -63,8 +64,13 @@ class ServiceLifecycle
      * welcome email. An active or suspended one is created again, for when it was moved to another
      * server: the old server is not touched, a suspended one is suspended on the new server too,
      * and the welcome email goes out only when asked.
+     *
+     * An account that is already there is taken for a pending service's own only when GaiaCP asked for it before (a try
+     * whose answer never came); any other one, even with this username and domain, belongs to someone until an admin
+     * says it is this client's ($linkExisting). It is then linked as it is, its password unknown here, so without a
+     * welcome email.
      */
-    public function create(Service $service, bool $sendWelcome = true): void
+    public function create(Service $service, bool $sendWelcome = true, bool $linkExisting = false): void
     {
         if (! $this->onPanel($service)) {
             throw new ProvisioningException('Only hosting services with a server can be created on a panel.');
@@ -77,30 +83,47 @@ class ServiceLifecycle
         $wasPending = $service->status === ServiceStatus::Pending;
 
         $service->username = $service->username ?: $this->usernames->forService($service);
-        $service->password = $service->password ?: Str::password(16, symbols: false);
         $service->save();
+        $account = "account:{$service->server_id}:".mb_strtolower("{$service->username}:{$service->domain}");
 
-        $this->panel($service, 'account.created', function (HostingProvisioner $panel) use ($service) {
+        $linked = $this->panel($service, 'account.created', function (HostingProvisioner $panel) use ($service, $account, $wasPending, $linkExisting): bool {
             if ($service->reseller && ! $panel instanceof ProvisionsResellers) {
                 throw new ProvisioningException("The panel of {$service->server->name} can't make reseller accounts.");
             }
 
             if ($panel->accountState($service) === AccountState::Missing) {
+                if ($wasPending && ! $service->askedFor($account) && $panel instanceof ChecksUsernames && $panel->usernameTaken($service->username)) {
+                    throw new ProvisioningException("{$service->server->name} already has a user {$service->username}, which GaiaCP did not create for this service. Change the username.");
+                }
+
+                $service->password = $service->password ?: Str::password(16, symbols: false);
+                $service->rememberAsking($account);
                 $panel->createAccount($service, $service->password);
 
                 if ($service->status === ServiceStatus::Suspended) {
                     $panel->suspendAccount($service, (string) $service->suspension_reason);
                 }
 
-                return;
+                return false;
             }
 
-            // A retry after a timeout finds our own account already there; anything else
-            // belongs to someone else (same cPanel username, or the domain under another Plesk customer).
+            // The same cPanel username, or the domain under another Plesk customer
             $domain = $panel->accountDomain($service);
 
             if (strcasecmp((string) $domain, (string) $service->domain) !== 0) {
                 throw new ProvisioningException("{$service->server->name} already has a different account for this service ({$domain}). Change the username or check the server.");
+            }
+
+            if ($wasPending && ! $service->askedFor($account)) {
+                if (! $linkExisting) {
+                    $service->rememberFinding($account);
+
+                    throw new ProvisioningException("{$service->server->name} already has the account {$service->username} for {$domain}, which GaiaCP did not create for this service. If it belongs to this client, open the service, choose Account → Create on server and turn on \"Use the account that is already there\".");
+                }
+
+                $service->rememberAsking($account); // its own from now on
+
+                return true;
             }
 
             // The first try may have made the reseller and then failed on its privilege list: give it again, so the
@@ -108,10 +131,18 @@ class ServiceLifecycle
             if ($service->reseller && filled($service->reseller_acl) && filled($service->package)) {
                 $panel->changePackage($service, $service->package);
             }
+
+            return false;
         });
 
         if ($wasPending) {
             $service->update(['status' => ServiceStatus::Active]);
+        }
+
+        if ($linked) {
+            ActivityLog::record('account.linked', "Account {$service->username} was already on {$service->server->name} and is linked to this service", $service);
+
+            return;
         }
 
         ActivityLog::record('account.created', ($service->reseller ? 'Reseller account' : 'Account')." {$service->username} created on {$service->server->name}", $service);

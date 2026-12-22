@@ -45,4 +45,17 @@ class UsernameGeneratorTest extends TestCase
         $this->assertSame('averyveryverylo1', (new UsernameGenerator)->forService($long));
         $this->assertSame('example', (new UsernameGenerator)->forService($example));
     }
+
+    public function test_never_a_name_the_server_or_its_panel_keeps_for_itself(): void
+    {
+        $server = Server::factory()->create();
+        $directAdmin = Server::factory()->create(['type' => 'directadmin']); // 10 characters
+        $for = fn (Server $on, string $domain) => (new UsernameGenerator)->forService(Service::factory()->for($on)->make(['domain' => $domain]));
+
+        $this->assertSame('admin1', $for($server, 'admin.gr'));
+        $this->assertSame('root1', $for($server, 'www.root.gr'));
+        $this->assertSame('mysql1', $for($server, 'my-sql.com'));
+        $this->assertSame('administration', $for($server, 'administration.gr'));
+        $this->assertSame('phpmyadmi1', $for($directAdmin, 'phpmyadmin-tools.gr'));
+    }
 }

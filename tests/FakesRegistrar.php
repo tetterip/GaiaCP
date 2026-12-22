@@ -28,6 +28,12 @@ trait FakesRegistrar
     /** A registration keeps the registrar's own placeholder nameservers, as easy.gr did on a new .gr. */
     public bool $registrarIgnoresNameservers = false;
 
+    /** @var list<string> actions the registrar can't be reached for */
+    public array $registrarUnreachable = [];
+
+    /** A registration goes through, but its answer never arrives. */
+    public bool $registrarAnswerLost = false;
+
     /** @var list<array<string, mixed>> {tld, min_period, min_buy, min_ren, transfer, redemption} */
     public array $registrarTldPrices = [];
 

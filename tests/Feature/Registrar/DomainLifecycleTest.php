@@ -4,6 +4,7 @@ namespace Tests\Feature\Registrar;
 
 use App\Actions\DomainLifecycle;
 use App\Actions\RecordPayment;
+use App\Actions\SetUpService;
 use App\Console\Commands\SyncDomains;
 use App\Enums\DomainRegistrationType;
 use App\Enums\ServiceStatus;
@@ -90,12 +91,85 @@ class DomainLifecycleTest extends TestCase
     public function test_a_retry_after_a_timeout_does_not_register_twice(): void
     {
         $service = $this->pendingDomain();
-        $this->registrarDomains['acme.gr'] = ['expires' => '2027-10-09'];
+        $this->registrarAnswerLost = true;
+        $this->refused($service);
+        $this->registrarCalls = [];
 
-        app(DomainLifecycle::class)->activate($service);
+        app(DomainLifecycle::class)->activate($service->fresh());
 
         $this->assertNotContains(TestRegistrar::REGISTER, $this->registrarActions());
         $this->assertSame(ServiceStatus::Active, $service->refresh()->status);
+    }
+
+    /** Tries to set the domain up, which must fail; returns why. */
+    private function refused(Service $service, bool $linkExisting = false): string
+    {
+        try {
+            app(DomainLifecycle::class)->activate($service->fresh(), $linkExisting);
+        } catch (ProvisioningException $e) {
+            $this->assertSame(ServiceStatus::Pending, $service->fresh()->status);
+
+            return $e->getMessage();
+        }
+
+        $this->fail('expected an exception');
+    }
+
+    public function test_a_domain_the_account_already_held_is_not_taken_for_the_services_own(): void
+    {
+        $this->registrarDomains['acme.gr'] = ['expires' => '2027-10-09'];
+
+        foreach ([DomainRegistrationType::Register, DomainRegistrationType::Transfer] as $type) {
+            $this->registrarCalls = [];
+            $service = $this->pendingDomain($type, ['epp_code' => 'Wrong-1']);
+
+            // Nor by the next try, which the Module queue makes by itself
+            foreach (range(1, 2) as $try) {
+                $this->assertStringContainsString('Test registrar already holds acme.gr, and not because of this service', $this->refused($service));
+            }
+
+            $this->assertSame([TestRegistrar::SYNC, TestRegistrar::SYNC], $this->registrarActions());
+            $this->assertTrue($service->fresh()->foundThere());
+            $service->forceDelete();
+        }
+    }
+
+    public function test_an_admin_links_the_domain_the_account_already_holds(): void
+    {
+        $this->registrarDomains['acme.gr'] = ['expires' => '2027-10-09', 'ns' => ['ns1.host.gr', 'ns2.host.gr']];
+        $service = $this->pendingDomain(DomainRegistrationType::Transfer);
+
+        app(SetUpService::class)->handle($service, linkExisting: true);
+
+        $this->assertNotContains(TestRegistrar::TRANSFER, $this->registrarActions());
+        $this->assertSame(ServiceStatus::Active, $service->refresh()->status);
+        $this->assertSame($this->testRegistrar->id, $service->domainDetails->registrar_id);
+        $this->assertSame('acme.gr was already at Test registrar and is linked to this service', ActivityLog::where('event', 'domain.linked')->sole()->description);
+        $this->assertFalse(ActivityLog::where('event', 'domain.transfer_requested')->exists());
+    }
+
+    public function test_a_domain_that_comes_after_the_registrar_refused_us_is_not_our_own_either(): void
+    {
+        $service = $this->pendingDomain(DomainRegistrationType::Transfer, ['epp_code' => 'Wrong-1']);
+        $this->registrarFailures[TestRegistrar::TRANSFER] = ['2202' => 'Invalid authorization information'];
+        $this->assertStringContainsString('Invalid authorization', $this->refused($service));
+
+        $this->registrarDomains['acme.gr'] = ['expires' => '2027-10-09']; // moved in by its owner meanwhile
+
+        $this->assertStringContainsString('not because of this service', $this->refused($service));
+    }
+
+    public function test_nothing_is_asked_of_a_registrar_that_cannot_say_whether_it_holds_the_domain(): void
+    {
+        $this->registrarDomains['acme.gr'] = ['expires' => '2027-10-09'];
+        $service = $this->pendingDomain(DomainRegistrationType::Transfer, ['epp_code' => 'Wrong-1']);
+        $this->registrarUnreachable = [TestRegistrar::SYNC];
+
+        $this->assertStringContainsString('Cannot reach Test registrar', $this->refused($service));
+        $this->assertSame([TestRegistrar::SYNC], $this->registrarActions());
+
+        $this->registrarUnreachable = [];
+        $this->assertStringContainsString('not because of this service', $this->refused($service));
     }
 
     public function test_a_registration_without_an_expiry_date_yet_still_activates(): void
@@ -117,9 +191,11 @@ class DomainLifecycleTest extends TestCase
     public function test_a_retry_of_a_domain_held_without_an_expiry_date_does_not_register_again(): void
     {
         $service = $this->pendingDomain();
-        $this->registrarDomains['acme.gr'] = ['expires' => '0000-00-00 00:00:00', 'ns' => ['nodns1.easy.gr', 'nodns2.easy.gr']];
+        $this->registrarNoExpiryYet = $this->registrarIgnoresNameservers = $this->registrarAnswerLost = true;
+        $this->refused($service);
+        $this->registrarCalls = [];
 
-        app(DomainLifecycle::class)->activate($service);
+        app(DomainLifecycle::class)->activate($service->fresh());
 
         $this->assertNotContains(TestRegistrar::REGISTER, $this->registrarActions());
         $this->assertSame(ServiceStatus::Active, $service->refresh()->status);

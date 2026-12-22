@@ -4,16 +4,21 @@ namespace App\Backups;
 
 use Illuminate\Database\Connection;
 use Illuminate\Support\Facades\DB;
+use Pdo\Mysql;
 use RuntimeException;
 
 /**
  * Writes the whole database as SQL (structure + data), in PHP so it needs no mysqldump on the server.
  * MySQL/MariaDB in production, SQLite in development and tests; the dump restores on the same engine.
  * Tables named in $withoutData keep their structure but none of their rows (logs, sessions, cache).
+ * Each row is written as it is read, so the size of a table does not count against PHP's memory limit.
  */
 class DatabaseDumper
 {
     private const ROWS_PER_INSERT = 100;
+
+    /** An INSERT ends sooner than ROWS_PER_INSERT once it is this long: the restore sends each one whole. */
+    private const BYTES_PER_INSERT = 1048576;
 
     /** @var list<string> */
     private array $withoutData = [];
@@ -31,6 +36,8 @@ class DatabaseDumper
         if ($out === false) {
             throw new RuntimeException("Cannot write {$path}.");
         }
+
+        @chmod($path, 0600);
 
         try {
             $tables = match ($db->getDriverName()) {
@@ -100,31 +107,57 @@ class DatabaseDumper
         }
 
         $pdo = $db->getPdo();
-        $batch = [];
-        $columns = null;
+        $insert = null;
+        $rows = $bytes = 0; // in the INSERT being written
 
-        foreach ($db->table($table)->cursor() as $row) {
-            $row = (array) $row;
-            $columns ??= implode(', ', array_map($quote, array_keys($row)));
-            $batch[] = '('.implode(', ', array_map(fn ($value) => match (true) {
+        foreach ($this->stream($db, $table) as $row) {
+            $insert ??= 'INSERT INTO '.$quote($table).' ('.implode(', ', array_map($quote, array_keys($row))).") VALUES\n";
+            $values = '('.implode(', ', array_map(fn ($value) => match (true) {
                 $value === null => 'NULL',
                 is_bool($value) => $value ? '1' : '0',
                 is_int($value), is_float($value) => (string) $value,
                 default => $pdo->quote((string) $value),
             }, $row)).')';
 
-            if (count($batch) === self::ROWS_PER_INSERT) {
-                $this->write($out, 'INSERT INTO '.$quote($table)." ({$columns}) VALUES\n".implode(",\n", $batch).";\n");
-                $batch = [];
+            $this->write($out, $rows === 0 ? $insert : ",\n");
+            $this->write($out, $values);
+            $rows++;
+            $bytes += strlen($values);
+
+            if ($rows === self::ROWS_PER_INSERT || $bytes >= self::BYTES_PER_INSERT) {
+                $this->write($out, ";\n");
+                $rows = $bytes = 0;
             }
         }
 
-        if ($batch !== []) {
-            $this->write($out, 'INSERT INTO '.$quote($table)." ({$columns}) VALUES\n".implode(",\n", $batch).";\n");
+        if ($insert !== null) {
+            $this->write($out, $rows > 0 ? ";\n\n" : "\n");
+        }
+    }
+
+    /**
+     * One row at a time. MySQL's driver otherwise copies the whole result into PHP's memory before the first row is
+     * read, whatever cursor() does with it after; no other query may run on the connection until the last row is read.
+     *
+     * @return iterable<array<string, mixed>>
+     */
+    private function stream(Connection $db, string $table): iterable
+    {
+        $mysql = in_array($db->getDriverName(), ['mysql', 'mariadb'], true);
+        $pdo = $db->getReadPdo();
+
+        if ($mysql) {
+            $pdo->setAttribute(Mysql::ATTR_USE_BUFFERED_QUERY, false);
         }
 
-        if ($columns !== null) {
-            $this->write($out, "\n");
+        try {
+            foreach ($db->table($table)->cursor() as $row) {
+                yield (array) $row;
+            }
+        } finally {
+            if ($mysql) {
+                $pdo->setAttribute(Mysql::ATTR_USE_BUFFERED_QUERY, true);
+            }
         }
     }
 

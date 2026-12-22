@@ -42,8 +42,10 @@ class ModuleQueue
     private const DONE = [
         'service.activated' => [ModuleQueueItem::SETUP],
         'account.created' => [ModuleQueueItem::SETUP],
+        'account.linked' => [ModuleQueueItem::SETUP],
         'domain.activated' => [ModuleQueueItem::SETUP],
         'domain.registered' => [ModuleQueueItem::SETUP],
+        'domain.linked' => [ModuleQueueItem::SETUP],
         'domain.transfer_requested' => [ModuleQueueItem::SETUP],
         'ssl.ordered' => [ModuleQueueItem::SETUP],
         'service.suspended' => [ModuleQueueItem::SUSPEND, ModuleQueueItem::UNSUSPEND],

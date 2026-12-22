@@ -4640,5 +4640,15 @@
     "GaiaCP installs its own updates if you let it, checks a new version before visitors see it, and brings security updates of its libraries.": "Το GaiaCP εγκαθιστά μόνο του τις ενημερώσεις του αν το επιτρέψετε, ελέγχει κάθε νέα έκδοση πριν τη δουν οι επισκέπτες και φέρνει ενημερώσεις ασφαλείας στις βιβλιοθήκες του.",
     "Automatic updates": "Αυτόματες ενημερώσεις",
     "Safer updates": "Ασφαλέστερες ενημερώσεις",
-    "Security updates": "Ενημερώσεις ασφαλείας"
+    "Security updates": "Ενημερώσεις ασφαλείας",
+    "Use the account that is already there": "Χρήση του λογαριασμού που υπάρχει ήδη",
+    "Only if it belongs to :client. It is linked to this service as it is: its password does not change and no welcome email is sent.": "Μόνο αν ανήκει στον πελάτη :client. Συνδέεται με αυτή την υπηρεσία όπως είναι: ο κωδικός του δεν αλλάζει και δεν στέλνεται email καλωσορίσματος.",
+    "Use the domain that is already there": "Χρήση του domain που υπάρχει ήδη",
+    "Only if it belongs to :client. It is linked to this service as it is: nothing is registered, transferred or changed at the registrar.": "Μόνο αν ανήκει στον πελάτη :client. Συνδέεται με αυτή την υπηρεσία όπως είναι: τίποτα δεν καταχωρίζεται, δεν μεταφέρεται και δεν αλλάζει στον registrar.",
+    "Account :username was already on :server and is linked to this service": "Ο λογαριασμός :username υπήρχε ήδη στον :server και συνδέθηκε με αυτή την υπηρεσία",
+    ":domain was already at :registrar and is linked to this service": "Το :domain υπήρχε ήδη στον :registrar και συνδέθηκε με αυτή την υπηρεσία",
+    "Register domain": "Καταχώριση domain",
+    "Request transfer": "Αίτημα μεταφοράς",
+    "Mark active": "Σήμανση ως ενεργό",
+    "Link existing": "Σύνδεση υπάρχοντος"
 }

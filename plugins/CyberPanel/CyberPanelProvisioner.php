@@ -6,6 +6,7 @@ use App\Models\Server;
 use App\Models\Service;
 use App\Provisioning\AccountState;
 use App\Provisioning\AccountUsage;
+use App\Provisioning\ChecksUsernames;
 use App\Provisioning\HostingProvisioner;
 use App\Provisioning\ListsAccounts;
 use App\Provisioning\PanelAccount;
@@ -13,13 +14,14 @@ use App\Provisioning\ProvisioningException;
 use App\Provisioning\ReportsLoad;
 use App\Provisioning\ServerLoad;
 use App\Support\DomainName;
+use Illuminate\Http\Client\ConnectionException;
 
 /**
  * CyberPanel: one website per hosting service (the service's domain), owned by a CyberPanel user named after the
  * service's username, created with it by the server's `admin` login on one of its packages. The owner's password is
  * the CyberPanel login; FTP, databases and mail keep their own. Suspending suspends the website.
  */
-class CyberPanelProvisioner implements HostingProvisioner, ListsAccounts, ReportsLoad
+class CyberPanelProvisioner implements ChecksUsernames, HostingProvisioner, ListsAccounts, ReportsLoad
 {
     /** fetchWebsites answers ten websites a page. */
     private const PAGE_SIZE = 10;
@@ -90,13 +92,32 @@ class CyberPanelProvisioner implements HostingProvisioner, ListsAccounts, Report
         return $service->domain && $domain === DomainName::toAscii($service->domain) ? $service->domain : ($domain ?: null);
     }
 
+    public function usernameTaken(string $username): bool
+    {
+        if (strcasecmp($username, (string) $this->server->username) === 0) {
+            return true;
+        }
+
+        try {
+            $this->cp->api('getUserInfo', ['username' => $username], 'status');
+        } catch (ProvisioningException $e) {
+            if ($e->getPrevious() instanceof ConnectionException) {
+                throw $e;
+            }
+
+            return false; // "User does not exists."
+        }
+
+        return true;
+    }
+
     public function createAccount(Service $service, string $password): void
     {
         if (! $service->domain || ! $service->package || ! $service->username) {
             throw new ProvisioningException('A CyberPanel website needs a domain, a package and a username.');
         }
 
-        // CyberPanel finishes the website in the background; an existing owner user is reused as it is.
+        // CyberPanel finishes the website in the background; an existing owner user is reused as it is (usernameTaken()).
         $this->cp->api('createWebsite', [
             'domainName' => DomainName::toAscii($service->domain),
             'ownerEmail' => $service->client->email,
@@ -143,9 +164,13 @@ class CyberPanelProvisioner implements HostingProvisioner, ListsAccounts, Report
         $this->cp->api('changePackageAPI', ['websiteName' => $this->websiteName($service), 'packageName' => $package], 'changePackage', timeout: 120);
     }
 
-    /** The owner's CyberPanel login. */
+    /** The owner's CyberPanel login; never the admin's, whose websites can be services here too. */
     public function changePassword(Service $service, string $password): void
     {
+        if (strcasecmp($this->username($service), (string) $this->server->username) === 0) {
+            throw new ProvisioningException("{$service->username} is the login GaiaCP itself uses on {$this->server->name}: change its password in CyberPanel, then on the server in GaiaCP.");
+        }
+
         $this->cp->api('changeUserPassAPI', ['websiteOwner' => $this->username($service), 'ownerPassword' => $password], 'changeStatus', secrets: [$password]);
     }
 

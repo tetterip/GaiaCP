@@ -100,8 +100,10 @@ class VirtualminLifecycleTest extends TestCase
 
     public function test_create_retry_finds_its_own_server_and_refuses_another_domain(): void
     {
-        $this->virtualminDomains['bakery.gr'] = ['user' => 'bakery', 'plan' => 'Starter', 'pass' => 'x'];
         $service = $this->pending(['username' => 'bakery']);
+        $this->lifecycle->create($service);
+        $service->update(['status' => ServiceStatus::Pending]); // as when the panel's answer never came
+        $this->virtualminCalls = [];
 
         $this->lifecycle->create($service);
 

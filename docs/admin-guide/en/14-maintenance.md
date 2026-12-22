@@ -52,7 +52,8 @@ release and checks it (that it arrived whole and that it is signed by GaiaCP's r
 changed release is never installed), switches to maintenance mode, backs up the database, swaps in the new code (your `.env`,
 `storage/`, your own plugins and anything you added to `public/` stay), runs the database changes and comes back. If a
 step fails after the swap, the old code is put back, and the database is restored from the backup it just took, so a
-half-done database change never stays behind. Only if that restore fails too does the site stay in maintenance mode:
+half-done database change never stays behind. The same happens when PHP itself stops in the middle (out of memory, for
+example), so the site doesn't stay in maintenance mode. Only if that restore fails too does the site stay in maintenance mode:
 the activity log then names the backup to restore with `php artisan gaiacp:restore` (see Restoring a backup). From SSH:
 `php artisan gaiacp:update` (`--check` only looks). Read each release's notes before you update: they say
 what changes and whether there is anything to do first.

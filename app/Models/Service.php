@@ -38,7 +38,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
     'status', 'suspension_reason', 'notes', 'auto_setup', 'override_suspend_until', 'auto_terminate', 'auto_terminate_reason',
     'auto_renew', 'client_visible',
 ])]
-#[Hidden(['password'])]
+#[Hidden(['password', 'setup_request'])]
 class Service extends Model
 {
     /** @use HasFactory<ServiceFactory> */
@@ -120,6 +120,7 @@ class Service extends Model
             'client_visible' => 'boolean',
             'reseller' => 'boolean',
             'options' => 'array',
+            'setup_request' => 'array',
         ];
     }
 
@@ -289,6 +290,38 @@ class Service extends Model
     public function registrationYears(): int
     {
         return max(1, intdiv($this->billing_cycle->months(), 12));
+    }
+
+    /**
+     * Whether GaiaCP itself asked the server or registrar for exactly this account or domain while setting the service
+     * up. Kept from just before the call, so that a try whose answer never came knows its own work when it runs again,
+     * and anything else it finds there as someone else's.
+     */
+    public function askedFor(string $what): bool
+    {
+        return ($this->setup_request['for'] ?? null) === $what && ! $this->foundThere();
+    }
+
+    public function rememberAsking(string $what): void
+    {
+        $this->forceFill(['setup_request' => ['for' => $what, 'found' => false]])->save();
+    }
+
+    /** It was there before GaiaCP asked for it: only an admin can say that it is this client's (foundThere()). */
+    public function rememberFinding(string $what): void
+    {
+        $this->forceFill(['setup_request' => ['for' => $what, 'found' => true]])->save();
+    }
+
+    public function forgetAsking(): void
+    {
+        $this->forceFill(['setup_request' => null])->save();
+    }
+
+    /** The last set up stopped at an account or domain that was already there: the admin is offered to link it. */
+    public function foundThere(): bool
+    {
+        return (bool) ($this->setup_request['found'] ?? false);
     }
 
     /** Day of month renewals are anchored to, so month-end dates don't drift. */
