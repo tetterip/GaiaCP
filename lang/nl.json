@@ -4650,5 +4650,8 @@
     "Register domain": "Domein registreren",
     "Request transfer": "Transfer aanvragen",
     "Mark active": "Als actief markeren",
-    "Link existing": "Bestaande koppelen"
+    "Link existing": "Bestaande koppelen",
+    "A security and reliability release: safer file uploads, safer orders, and updates that need far less memory.": "Een versie voor veiligheid en betrouwbaarheid: veiligere bestandsuploads, veiligere bestellingen en updates die veel minder geheugen nodig hebben.",
+    "Safer uploads": "Veiligere uploads",
+    "Safer orders": "Veiligere bestellingen"
 }

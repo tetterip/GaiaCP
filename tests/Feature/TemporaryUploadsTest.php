@@ -63,6 +63,8 @@ class TemporaryUploadsTest extends TestCase
             ->mountAction('upload')
             ->call('_startUpload', 'mountedActions.0.data.zip', self::FILE, false)
             ->assertDispatched('upload:generatedSignedUrl')
+            ->call('_startUpload', 'mountedActions.0.data.zip.0198f6a2-file-key', self::FILE, false) // as the browser names it
+            ->assertOk()
             ->call('_startUpload', 'mountedActions.0.data.password', self::FILE, false)
             ->assertForbidden();
     }

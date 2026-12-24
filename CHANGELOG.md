@@ -5,6 +5,8 @@ Every release of GaiaCP, newest first. The version number is in the `VERSION` fi
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-24
+
 - **Updates and backups on little memory:** a backup reads the database row by row, so its size no longer decides how
   much memory PHP needs. If PHP stops in the middle of an update, the previous version and the database are put back,
   the site comes out of maintenance mode and the super admins get the email of a failed automatic update. The update to

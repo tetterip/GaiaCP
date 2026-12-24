@@ -163,7 +163,7 @@ Settings → **Logs**:
 
 **Logging** sets how many days the module log (30) and sent emails (90) are kept, and also the activity log (kept for
 ever unless you set days, at least 30) and the bell notifications (90, read or not). Older rows are deleted every
-night.
+night, and so are files left from uploads whose form was never saved.
 
 Super admins also find **Clean up** at the bottom of Logging, to make the database or the disk smaller now:
 

@@ -4650,5 +4650,8 @@
     "Register domain": "Alan adını kaydet",
     "Request transfer": "Transfer iste",
     "Mark active": "Etkin olarak işaretle",
-    "Link existing": "Var olanı bağla"
+    "Link existing": "Var olanı bağla",
+    "A security and reliability release: safer file uploads, safer orders, and updates that need far less memory.": "Bir güvenlik ve güvenilirlik sürümü: daha güvenli dosya yüklemeleri, daha güvenli siparişler ve çok daha az bellek isteyen güncellemeler.",
+    "Safer uploads": "Daha güvenli yüklemeler",
+    "Safer orders": "Daha güvenli siparişler"
 }
