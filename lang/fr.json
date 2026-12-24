@@ -4650,5 +4650,8 @@
     "Register domain": "Enregistrer le domaine",
     "Request transfer": "Demander le transfert",
     "Mark active": "Marquer actif",
-    "Link existing": "Lier l'existant"
+    "Link existing": "Lier l'existant",
+    "A security and reliability release: safer file uploads, safer orders, and updates that need far less memory.": "Une version de sécurité et de fiabilité : envois de fichiers plus sûrs, commandes plus sûres et mises à jour qui demandent bien moins de mémoire.",
+    "Safer uploads": "Envois de fichiers plus sûrs",
+    "Safer orders": "Commandes plus sûres"
 }

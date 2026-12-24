@@ -4650,5 +4650,8 @@
     "Register domain": "Καταχώριση domain",
     "Request transfer": "Αίτημα μεταφοράς",
     "Mark active": "Σήμανση ως ενεργό",
-    "Link existing": "Σύνδεση υπάρχοντος"
+    "Link existing": "Σύνδεση υπάρχοντος",
+    "A security and reliability release: safer file uploads, safer orders, and updates that need far less memory.": "Έκδοση ασφάλειας και αξιοπιστίας: ασφαλέστερα ανεβάσματα αρχείων, ασφαλέστερες παραγγελίες και ενημερώσεις που θέλουν πολύ λιγότερη μνήμη.",
+    "Safer uploads": "Ασφαλέστερα ανεβάσματα",
+    "Safer orders": "Ασφαλέστερες παραγγελίες"
 }

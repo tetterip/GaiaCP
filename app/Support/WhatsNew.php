@@ -73,6 +73,14 @@ class WhatsNew
     private static function versions(): array
     {
         return [
+            '1.1.1' => [
+                'summary' => __('A security and reliability release: safer file uploads, safer orders, and updates that need far less memory.'),
+                'features' => [
+                    self::feature(Heroicon::OutlinedLockClosed, __('Safer uploads')),
+                    self::feature(Heroicon::OutlinedShieldCheck, __('Safer orders')),
+                    self::feature(Heroicon::OutlinedArrowPathRoundedSquare, __('Safer updates')),
+                ],
+            ],
             '1.1.0' => [
                 'summary' => __('GaiaCP installs its own updates if you let it, checks a new version before visitors see it, and brings security updates of its libraries.'),
                 'features' => [
