@@ -93,6 +93,11 @@
         "sort-packages": true,
         "allow-plugins": {
             "php-http/discovery": true
+        },
+        "audit": {
+            "ignore": {
+                "GHSA-84qc-g7hh-cwgg": "openspout 4.x (needed by filament/actions, no 4.x fix): only its ODS/XLSX readers are affected and GaiaCP never reads spreadsheets (Filament uses openspout only to write exports)"
+            }
         }
     },
     "minimum-stability": "stable",

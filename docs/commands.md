@@ -30,8 +30,8 @@ hand. A `--dry-run` shows what the command would do and changes nothing.
 - `php artisan gaiacp:backup`: make a backup now and send it as Settings → Backups says (scheduled when enabled there)
 - `php artisan gaiacp:restore <zip> [--password= --force --database=]`: put a backup back (database replaced, files
   written, APP_KEY set from a zip with a password, then `migrate`); admin guide → Keeping GaiaCP healthy
-- `php artisan gaiacp:prune-logs`: delete module / email log rows older than Settings → Logging keeps them, and files of
-  closed tickets after Settings → Support's days (daily at 03:30; by hand: Settings → Logging → Clean up, `App\Support\LogCleanup`)
+- `php artisan gaiacp:prune-logs`: delete module / email log rows older than Settings → Logging keeps them, files of
+  closed tickets after Settings → Support's days and temporary uploads (`livewire-tmp`) older than a day (daily at 03:30; by hand: Settings → Logging → Clean up, `App\Support\LogCleanup`)
 - `php artisan gaiacp:heartbeat [--dry-run]`: ping Settings → Automation → Ping URL (every 5 minutes; the failure URL when
   a daily job or the last backup failed), so an outside monitor alerts when cron stops
 - `php artisan gaiacp:check-monitors`: read every linked server's status from its monitoring service (every 5 minutes)
