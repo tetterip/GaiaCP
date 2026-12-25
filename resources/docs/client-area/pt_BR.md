@@ -14,7 +14,7 @@ Em vez da senha, você pode tocar em **Enviar-me um link de acesso**: enviamos p
 As **chaves de acesso** fazem você entrar com sua digital, rosto ou bloqueio de tela em vez da senha. Adicione uma em cada celular ou computador no seu perfil com **Adicionar uma chave de acesso neste dispositivo** e depois toque em **Entrar com uma chave de acesso** na página de login. A página de login marca com "Último uso" a forma como você entrou pela última vez neste dispositivo. Se você entrou há mais de 10 minutos, ele pede sua senha primeiro, e enviamos um e-mail sempre que uma passkey é adicionada. Redefinir sua senha remove todas as suas passkeys.
 <!-- endif -->
 
-Seu perfil (o menu com o seu nome, no fim do menu ou no canto superior direito) altera seu endereço de e-mail, telefone, idioma e senha, e pode ativar a autenticação em dois fatores para mais segurança.
+Seu perfil (o menu com o seu nome, no fim do menu ou no canto superior direito) altera seu endereço de e-mail, telefone, idioma e senha, e pode ativar a autenticação em dois fatores para mais segurança. Um novo endereço de e-mail pede sua senha e passa a valer quando você abre o link que enviamos para ele; até lá você entra com o antigo.
 
 <!-- if:notifications -->
 O **sino** no topo da página mostra o que aconteceu desde a última vez que você olhou: um novo aviso de pagamento, um lembrete de pagamento ou aviso de atraso, um pagamento que recebemos, um serviço pronto, suspenso ou encerrado, um domínio prestes a renovar, um novo preço, nossa resposta ao seu ticket ou a uma solicitação. Um número nele mostra quantas você ainda não leu; clique em uma para abrir a página dela. Deslize uma para a esquerda ou para a direita para removê-la, com o dedo ou arrastando-a com o mouse. Para não recebê-las, desative **Notificações** no seu perfil. Continuamos enviando e-mails como antes.
@@ -204,7 +204,7 @@ Quando você faz o pedido, enviamos por e-mail o aviso de pagamento dele. Config
 
 ## Seus dados
 
-Seu nome, empresa, dados de IVA e endereço aparecem nos seus avisos de pagamento e como titular dos seus domínios. Você pode pedir para alterá-los pelo seu perfil; analisamos a alteração e a aprovamos. O e-mail e o telefone mudam na hora, assim como os dados extras que podemos pedir em Mais detalhes.
+Seu nome, empresa, dados de IVA e endereço aparecem nos seus avisos de pagamento e como titular dos seus domínios. Você pode pedir para alterá-los pelo seu perfil; analisamos a alteração e a aprovamos. O telefone muda na hora, assim como os dados extras que podemos pedir em Mais detalhes.
 
 Nossas novidades e ofertas terminam com um link para não recebê-las mais; os e-mails sobre seus serviços, avisos de pagamento e lembretes continuam chegando.
 

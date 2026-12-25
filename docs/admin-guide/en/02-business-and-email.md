@@ -40,7 +40,8 @@ and saves them as uploaded translations; **Stop** ends it, and pressing it again
 
 Settings → **Mail** sets how emails leave GaiaCP. Turn on **Send through an SMTP server** and fill in your mail
 server (host, port, encryption, username, password), or leave it off to use the mailer in `.env`. **Send test email**
-tries the values before you save them.
+tries the values before you save them. Changing the mail server asks for your own password, and the super admins get an
+email about it through the old server, since password resets go through it too.
 
 **Send client emails in the background** (on) lets a page that emails a client, such as Record payment or a ticket
 reply, go on without waiting for the mail server: the email follows within a minute, when cron runs. One the mail
@@ -60,7 +61,8 @@ Domains, Support and so on. Each one says when it is sent. Open one to:
 
 - switch it **on or off** (only a few are on in a new install: switch on the ones you want, such as Hosting Account
   Welcome Email and Order Confirmation);
-- change its **subject** and **text**, with the placeholders listed beside it;
+- change its **subject** and **text** (Markdown or HTML), with the placeholders listed beside it: what each one fills in
+  shows as typed, whatever characters it has;
 - write it **per language**: pick the language at the top. A language without its own text uses the built-in one;
 - **preview** it with sample values.
 

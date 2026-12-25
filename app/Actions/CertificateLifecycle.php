@@ -18,9 +18,11 @@ use App\Models\Certificate;
 use App\Models\Service;
 use App\Plugins\PluginManager;
 use App\Provisioning\ProvisioningException;
+use App\Support\MailTemplates;
 use App\Support\Region;
 use Closure;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\HtmlString;
 
 /**
  * SSL certificate services (type ssl): the only code that calls a certificate provider (App\Certificates\
@@ -353,8 +355,8 @@ class CertificateLifecycle
 
         $this->mailer->service(MailTemplate::SslValidation, $service, fn () => [
             'validation_method' => self::methodLabel($certificate->dcv_method),
-            'validation' => self::methodHelp($certificate->dcv_method)."\n\n".collect(self::instructions($certificate))
-                ->map(fn (array $line) => "{$line['label']}: `{$line['value']}`")->join("<br>\n"),
+            'validation' => new HtmlString(MailTemplates::plain(self::methodHelp($certificate->dcv_method))."\n\n".collect(self::instructions($certificate))
+                ->map(fn (array $line) => MailTemplates::plain($line['label']).': <code>'.MailTemplates::plain($line['value']).'</code>')->join("<br>\n")),
         ]);
     }
 

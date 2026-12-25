@@ -119,6 +119,7 @@ class ClientPrivacyTest extends TestCase
         $file = $ticket->messages()->first()->attachments()->sole()->path;
         EmailLog::create(['client_id' => $this->client->id, 'to' => 'nikos@example.com', 'subject' => 'Welcome', 'body' => 'Hello', 'status' => 'sent', 'to_client' => true]);
         ActivityLog::record('client.updated', 'Νίκος Παπαδόπουλος changed their email to nikos@example.com', client: $this->client, properties: ['email' => 'nikos@example.com']);
+        ActivityLog::record('client.email_changed', 'Νίκος Παπαδόπουλος changed their email address from before@example.org to nikos@example.com', client: $this->client, properties: ['from' => 'before@example.org']);
 
         app(AnonymizeClient::class)($this->client);
         $client = $this->client->fresh();
@@ -140,6 +141,9 @@ class ClientPrivacyTest extends TestCase
         $log = ActivityLog::query()->where('event', 'client.updated')->sole();
         $this->assertSame('[removed] changed their email to [removed]', $log->description);
         $this->assertStringNotContainsString('nikos@', json_encode($log->properties));
+        $log = ActivityLog::query()->where('event', 'client.email_changed')->sole();
+        $this->assertSame('[removed] changed their email address from [removed] to [removed]', $log->description);
+        $this->assertSame(['from' => '[removed]'], $log->properties);
         $this->assertDatabaseHas('activity_logs', ['event' => 'client.anonymized', 'client_id' => $client->id]);
     }
 

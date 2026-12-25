@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\AdminArea;
 use App\Enums\MailTemplate;
 use App\Filament\Clusters\Settings\Pages\MailSettings as SettingsPage;
 use App\Mail\ClientMail;
@@ -13,10 +14,15 @@ use App\Support\Settings;
 use Filament\Actions\Testing\TestAction;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Mail\Events\MessageSending;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
+use RuntimeException;
 use Symfony\Component\Mime\Email;
 use Tests\TestCase;
 
@@ -27,6 +33,7 @@ class MailSettingsTest extends TestCase
     private function form(array $mail = []): array
     {
         return [
+            'confirm_password' => 'password',
             'mail' => $mail + ['smtp' => true, 'host' => 'mail.acme.gr', 'port' => '465', 'encryption' => 'ssl', 'username' => 'billing@acme.gr', 'password' => 's3cret'],
         ];
     }
@@ -82,6 +89,105 @@ class MailSettingsTest extends TestCase
             ->assertHasNoFormErrors();
 
         $this->assertSame('array', config('mail.default'));
+    }
+
+    public function test_changing_the_mail_server_asks_for_your_password_and_the_layout_does_not(): void
+    {
+        $this->actingAs(User::factory()->create());
+        Settings::save(['mail.smtp' => true, 'mail.host' => 'mail.acme.gr', 'mail.port' => 587, 'mail.encryption' => 'tls', 'mail.username' => 'billing@acme.gr', 'mail.password' => 'old-secret']);
+
+        // Only the footer: nothing is asked, nobody is told
+        Mail::fake();
+        Livewire::test(SettingsPage::class)
+            ->assertFormFieldHidden('confirm_password')
+            ->fillForm(['mail.footer' => 'Thank you'])
+            ->call('save')->assertHasNoFormErrors();
+        $this->assertSame('Thank you', config('gaiacp.mail.footer'));
+        Mail::assertNothingSent();
+
+        foreach ([['host' => 'mail.other.gr'], ['port' => 2525], ['encryption' => 'none'], ['username' => 'someone@acme.gr'], ['password' => 'new-secret'], ['smtp' => false]] as $change) {
+            $fields = collect($change)->mapWithKeys(fn ($value, string $key) => ["mail.{$key}" => $value])->all();
+
+            Livewire::test(SettingsPage::class)->fillForm($fields)->call('save')->assertHasFormErrors(['confirm_password' => 'required']);
+            Livewire::test(SettingsPage::class)->fillForm($fields + ['confirm_password' => 'wrong'])->call('save')->assertHasFormErrors(['confirm_password']);
+        }
+
+        $this->assertEquals(['smtp' => true, 'host' => 'mail.acme.gr', 'port' => 587, 'encryption' => 'tls', 'username' => 'billing@acme.gr', 'password' => 'old-secret'],
+            Arr::only(config('gaiacp.mail'), ['smtp', 'host', 'port', 'encryption', 'username', 'password']));
+        Mail::assertNothingSent();
+    }
+
+    public function test_the_super_admins_hear_of_a_new_mail_server_through_the_old_one(): void
+    {
+        $owner = User::factory()->create(['email' => 'owner@acme.gr']);
+        $quiet = User::factory()->create(['email' => 'quiet@acme.gr', 'system_emails' => false]);
+        $admin = User::factory()->limitedTo([AdminArea::EmailSettings])->create(['email' => 'mail-admin@acme.gr']);
+        Settings::save(['mail.smtp' => true, 'mail.host' => 'mail.acme.gr', 'mail.port' => 587, 'mail.encryption' => 'tls']);
+        $sent = $this->catchEmails();
+
+        $this->actingAs($admin);
+        Livewire::test(SettingsPage::class)
+            ->fillForm(['mail.host' => 'mail.other.gr', 'confirm_password' => 'password'])
+            ->call('save')->assertHasNoFormErrors()
+            ->assertSet('data.confirm_password', null);
+
+        $this->assertSame([['mail.acme.gr', 'owner@acme.gr']], $sent->map(fn (array $mail) => [$mail['host'], $mail['to']])->all());
+        $this->assertStringContainsString('mail.other.gr', $sent[0]['html']);
+        $this->assertStringContainsString('mail-admin@acme.gr', $sent[0]['html']);
+        $this->assertSame('mail.other.gr', config('mail.mailers.smtp.host'));
+        $this->assertDatabaseHas('activity_logs', ['event' => 'mail.server_changed', 'description' => 'Mail server changed from mail.acme.gr to mail.other.gr by mail-admin@acme.gr']);
+    }
+
+    public function test_when_the_old_server_does_not_answer_they_hear_through_the_new_one(): void
+    {
+        $this->actingAs(User::factory()->create(['email' => 'owner@acme.gr']));
+        Settings::save(['mail.smtp' => true, 'mail.host' => 'mail.acme.gr', 'mail.port' => 587, 'mail.encryption' => 'tls']);
+        $sent = $this->catchEmails(down: 'mail.acme.gr');
+
+        Livewire::test(SettingsPage::class)
+            ->fillForm(['mail.host' => 'mail.other.gr', 'confirm_password' => 'password'])
+            ->call('save')->assertHasNoFormErrors();
+
+        $this->assertSame([['mail.other.gr', 'owner@acme.gr']], $sent->map(fn (array $mail) => [$mail['host'], $mail['to']])->all());
+        $this->assertDatabaseMissing('activity_logs', ['event' => 'email.failed']);
+    }
+
+    /** @return Collection<int, array{host: string, to: string, html: string}> what is sent from now on, filled as it goes; nothing leaves */
+    private function catchEmails(?string $down = null): Collection
+    {
+        $sent = collect();
+
+        Event::listen(MessageSending::class, function (MessageSending $event) use ($sent, $down) {
+            $host = (string) config('mail.mailers.smtp.host');
+            throw_if($host === $down, new RuntimeException('Connection refused'));
+            $sent->push(['host' => $host, 'to' => $event->message->getTo()[0]->getAddress(), 'html' => (string) $event->message->getHtmlBody()]);
+
+            return false;
+        });
+
+        return $sent;
+    }
+
+    public function test_the_saved_password_is_only_tried_on_its_own_server(): void
+    {
+        Mail::fake();
+        $this->actingAs(User::factory()->create());
+        Settings::save(['mail.smtp' => true, 'mail.host' => 'mail.acme.gr', 'mail.port' => 587, 'mail.encryption' => 'tls', 'mail.username' => 'billing@acme.gr', 'mail.password' => 'old-secret']);
+        $test = TestAction::make('sendTestEmail')->schemaComponent('mailActions', 'form');
+
+        Livewire::test(SettingsPage::class)
+            ->fillForm(['mail.host' => 'mail.other.gr'])
+            ->callAction($test, data: ['to' => 'me@acme.gr'])
+            ->assertNotified(__('The test email was not sent'));
+        Mail::assertNothingSent();
+        $this->assertNotSame('mail.other.gr', config('mail.mailers.smtp.host'));
+
+        // The same server with another port keeps it
+        Livewire::test(SettingsPage::class)
+            ->fillForm(['mail.port' => 465, 'mail.encryption' => 'ssl'])
+            ->callAction($test, data: ['to' => 'me@acme.gr'])
+            ->assertNotified('Test email sent to me@acme.gr');
+        $this->assertSame('old-secret', config('mail.mailers.smtp.password'));
     }
 
     public function test_smtp_on_needs_a_host(): void

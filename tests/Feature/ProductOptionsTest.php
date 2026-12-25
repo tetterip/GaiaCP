@@ -235,4 +235,25 @@ class ProductOptionsTest extends TestCase
 
         $this->assertSame('Frankfurt', Service::query()->sole()->options[0]['value']);
     }
+
+    public function test_a_quantity_without_a_maximum_never_lowers_the_price(): void
+    {
+        // 40.96 a month × 2^52 is past PHP's integers: once a float, cast back it was 0 (or below 0 for 2^51)
+        $this->group->update(['options' => [...$this->group->options, ['name' => 'Disk', 'type' => 'quantity', 'min' => 1, 'choices' => [['prices' => ['monthly' => 4096]]]]]]);
+        $disk = $this->ids()['Disk'];
+
+        foreach ([2 ** 51, 2 ** 52, PHP_INT_MAX] as $quantity) {
+            $picks = collect(ProductOptions::select($this->product, [$disk => $quantity], BillingCycle::Monthly))->keyBy('name');
+            $this->assertSame(ProductOptions::MAX_QUANTITY, $picks['Disk']['quantity']);
+            $this->assertSame(4096 * ProductOptions::MAX_QUANTITY, $picks['Disk']['price_cents']);
+            $this->assertGreaterThan(0, ProductOptions::total($picks->values()->all()));
+        }
+
+        $this->clientPage(Client::factory()->create())
+            ->fillForm(['product' => (string) $this->product->id, 'billing_cycle' => 'monthly', "options.{$disk}" => (string) 2 ** 52])
+            ->checkout()
+            ->assertHasErrors();
+
+        $this->assertSame(0, Service::query()->count());
+    }
 }

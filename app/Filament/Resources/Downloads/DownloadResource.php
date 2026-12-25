@@ -88,6 +88,8 @@ class DownloadResource extends Resource
                 ->disk('local')
                 ->directory(Download::FOLDER)
                 ->visibility('private')
+                // only the record's own file or a new upload gets a link (Filament would sign any path in the state)
+                ->preventFilePathTampering()
                 ->storeFileNamesIn('file_name')
                 ->maxSize(self::maxKb())
                 ->downloadable(false)

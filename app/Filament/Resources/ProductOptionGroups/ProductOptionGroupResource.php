@@ -14,6 +14,7 @@ use App\Filament\Resources\ProductOptionGroups\Pages\ListProductOptionGroups;
 use App\Models\ProductOptionGroup;
 use App\Support\Currencies;
 use App\Support\Money;
+use App\Support\ProductOptions;
 use BackedEnum;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -133,6 +134,7 @@ class ProductOptionGroupResource extends Resource implements SettingsCard
                         ->label('Maximum')
                         ->integer()
                         ->minValue(1)
+                        ->maxValue(ProductOptions::MAX_QUANTITY)
                         ->visible(fn (Get $get) => $type($get) === 'quantity'),
                     Toggle::make('hidden')
                         ->label('Hidden from clients')

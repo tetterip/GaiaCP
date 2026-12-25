@@ -17,6 +17,9 @@ class ProductOptions
 {
     public const TYPES = ['select', 'radio', 'yesno', 'quantity'];
 
+    /** The largest quantity of any option, also when its maximum is empty, so its price × quantity stays an integer. */
+    public const MAX_QUANTITY = 1_000_000;
+
     /**
      * The options of the product's groups, in order; for a client, without those hidden from clients.
      *
@@ -86,7 +89,7 @@ class ProductOptions
             $value = $values[$option['id']] ?? null;
             $quantity = match ($option['type']) {
                 'yesno' => filter_var($value, FILTER_VALIDATE_BOOLEAN) ? 1 : 0,
-                'quantity' => max((int) ($option['min'] ?? 0), min((int) $value, (int) ($option['max'] ?? PHP_INT_MAX))),
+                'quantity' => max((int) ($option['min'] ?? 0), min((int) $value, self::maxQuantity($option))),
                 default => 1,
             };
             $choice = in_array($option['type'], ['select', 'radio'], true)
@@ -125,6 +128,16 @@ class ProductOptions
         }
 
         return $picks;
+    }
+
+    /**
+     * A quantity option's maximum: its own, at most MAX_QUANTITY.
+     *
+     * @param  array<string, mixed>  $option
+     */
+    public static function maxQuantity(array $option): int
+    {
+        return filled($option['max'] ?? null) ? min((int) $option['max'], self::MAX_QUANTITY) : self::MAX_QUANTITY;
     }
 
     /**

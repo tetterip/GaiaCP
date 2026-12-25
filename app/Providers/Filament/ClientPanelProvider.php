@@ -44,6 +44,7 @@ use App\Filament\Client\Resources\Tickets\TicketResource;
 use App\Filament\Pages\Auth\ResetPassword;
 use App\Http\Controllers\Client\AnnouncementFeedController;
 use App\Http\Controllers\Client\DownloadController;
+use App\Http\Controllers\Client\EmailChangeController;
 use App\Http\Controllers\Client\LanguageController;
 use App\Http\Controllers\Client\PanelLoginController;
 use App\Http\Controllers\Client\StopViewingController;
@@ -266,6 +267,8 @@ class ClientPanelProvider extends PanelProvider
                 Route::get('ticket-files/{attachment}', TicketAttachmentController::class)
                     ->whereNumber('attachment')
                     ->name('ticket-file');
+                // The link sent to a new email address from the profile (App\Actions\ClientEmailChange)
+                Route::get('email-change', EmailChangeController::class)->name('email-change');
                 // "Back to admin" on the bar of an admin looking as the client
                 Route::get('back-to-admin', StopViewingController::class)->name('stop-viewing');
             })

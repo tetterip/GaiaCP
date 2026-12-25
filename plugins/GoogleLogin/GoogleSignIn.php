@@ -60,10 +60,6 @@ class GoogleSignIn
             throw new GoogleLoginException(__(':email can\'t log in to the client area. Please contact us.', ['email' => $email]));
         }
 
-        if (! $user->hasVerifiedEmail()) {
-            $user->markEmailAsVerified(); // Google confirmed it
-        }
-
         return $this->logIn($user, 'client');
     }
 

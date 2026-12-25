@@ -14,7 +14,7 @@ Zamiast hasła możesz nacisnąć **Wyślij mi link do logowania**: wyślemy Ci 
 **Klucze dostępu** logują Cię odciskiem palca, twarzą lub blokadą ekranu zamiast hasłem. Dodaj klucz na każdym telefonie lub komputerze w swoim profilu przyciskiem **Dodaj klucz dostępu na tym urządzeniu**, a potem naciśnij **Zaloguj się kluczem dostępu** na stronie logowania. Strona logowania oznacza sposób, w jaki ostatnio logowałeś się na tym urządzeniu, jako „Ostatnio użyty". Jeśli zalogowano się ponad 10 minut temu, najpierw pyta o hasło, a przy każdym dodaniu klucza dostępu wysyłamy e-mail. Zresetowanie hasła usuwa wszystkie Twoje klucze dostępu.
 <!-- endif -->
 
-W profilu (menu z Państwa imieniem, na dole menu lub w prawym górnym rogu) można zmienić adres e-mail, numer telefonu, język i hasło oraz włączyć uwierzytelnianie dwuskładnikowe dla większego bezpieczeństwa.
+W profilu (menu z Państwa imieniem, na dole menu lub w prawym górnym rogu) można zmienić adres e-mail, numer telefonu, język i hasło oraz włączyć uwierzytelnianie dwuskładnikowe dla większego bezpieczeństwa. Nowy adres e-mail wymaga podania hasła i zaczyna obowiązywać po otwarciu linku, który na niego wyślemy; do tego czasu logowanie odbywa się starym.
 
 <!-- if:notifications -->
 **Dzwonek** u góry strony informuje, co się wydarzyło od ostatniego sprawdzenia: nowe wezwanie do zapłaty, przypomnienie o płatności lub powiadomienie o zaległości, otrzymana przez nas płatność, usługa gotowa, zawieszona lub zakończona, domena przed odnowieniem, nowa cena, nasza odpowiedź na zgłoszenie lub prośbę. Liczba na nim pokazuje, ile jest nieprzeczytanych; kliknięcie powiadomienia otwiera jego stronę. Wystarczy przesunąć powiadomienie w lewo lub w prawo, palcem lub przeciągając je myszą, aby je usunąć. Aby je wyłączyć, prosimy wyłączyć **Powiadomienia** w profilu. E-maile nadal będą wysyłane jak dotychczas.
@@ -204,7 +204,7 @@ Po złożeniu zamówienia wysyłamy e-mailem jego wezwanie do zapłaty. Uruchami
 
 ## Dane
 
-Imię i nazwisko, firma, dane VAT i adres pojawiają się na Państwa wezwaniach do zapłaty i jako właściciel Państwa domen. O ich zmianę można poprosić w profilu; sprawdzamy zmianę i ją zatwierdzamy. E-mail i telefon zmieniają się od razu, podobnie jak dodatkowe dane, o które możemy prosić w sekcji Więcej szczegółów.
+Imię i nazwisko, firma, dane VAT i adres pojawiają się na Państwa wezwaniach do zapłaty i jako właściciel Państwa domen. O ich zmianę można poprosić w profilu; sprawdzamy zmianę i ją zatwierdzamy. Telefon zmienia się od razu, podobnie jak dodatkowe dane, o które możemy prosić w sekcji Więcej szczegółów.
 
 Nasze aktualności i oferty kończą się linkiem do ich wyłączenia; e-maile o usługach, wezwaniach do zapłaty i przypomnienia nadal przychodzą.
 

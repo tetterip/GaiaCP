@@ -10,7 +10,7 @@
 **{{ __('Priority') }}:** {{ $ticket->priority->getLabel() }}
 
 <x-mail::panel>
-{!! nl2br(e($body), false) !!}
+{!! nl2br(\App\Support\MailTemplates::plain($body), false) !!}
 </x-mail::panel>
 
 @if ($files)

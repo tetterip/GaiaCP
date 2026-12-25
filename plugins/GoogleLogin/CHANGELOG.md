@@ -2,6 +2,11 @@
 
 Every version of this plugin, newest first. The version is in `plugin.json`; it ships with GaiaCP.
 
+## [1.1.1] - 2026-12-25
+
+- A client who signed up but never confirmed their email address gets it confirmed by GaiaCP's sign-in, which also ends
+  the password given at sign up
+
 ## [1.1.0] - 2026-11-01
 
 - Admins can log in to /admin with Google too, when ticked in its settings (off by default): only an existing active

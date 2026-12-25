@@ -15,12 +15,14 @@ use App\Filament\Client\Resources\Tickets\TicketResource as ClientTicketResource
 use App\Filament\Pages\Dashboard;
 use App\Filament\Resources\Tickets\Pages\CreateTicket;
 use App\Filament\Resources\Tickets\Pages\ViewTicket;
+use App\Filament\Tickets\TicketFiles;
 use App\Mail\ClientMail;
 use App\Mail\TicketMail;
 use App\Models\ActivityLog;
 use App\Models\Client;
 use App\Models\Service;
 use App\Models\Ticket;
+use App\Models\TicketAttachment;
 use App\Models\TicketDepartment;
 use App\Models\User;
 use Filament\Facades\Filament;
@@ -204,11 +206,11 @@ class TicketsTest extends TestCase
                 'attachments' => ['tickets/../backups/gaiacp-2026-10-23-030000.zip', $theirs, 'backups/gaiacp-2026-10-23-030000.zip'],
             ])
             ->call('create')
-            ->assertHasNoFormErrors();
+            ->assertHasFormErrors(['attachments']);
 
-        $message = Ticket::query()->latest('id')->first()->messages()->sole();
-        $this->assertSame('Please look at the files.', $message->body);
-        $this->assertSame(0, $message->attachments()->count());
+        $this->assertSame(1, Ticket::query()->count(), 'only the other ticket');
+        $this->assertSame(1, TicketAttachment::query()->count());
+        $this->assertSame([], TicketFiles::from(['attachments' => ['tickets/../backups/gaiacp-2026-10-23-030000.zip', $theirs]]), 'and saving drops them too');
     }
 
     public function test_a_ticket_waiting_on_the_client_closes_by_itself(): void
@@ -371,5 +373,21 @@ class TicketsTest extends TestCase
 
         $this->assertNotSame(TicketPriority::Urgent, Ticket::query()->first()?->priority);
         $this->assertSame(0, Tickets::urgentLimit());
+    }
+
+    public function test_the_attach_files_field_gives_no_link_to_a_file_the_browser_names(): void
+    {
+        // Another client's file and a backup: a path sent by the browser must never get a download link
+        $other = 'tickets/'.str_repeat('a', 40).'.log';
+        Storage::disk('local')->put($other, 'another client');
+        Storage::disk('local')->put('backups/gaiacp-backup-2026-12-25-030000.zip', 'the whole database');
+
+        $this->asClient();
+        $urls = Livewire::test(ClientCreateTicket::class)
+            ->set('data.attachments', ['a' => 'backups/gaiacp-backup-2026-12-25-030000.zip', 'b' => $other])
+            ->call('callSchemaComponentMethod', 'form.attachments', 'getUploadedFiles')
+            ->effects['returns'][0];
+
+        $this->assertSame(['a' => null, 'b' => null], $urls);
     }
 }

@@ -140,6 +140,7 @@ abstract class SettingsFormPage extends Page implements SettingsCard
         $previous = Arr::only(SettingsStore::all(), array_keys($values));
         $looks = collect(self::RELOAD_KEYS)->intersect(static::keys())->mapWithKeys(fn (string $key) => [$key => config('gaiacp.'.$key)]);
 
+        $this->beforeSaving($values, $previous);
         SettingsStore::save($values);
 
         $this->afterSaving($values, $previous);
@@ -179,6 +180,12 @@ abstract class SettingsFormPage extends Page implements SettingsCard
     {
         return $values;
     }
+
+    /**
+     * @param  array<string, mixed>  $values  what is about to be stored (a secret left blank is not in it)
+     * @param  array<string, mixed>  $previous  the values they replace
+     */
+    protected function beforeSaving(array $values, array $previous): void {}
 
     /**
      * @param  array<string, mixed>  $values  what was stored

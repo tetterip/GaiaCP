@@ -25,6 +25,8 @@ class TicketFiles
             ->disk('local')
             ->directory('tickets')
             ->visibility('private')
+            // Filament otherwise makes a signed download link for any path the browser puts in the field's state
+            ->preventFilePathTampering()
             ->storeFileNamesIn('attachment_names')
             ->maxSize($maxKb)
             ->acceptedFileTypes(collect($types)->flatMap(fn (string $ext) => MimeTypes::getDefault()->getMimeTypes($ext))->unique()->values()->all())

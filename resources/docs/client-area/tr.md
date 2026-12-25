@@ -14,7 +14,7 @@ Parola yerine **Bana giriş bağlantısı gönder**'e basabilirsiniz: size bir k
 **Geçiş anahtarları**, parolanız yerine parmak iziniz, yüzünüz veya ekran kilidinizle giriş yapmanızı sağlar. Her telefona veya bilgisayara profilinizden **Bu cihaza geçiş anahtarı ekle** ile bir tane ekleyin, ardından giriş sayfasında **Geçiş anahtarıyla giriş yap**'a basın. Giriş sayfası, bu cihazda en son hangi yolla giriş yaptığınızı "Son kullanım" ile işaretler. 10 dakikadan uzun süre önce oturum açtıysanız önce parolanızı sorar ve her geçiş anahtarı eklendiğinde size e-posta göndeririz. Parolanızı sıfırlamak tüm geçiş anahtarlarınızı kaldırır.
 <!-- endif -->
 
-Profiliniz (menünün altında veya sağ üstte adınızın bulunduğu menü) e-posta adresinizi, telefon numaranızı, dilinizi ve parolanızı değiştirir ve ek güvenlik için iki adımlı doğrulamayı açabilir.
+Profiliniz (menünün altında veya sağ üstte adınızın bulunduğu menü) e-posta adresinizi, telefon numaranızı, dilinizi ve parolanızı değiştirir ve ek güvenlik için iki adımlı doğrulamayı açabilir. Yeni bir e-posta adresi parolanızı ister ve ona gönderdiğimiz bağlantıyı açtığınızda geçerli olur; o zamana kadar eskisiyle giriş yaparsınız.
 
 <!-- if:notifications -->
 Sayfanın üstündeki **zil**, son baktığınızdan beri neler olduğunu söyler: yeni bir ödeme bildirimi, bir ödeme hatırlatması veya gecikme bildirimi, aldığımız bir ödeme, hazır olan, askıya alınan veya sona eren bir hizmet, yenilenmek üzere olan bir alan adı, yeni bir fiyat, destek talebinize veya bir isteğinize verdiğimiz yanıt. Üzerindeki sayı kaç tanesini okumadığınızı gösterir; sayfasını açmak için birine basın. Kaldırmak için birini parmağınızla ya da fareyle sürükleyerek sola veya sağa kaydırın. Durdurmak için profilinizde **Bildirimler**'i kapatın. Size yine eskisi gibi e-posta göndeririz.
@@ -204,7 +204,7 @@ Siparişi verdiğinizde size ödeme bildirimini e-postayla göndeririz. Sipariş
 
 ## Bilgileriniz
 
-Adınız, şirketiniz, vergi bilgileriniz ve adresiniz ödeme bildirimlerinizde ve alan adlarınızın sahibi olarak görünür. Bunların değiştirilmesini profilinizden isteyebilirsiniz; değişikliği inceleyip onaylarız. E-posta ve telefon hemen değişir; Daha fazla bilgi altında isteyebileceğimiz ek bilgiler de öyle.
+Adınız, şirketiniz, vergi bilgileriniz ve adresiniz ödeme bildirimlerinizde ve alan adlarınızın sahibi olarak görünür. Bunların değiştirilmesini profilinizden isteyebilirsiniz; değişikliği inceleyip onaylarız. Telefon hemen değişir; Daha fazla bilgi altında isteyebileceğimiz ek bilgiler de öyle.
 
 Haberlerimiz ve tekliflerimiz, onları durdurmak için bir bağlantıyla biter; hizmetleriniz, ödeme bildirimleri ve hatırlatmalarla ilgili e-postalar gelmeye devam eder.
 

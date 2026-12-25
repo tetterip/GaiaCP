@@ -5,6 +5,21 @@ Every release of GaiaCP, newest first. The version number is in the `VERSION` fi
 
 ## [Unreleased]
 
+- **Attached files:** the Attach files field of tickets and the file field of Downloads link only to their own files.
+- **Product options:** a quantity is at most 1,000,000, also when its Maximum is empty; the Order page and the cart say
+  so, and Settings → Product options takes no larger Maximum.
+- **Emails show names and texts as typed:** a client's name, a ticket's message and every other value an email fills in
+  is plain text, whatever characters it has. Markdown still works in the email templates, the header and the footer.
+- **A client's new email address** counts once they open the link sent to it; until then the old one stays. The old
+  address gets an email about the change, and an address another client or login already has is not accepted.
+- **Sign up:** when a client who never confirmed their email address logs in with Google or a sign-in link, that
+  confirms it and the password given at sign up stops working; "Forgot password?" sets a new one.
+- **Mail server:** changing it in Settings → Mail asks for your password, and the super admins get an email through the
+  old server. Send test email asks for the password of a server other than the saved one.
+- **Security update of a library:** kirschbaum-development/eloquent-power-joins 4.4.1, which Filament uses for table totals
+  (advisory of 24 December; GaiaCP does not use the parts it is about).
+- Google sign-in 1.1.1.
+
 ## [1.1.1] - 2026-12-24
 
 - **Updates and backups on little memory:** a backup reads the database row by row, so its size no longer decides how

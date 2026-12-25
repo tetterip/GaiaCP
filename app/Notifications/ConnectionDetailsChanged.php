@@ -10,8 +10,9 @@ use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
 /**
- * Tells a super admin that a server's or registrar's login was added or changed (App\Support\ConnectionChanges), in
- * the look of the admin's Forgot password? email. Holds no secret: only which one, who, from where and when.
+ * Tells a super admin that a server's or registrar's login was added or changed, or the mail server changed
+ * (App\Support\ConnectionChanges), in the look of the admin's Forgot password? email. Holds no secret: only which
+ * one, who, from where and when.
  */
 class ConnectionDetailsChanged extends Notification
 {
@@ -35,7 +36,12 @@ class ConnectionDetailsChanged extends Notification
         $when = now()->timezone(config('app.timezone'))->format(Region::dateFormat().' H:i');
         $values = ['name' => $this->name, 'admin' => $this->by->email, 'ip' => $this->ip, 'date' => $when];
 
+        if ($this->kind === 'mail') {
+            $values['name'] = $this->name !== '' ? $this->name : __('the mailer in .env');
+        }
+
         $subject = match ([$this->kind, $this->added]) {
+            ['mail', false] => __('GaiaCP now sends its emails through :name', $values),
             ['server', true] => __('Server :name was added', $values),
             ['server', false] => __('The login of server :name was changed', $values),
             ['registrar', true] => __('Registrar account :name was added', $values),
@@ -46,7 +52,9 @@ class ConnectionDetailsChanged extends Notification
             ->subject($subject)
             ->greeting(__('Hello :name,', ['name' => $notifiable->name]))
             ->line(__(':admin made this change on :date from :ip.', $values))
-            ->line(__('GaiaCP logs in to your servers and registrars with these details. If you don\'t know about this change, check the admin users and their two-factor authentication, change that admin\'s password, and check the server or registrar account itself.'))
+            ->line($this->kind === 'mail'
+                ? __('Every email now goes through :name, password resets too, so whoever runs it can read them. If you don\'t know about this change, put the old mail server back in Settings → Mail, check the admin users and their two-factor authentication, and change that admin\'s password.', $values)
+                : __('GaiaCP logs in to your servers and registrars with these details. If you don\'t know about this change, check the admin users and their two-factor authentication, change that admin\'s password, and check the server or registrar account itself.'))
             ->action(__('Open the activity log'), ActivityLogResource::getUrl(panel: 'admin'))
             ->salutation('GaiaCP');
 

@@ -47,8 +47,9 @@ The buttons at the top:
   may leave and what to look after, from their services, prices, payment history and ticket subjects. Nothing is saved.
 
 When a client changes their name, company, tax details or address in the client area, the change waits for you: the
-client page shows **Review requested changes** to approve or decline it, and the Clients menu shows a count. Email and
-phone changes are saved at once.
+client page shows **Review requested changes** to approve or decline it, and the Clients menu shows a count. A new
+phone number is saved at once. A new email address counts once the client opens the link sent to it, and the old
+address gets an email about it; an address another client already has is not accepted.
 
 A new client can get a client area password straight away (tick **Email the login details**), or the Client Signup
 Email.

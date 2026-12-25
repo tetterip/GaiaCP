@@ -132,10 +132,6 @@ trait QuickSignIn
             return null;
         }
 
-        if ($pending['method'] === SignIn::EMAIL_LINK && ! $user->hasVerifiedEmail()) {
-            $user->markEmailAsVerified(); // the link reached them
-        }
-
         SignIn::complete($user, $this->panelId(), $pending['method']);
 
         return app(LoginResponse::class);

@@ -14,7 +14,7 @@ In plaats van het wachtwoord kunt u op **Stuur mij een inloglink** drukken: we e
 Met **passkeys** logt u in met uw vingerafdruk, gezicht of schermvergrendeling in plaats van uw wachtwoord. Voeg er op elke telefoon of computer een toe in uw profiel met **Passkey op dit apparaat toevoegen** en druk daarna op de inlogpagina op **Inloggen met een passkey**. De inlogpagina markeert de manier waarop u het laatst op dit apparaat inlogde met "Laatst gebruikt". Bent u meer dan 10 minuten geleden ingelogd, dan wordt eerst uw wachtwoord gevraagd, en we mailen u telkens als er een passkey wordt toegevoegd. Uw wachtwoord resetten verwijdert al uw passkeys.
 <!-- endif -->
 
-In uw profiel (het menu met uw naam, onderaan het menu of rechtsboven) wijzigt u uw e-mailadres, telefoonnummer, taal en wachtwoord, en kunt u tweestapsverificatie aanzetten voor extra veiligheid.
+In uw profiel (het menu met uw naam, onderaan het menu of rechtsboven) wijzigt u uw e-mailadres, telefoonnummer, taal en wachtwoord, en kunt u tweestapsverificatie aanzetten voor extra veiligheid. Een nieuw e-mailadres vraagt om uw wachtwoord en geldt zodra u de link opent die we ernaartoe mailen; tot dan logt u in met het oude.
 
 <!-- if:notifications -->
 De **bel** bovenaan de pagina laat zien wat er is gebeurd sinds u voor het laatst keek: een nieuw betalingsverzoek, een betalingsherinnering of achterstandsmelding, een betaling die we hebben ontvangen, een dienst die klaar, opgeschort of beëindigd is, een domein dat binnenkort wordt verlengd, een nieuwe prijs, ons antwoord op uw ticket of op een verzoek. Een getal erop toont hoeveel u nog niet hebt gelezen; druk op een melding om de pagina ervan te openen. Veeg een melding naar links of rechts om die te verwijderen, met uw vinger of door hem met de muis te slepen. Wilt u ze niet meer, zet dan **Meldingen** uit in uw profiel. We blijven u zoals voorheen e-mailen.
@@ -204,7 +204,7 @@ Wanneer u de bestelling plaatst, e-mailen we u het betalingsverzoek. We richten 
 
 ## Uw gegevens
 
-Uw naam, bedrijf, btw-gegevens en adres staan op uw betalingsverzoeken en als eigenaar van uw domeinen. U kunt vanuit uw profiel vragen ze te wijzigen; wij bekijken de wijziging en keuren haar goed. E-mail en telefoon wijzigen meteen, net als de extra gegevens die we eventueel vragen onder Meer gegevens.
+Uw naam, bedrijf, btw-gegevens en adres staan op uw betalingsverzoeken en als eigenaar van uw domeinen. U kunt vanuit uw profiel vragen ze te wijzigen; wij bekijken de wijziging en keuren haar goed. Uw telefoonnummer wijzigt meteen, net als de extra gegevens die we eventueel vragen onder Meer gegevens.
 
 Ons nieuws en onze aanbiedingen eindigen met een link om ze te stoppen; e-mails over uw diensten, betalingsverzoeken en herinneringen blijven komen.
 
