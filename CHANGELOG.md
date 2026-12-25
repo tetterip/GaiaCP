@@ -16,6 +16,8 @@ Every release of GaiaCP, newest first. The version number is in the `VERSION` fi
   confirms it and the password given at sign up stops working; "Forgot password?" sets a new one.
 - **Mail server:** changing it in Settings → Mail asks for your password, and the super admins get an email through the
   old server. Send test email asks for the password of a server other than the saved one.
+- **Security update of a library:** kirschbaum-development/eloquent-power-joins 4.4.1, which Filament uses for table totals
+  (advisory of 24 December; GaiaCP does not use the parts it is about).
 - Google sign-in 1.1.1.
 
 ## [1.1.1] - 2026-12-24
