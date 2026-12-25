@@ -119,7 +119,7 @@ class MailTemplates
     }
 
     /**
-     * Fill in the placeholders. Body values are HTML-escaped (line breaks kept) unless they are
+     * Fill in the placeholders. Body values show as typed (line breaks kept) unless they are
      * Htmlable (tables, the signature), which go in as written.
      *
      * @param  array<string, string|Htmlable|null>  $values
@@ -142,13 +142,37 @@ class MailTemplates
     }
 
     /**
-     * Fill in the placeholders of body text (a template body, the mail header or footer).
+     * Fill in the placeholders of body text (a template body, the mail header or footer). The text is Markdown, the
+     * values are not (plain()); one the template shows as `code`, where Markdown means nothing, is only escaped.
      *
      * @param  array<string, string|Htmlable|null>  $values
      */
     public static function fill(string $text, array $values): string
     {
-        return self::replace($text, $values, fn ($v) => $v instanceof Htmlable ? $v->toHtml() : nl2br(e((string) $v), false));
+        $fill = fn (string $part, callable $plain) => self::replace($part, $values, fn ($v) => $v instanceof Htmlable ? $v->toHtml() : nl2br($plain((string) $v), false));
+
+        // The odd parts are the template's code: fenced blocks, and `spans` on one line
+        $parts = preg_split('/(^ {0,3}(?:`{3,})[^`\n]*\n.*?^ {0,3}`{3,}[ \t]*$|(?<![`\\\\])`[^`\n]+`(?!`))/ms', $text, flags: PREG_SPLIT_DELIM_CAPTURE);
+
+        return implode('', array_map(
+            fn (string $part, int $i) => $fill($part, $i % 2 === 1 ? fn (string $v) => str_replace('`', '&#96;', e($v)) : self::plain(...)),
+            $parts,
+            array_keys($parts),
+        ));
+    }
+
+    /**
+     * A value for a Markdown email that shows as typed: HTML is escaped, and what Markdown would read as a link, a
+     * picture, a heading, a list, code or emphasis goes in as character codes, which every part of the email turns back.
+     */
+    public static function plain(?string $value): string
+    {
+        $code = fn (string $characters) => implode('', array_map(fn (string $c) => '&#'.ord($c).';', str_split($characters)));
+
+        $value = preg_replace_callback('/&#039;|[\\\\`*_\[\]#|~]/', fn (array $m) => strlen($m[0]) > 1 ? $m[0] : $code($m[0]), e(str_replace(["\r\n", "\r"], "\n", (string) $value)));
+
+        // Lists and underlined headings: only at the start of a line
+        return preg_replace_callback('/^(\s*\d*)([-+=]|(?<=\d)[.)])/m', fn (array $m) => $m[1].$code($m[2]), $value);
     }
 
     /** @param  array<string, string|Htmlable|null>  $values */
@@ -191,14 +215,14 @@ class MailTemplates
     }
 
     /**
-     * A Markdown table for a placeholder; cells are escaped. The last column is right-aligned (amounts).
+     * A Markdown table for a placeholder; cells show as typed. The last column is right-aligned (amounts).
      *
      * @param  list<string>  $headers
      * @param  iterable<list<string>>  $rows
      */
     public static function table(array $headers, iterable $rows): HtmlString
     {
-        $cell = fn (?string $value) => str_replace(['|', "\n"], ['\|', ' '], e((string) $value));
+        $cell = fn (?string $value) => str_replace("\n", ' ', self::plain($value));
         $line = fn (array $cells) => '| '.implode(' | ', array_map($cell, $cells)).' |';
 
         $lines = [$line($headers), '|'.str_repeat(':--|', count($headers) - 1).'--:|'];

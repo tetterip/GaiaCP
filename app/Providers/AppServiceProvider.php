@@ -47,6 +47,7 @@ use Illuminate\Database\Events\NoPendingMigrations;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Console\AboutCommand;
 use Illuminate\Http\Request;
+use Illuminate\Mail\Markdown;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Event;
@@ -114,6 +115,9 @@ class AppServiceProvider extends ServiceProvider
 
         // Livewire's temporary uploads only for an upload field the page shows (App\Support\TemporaryUploads)
         TemporaryUploads::register();
+
+        // What a client typed ({{ }} in an email's Markdown view) is never a link or a picture there
+        Markdown::withSecuredEncoding();
 
         // nonce="…" for an inline <script> of a view, so the Content-Security-Policy lets it run (App\Support\ContentSecurityPolicy)
         Blade::directive('nonce', fn () => '<?php if (filled($__cspNonce = \\App\\Support\\ContentSecurityPolicy::nonce())) echo \'nonce="\'.e($__cspNonce).\'"\'; ?>');

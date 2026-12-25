@@ -60,7 +60,8 @@ Domains, Support and so on. Each one says when it is sent. Open one to:
 
 - switch it **on or off** (only a few are on in a new install: switch on the ones you want, such as Hosting Account
   Welcome Email and Order Confirmation);
-- change its **subject** and **text**, with the placeholders listed beside it;
+- change its **subject** and **text** (Markdown or HTML), with the placeholders listed beside it: what each one fills in
+  shows as typed, whatever characters it has;
 - write it **per language**: pick the language at the top. A language without its own text uses the built-in one;
 - **preview** it with sample values.
 

@@ -56,6 +56,9 @@ class ClientMail extends Mailable
         $values = Locales::using($locale, function () use ($template) {
             $values = ['billing_cycle' => __('Annually')] + $template->sampleValues();
             $values['nameservers'] = new HtmlString(nl2br(e($values['nameservers']), false));
+            // Markdown on purpose, as the emails give it: links, and code
+            $values['how_to_log_in'] = new HtmlString($values['how_to_log_in']);
+            $values['validation'] = new HtmlString($values['validation']);
             $values['order_items'] = MailTemplates::table([__('Item'), __('Billing cycle'), __('Amount')], [['Domain example.gr', __('Annually'), '€15.00'], ['Starter (2.5GB) example.gr', __('Annually'), '€80.00']]);
             $values['price_changes'] = MailTemplates::table([__('Service'), __('Billing cycle'), __('Current price'), __('New price')], [['Starter (2.5GB) example.gr', __('Annually'), '€80.00', '€90.00'], ['Domain example.gr', __('Annually'), '€15.00', '€18.00']]);
             $values['quote_items'] = MailTemplates::table([__('Item'), __('Billing cycle'), __('First payment'), __('Renews at')], [['Starter (2.5GB) example.gr', __('Annually'), '€80.00', '€80.00'], ['example.gr · '.__('Register'), __('Annually'), '€15.00', '€15.00'], [__('Moving your website'), '', '€50.00', '']]);

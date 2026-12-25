@@ -551,7 +551,7 @@ runs the dump statement by statement on MySQL, writes `files/` only under storag
   `email.failed` and never undoes the action. From a web request (not the console) with a queue other than `sync` and
   `mail.background` on, `send()` queues `App\Mail\SendClientMail` (after commit, 3 tries, `failed()` writes the
   email log and `email.failed`) and returns true; not for an unsaved client or with files. New email: a case with its placeholders, sample values and default text,
-  then a `ClientMailer` call where it happens. The `invoice_*` templates are payment notices (proformas, not myDATA); the invoices work sends them
+  then a `ClientMailer` call where it happens. A value is plain text (`MailTemplates::plain()` keeps Markdown from reading it); one that is a link, code or a table on purpose is an `HtmlString`. In the admins' views `{{ }}` gives no links either (`Markdown::withSecuredEncoding()`). The `invoice_*` templates are payment notices (proformas, not myDATA); the invoices work sends them
 - `database/seeders/DatabaseSeeder.php`: local demo data only
 - Releases: `VERSION` (semver) read by `App\Support\Version` (signed-in footer, System health, `artisan about`);
   `CHANGELOG.md` keeps a `## [<version>] - <date>` section per release (a test checks the current one). A `v<version>` or `<version>`

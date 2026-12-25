@@ -8,6 +8,8 @@ Every release of GaiaCP, newest first. The version number is in the `VERSION` fi
 - **Attached files:** the Attach files field of tickets and the file field of Downloads link only to their own files.
 - **Product options:** a quantity is at most 1,000,000, also when its Maximum is empty; the Order page and the cart say
   so, and Settings → Product options takes no larger Maximum.
+- **Emails show names and texts as typed:** a client's name, a ticket's message and every other value an email fills in
+  is plain text, whatever characters it has. Markdown still works in the email templates, the header and the footer.
 
 ## [1.1.1] - 2026-12-24
 

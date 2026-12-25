@@ -19,6 +19,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\HtmlString;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use SensitiveParameter;
@@ -153,7 +154,7 @@ class ClientSignup
 
         $this->mailer->send(MailTemplate::SignupExistingAccount, $to, fn () => [
             'how_to_log_in' => $login !== null
-                ? __('[Log in](:login_url) with your email address and password. If you forgot your password, [choose a new one](:reset_url).', ['login_url' => $panel->getLoginUrl(), 'reset_url' => $panel->getRequestPasswordResetUrl()])
+                ? new HtmlString(__('[Log in](:login_url) with your email address and password. If you forgot your password, [choose a new one](:reset_url).', ['login_url' => $panel->getLoginUrl(), 'reset_url' => $panel->getRequestPasswordResetUrl()]))
                 : __('You do not have a client area login yet. Reply to this email and we will send you an invitation.'),
         ], evenIfOff: true);
     }

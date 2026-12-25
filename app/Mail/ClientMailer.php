@@ -156,7 +156,7 @@ class ClientMailer
         return $this->service($template, $service, [
             'registration_years' => (string) ($years ?? $service->registrationYears()),
             'expiry_date' => $details?->expires_at?->format(Region::dateFormat()),
-            'nameservers' => new HtmlString(collect($details?->nameservers ?: config('gaiacp.domains.nameservers', []))->filter()->map(fn ($ns) => e($ns))->join("<br>\n")),
+            'nameservers' => new HtmlString(collect($details?->nameservers ?: config('gaiacp.domains.nameservers', []))->filter()->map(fn ($ns) => MailTemplates::plain($ns))->join("<br>\n")),
         ]);
     }
 
