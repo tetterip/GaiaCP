@@ -6,6 +6,8 @@ use App\Enums\AdminArea;
 use App\Filament\Clusters\Settings\SettingsFormPage;
 use App\Mail\TestMail;
 use App\Models\ActivityLog;
+use App\Models\User;
+use App\Support\ConnectionChanges;
 use App\Support\Settings as SettingsStore;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -19,7 +21,9 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 use Throwable;
 use UnitEnum;
 
@@ -34,6 +38,9 @@ class MailSettings extends SettingsFormPage
     protected static ?string $title = 'Mail';
 
     protected static ?string $slug = 'mail';
+
+    /** @var list<User> the super admins the old mail server did not reach, told through the new one once it is saved */
+    private array $untold = [];
 
     public static function adminArea(): ?AdminArea
     {
@@ -74,12 +81,14 @@ class MailSettings extends SettingsFormPage
                             ->placeholder('mail.example.com')
                             ->required(fn (Get $get) => (bool) $get('mail.smtp'))
                             ->visible(fn (Get $get) => (bool) $get('mail.smtp'))
+                            ->live(onBlur: true)
                             ->maxLength(255),
                         TextInput::make('mail.port')
                             ->label('Port')
                             ->integer()
                             ->minValue(1)
                             ->maxValue(65535)
+                            ->live(onBlur: true)
                             ->required(fn (Get $get) => (bool) $get('mail.smtp'))
                             ->visible(fn (Get $get) => (bool) $get('mail.smtp')),
                         Select::make('mail.encryption')
@@ -90,11 +99,13 @@ class MailSettings extends SettingsFormPage
                                 'none' => __('None'),
                             ])
                             ->selectablePlaceholder(false)
+                            ->live()
                             ->visible(fn (Get $get) => (bool) $get('mail.smtp')),
                         TextInput::make('mail.username')
                             ->label('Username')
                             ->autocomplete('off')
                             ->visible(fn (Get $get) => (bool) $get('mail.smtp'))
+                            ->live(onBlur: true)
                             ->maxLength(255),
                         TextInput::make('mail.password')
                             ->label('Password')
@@ -104,7 +115,18 @@ class MailSettings extends SettingsFormPage
                             ->placeholder(fn () => filled(config('gaiacp.mail.password')) ? '••••••••' : null)
                             ->helperText(__('Stored encrypted. Leave blank to keep the saved one.'))
                             ->visible(fn (Get $get) => (bool) $get('mail.smtp'))
+                            ->live(onBlur: true)
                             ->maxLength(255),
+                        // Every email goes through this server, password resets too: a session left open is not enough to change it
+                        TextInput::make('confirm_password')
+                            ->label('Your password')
+                            ->password()
+                            ->autocomplete('current-password')
+                            ->required()
+                            ->currentPassword()
+                            ->dehydrated(false)
+                            ->helperText(__('Needed to change the mail server. The super admins get an email about it.'))
+                            ->visible(fn (Get $get) => self::serverChanged((array) $get('mail'))),
                     ]),
                 Section::make(__('Layout'))
                     ->description(__('Wraps every client email, around the text of its template. On top: the company logo from Settings → Company, or the company name without one.'))
@@ -150,17 +172,67 @@ class MailSettings extends SettingsFormPage
         return $values;
     }
 
+    /**
+     * Whether these settings (`mail.*` of the form, or as they are stored) send through another server, or as another
+     * user, than the saved ones.
+     *
+     * @param  array<string, mixed>  $mail
+     */
+    private static function serverChanged(array $mail): bool
+    {
+        $saved = (array) config('gaiacp.mail');
+        $on = (bool) ($mail['smtp'] ?? false);
+
+        if ($on !== (bool) ($saved['smtp'] ?? false)) {
+            return true;
+        }
+
+        $same = fn (string $key) => trim((string) ($mail[$key] ?? '')) === trim((string) ($saved[$key] ?? ''));
+
+        return $on && (filled($mail['password'] ?? null) || ! collect(['host', 'port', 'encryption', 'username'])->every($same));
+    }
+
+    protected function beforeSaving(array $values, array $previous): void
+    {
+        if (self::serverChanged(Arr::undot($values)['mail'])) {
+            $this->untold = ConnectionChanges::mailServerChanging(self::server($previous), self::server($values));
+        }
+    }
+
+    protected function afterSaving(array $values, array $previous): void
+    {
+        $this->data['confirm_password'] = null;
+
+        ConnectionChanges::mailServerChanged(self::server($values), $this->untold);
+    }
+
+    /** @param  array<string, mixed>  $values  dotted keys */
+    private static function server(array $values): ?string
+    {
+        return ($values['mail.smtp'] ?? false) ? (string) ($values['mail.host'] ?? '') : null;
+    }
+
     /** Send TestMail with the Mail tab's current (unsaved) values; config changes last only for this request. */
     public function sendTestEmail(string $to): void
     {
         $form = (array) ($this->data['mail'] ?? []);
+        $saved = (array) config('gaiacp.mail');
+
+        // The saved password goes only to the server it was saved for
+        if (($form['smtp'] ?? false) && blank($form['password'] ?? null) && filled($saved['password'] ?? null)
+            && Str::lower(trim((string) ($form['host'] ?? ''))) !== Str::lower(trim((string) ($saved['host'] ?? '')))) {
+            Notification::make()->danger()->title(__('The test email was not sent'))->body(__('This is another server than the saved one: type its password too.'))->persistent()->send();
+
+            return;
+        }
+
         $mail = [
             'smtp' => (bool) ($form['smtp'] ?? false),
             'host' => trim((string) ($form['host'] ?? '')),
             'port' => $form['port'] ?? null,
             'encryption' => $form['encryption'] ?? 'tls',
             'username' => trim((string) ($form['username'] ?? '')) ?: null,
-            'password' => filled($form['password'] ?? null) ? $form['password'] : config('gaiacp.mail.password'),
+            'password' => filled($form['password'] ?? null) ? $form['password'] : ($saved['password'] ?? null),
         ];
 
         config([
