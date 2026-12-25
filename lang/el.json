@@ -1941,7 +1941,6 @@
     "setup :amount": "εγκατάσταση :amount",
     "Choose one of the options.": "Διαλέξτε μία από τις επιλογές.",
     "Enter a number from :min to :max.": "Γράψτε έναν αριθμό από :min έως :max.",
-    "Enter a number from :min up.": "Γράψτε έναν αριθμό από :min και πάνω.",
     ":addon added": "Προστέθηκε: :addon",
     "Add add-on": "Προσθήκη πρόσθετου",
     "Add-on": "Πρόσθετο",

@@ -1941,7 +1941,6 @@
     "setup :amount": "alta :amount",
     "Choose one of the options.": "Elija una de las opciones.",
     "Enter a number from :min to :max.": "Escriba un número de :min a :max.",
-    "Enter a number from :min up.": "Escriba un número desde :min.",
     ":addon added": ":addon añadido",
     "Add add-on": "Añadir complemento",
     "Add-on": "Complemento",

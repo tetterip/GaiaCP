@@ -1941,7 +1941,6 @@
     "setup :amount": "kurulum :amount",
     "Choose one of the options.": "Seçeneklerden birini seçin.",
     "Enter a number from :min to :max.": ":min ile :max arasında bir sayı girin.",
-    "Enter a number from :min up.": ":min veya daha büyük bir sayı girin.",
     ":addon added": ":addon eklendi",
     "Add add-on": "Ek hizmet ekle",
     "Add-on": "Ek hizmet",

@@ -1941,7 +1941,6 @@
     "setup :amount": "Einrichtung :amount",
     "Choose one of the options.": "Wählen Sie eine der Optionen.",
     "Enter a number from :min to :max.": "Geben Sie eine Zahl von :min bis :max ein.",
-    "Enter a number from :min up.": "Geben Sie eine Zahl ab :min ein.",
     ":addon added": ":addon hinzugefügt",
     "Add add-on": "Add-on hinzufügen",
     "Add-on": "Add-on",

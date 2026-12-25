@@ -643,10 +643,10 @@ class ClientOrder
             }
 
             if ($option['type'] === 'quantity' && (! is_numeric($value) || (int) $value < (int) ($option['min'] ?? 0)
-                || (filled($option['max'] ?? null) && (int) $value > (int) $option['max']))) {
-                throw ValidationException::withMessages(["options.{$option['id']}" => filled($option['max'] ?? null)
-                    ? __('Enter a number from :min to :max.', ['min' => (int) ($option['min'] ?? 0), 'max' => (int) $option['max']])
-                    : __('Enter a number from :min up.', ['min' => (int) ($option['min'] ?? 0)])]);
+                || (int) $value > ProductOptions::maxQuantity($option))) {
+                throw ValidationException::withMessages(["options.{$option['id']}" => __('Enter a number from :min to :max.', [
+                    'min' => (int) ($option['min'] ?? 0), 'max' => ProductOptions::maxQuantity($option),
+                ])]);
             }
 
             $picked[$option['id']] = $value;

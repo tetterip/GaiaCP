@@ -43,7 +43,7 @@ class ProductOptionFields
                     ->label($option['name'])
                     ->integer()
                     ->minValue((int) ($option['min'] ?? 0))
-                    ->maxValue(filled($option['max'] ?? null) ? (int) $option['max'] : null)
+                    ->maxValue(ProductOptions::maxQuantity($option))
                     ->default((int) ($option['min'] ?? 0))
                     ->helperText(fn (Get $get) => isset($option['choices'][0]) && filled($each = $added($option['choices'][0], $get)) ? __('Each :price', ['price' => $each]) : null),
                 'radio' => Radio::make($name)

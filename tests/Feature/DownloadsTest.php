@@ -116,4 +116,19 @@ class DownloadsTest extends TestCase
         $this->expectException(ValidationException::class);
         DownloadResource::checkFile(['path' => 'downloads/../backups/secret.zip', 'file_name' => 'x.zip']);
     }
+
+    public function test_the_file_field_gives_no_link_to_a_path_the_browser_names(): void
+    {
+        Storage::fake('local');
+        Storage::disk('local')->put('backups/secret.zip', 'secret');
+        $this->actingAs(User::factory()->create());
+
+        $urls = Livewire::test(ManageDownloads::class)
+            ->mountAction('create')
+            ->set('mountedActions.0.data.path', ['a' => 'backups/secret.zip'])
+            ->call('callSchemaComponentMethod', 'mountedActionSchema0.path', 'getUploadedFiles')
+            ->effects['returns'][0];
+
+        $this->assertSame(['a' => null], $urls);
+    }
 }

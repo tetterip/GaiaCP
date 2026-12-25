@@ -105,7 +105,7 @@ Products list shows the products on sale. A coupon skips an item on sale unless 
 Settings → **Product options** holds choices offered with a product, such as a server
 location, extra IP addresses, more disk. Make a group of options, attach it to products, and give each option a type
 (a list, buttons, yes / no, or a quantity) and each choice a price per cycle (or a monthly price that is multiplied by
-the months) and a setup fee.
+the months) and a setup fee. A quantity goes up to its Maximum, and never past 1,000,000 (also with no Maximum).
 
 New order and the service form offer them, the service's price includes them, and the payment notice names them.
 Clients pick the ones not marked hidden on the Order page. Options are billing only: nothing changes on the server, so
