@@ -61,7 +61,8 @@ class AnonymizeClient
         }
 
         // What identifies the client in free text (activity log descriptions), longest first so a name inside the company is caught too
-        $identifiers = collect([$client->email, $client->name, $client->company, $client->phone, $client->vat_number, $client->first_name, $client->last_name])
+        $previousEmails = ActivityLog::query()->where('event', 'client.email_changed')->where('client_id', $client->id)->get()->map(fn (ActivityLog $log) => $log->properties['from'] ?? null);
+        $identifiers = collect([...$previousEmails, $client->email, $client->name, $client->company, $client->phone, $client->vat_number, $client->first_name, $client->last_name])
             ->map(fn ($value) => trim((string) $value))
             ->filter(fn (string $value) => mb_strlen($value) >= 3)
             ->unique()

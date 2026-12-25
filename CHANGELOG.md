@@ -10,6 +10,13 @@ Every release of GaiaCP, newest first. The version number is in the `VERSION` fi
   so, and Settings → Product options takes no larger Maximum.
 - **Emails show names and texts as typed:** a client's name, a ticket's message and every other value an email fills in
   is plain text, whatever characters it has. Markdown still works in the email templates, the header and the footer.
+- **A client's new email address** counts once they open the link sent to it; until then the old one stays. The old
+  address gets an email about the change, and an address another client or login already has is not accepted.
+- **Sign up:** when a client who never confirmed their email address logs in with Google or a sign-in link, that
+  confirms it and the password given at sign up stops working; "Forgot password?" sets a new one.
+- **Mail server:** changing it in Settings → Mail asks for your password, and the super admins get an email through the
+  old server. Send test email asks for the password of a server other than the saved one.
+- Google sign-in 1.1.1.
 
 ## [1.1.1] - 2026-12-24
 

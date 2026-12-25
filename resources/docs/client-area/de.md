@@ -14,7 +14,7 @@ Statt des Passworts können Sie auf **Anmeldelink per E-Mail senden** klicken: W
 **Passkeys** melden Sie mit Fingerabdruck, Gesicht oder Bildschirmsperre statt mit Ihrem Passwort an. Fügen Sie auf jedem Telefon oder Computer in Ihrem Profil mit **Passkey auf diesem Gerät hinzufügen** einen hinzu und klicken Sie dann auf der Anmeldeseite auf **Mit einem Passkey anmelden**. Die Anmeldeseite markiert den Weg, auf dem Sie sich zuletzt auf diesem Gerät angemeldet haben, mit „Zuletzt verwendet". Wenn Sie sich vor mehr als 10 Minuten angemeldet haben, wird zuerst Ihr Passwort abgefragt, und wir schicken Ihnen bei jedem neuen Passkey eine E-Mail. Wenn Sie Ihr Passwort zurücksetzen, werden alle Ihre Passkeys entfernt.
 <!-- endif -->
 
-In Ihrem Profil (das Menü mit Ihrem Namen, unten im Menü oder oben rechts) ändern Sie Ihre E-Mail-Adresse, Telefonnummer, Sprache und Ihr Passwort und können für zusätzliche Sicherheit die Zwei-Faktor-Authentifizierung einschalten.
+In Ihrem Profil (das Menü mit Ihrem Namen, unten im Menü oder oben rechts) ändern Sie Ihre E-Mail-Adresse, Telefonnummer, Sprache und Ihr Passwort und können für zusätzliche Sicherheit die Zwei-Faktor-Authentifizierung einschalten. Eine neue E-Mail-Adresse verlangt Ihr Passwort und gilt, sobald Sie den Link öffnen, den wir an sie senden; bis dahin melden Sie sich mit der alten an.
 
 <!-- if:notifications -->
 Die **Glocke** oben auf der Seite zeigt, was seit Ihrem letzten Besuch passiert ist: eine neue Zahlungsaufforderung, eine Zahlungserinnerung oder Mahnung, eine bei uns eingegangene Zahlung, ein Dienst, der bereit, gesperrt oder beendet ist, eine Domain, die bald verlängert wird, ein neuer Preis, unsere Antwort auf Ihr Ticket oder auf eine Anfrage. Eine Zahl darauf zeigt, wie viele Sie noch nicht gelesen haben; klicken Sie auf eine, um ihre Seite zu öffnen. Wischen Sie eine nach links oder rechts, um sie zu entfernen, mit dem Finger oder indem Sie sie mit der Maus ziehen. Um sie abzustellen, schalten Sie **Benachrichtigungen** in Ihrem Profil aus. Wir senden Ihnen weiterhin wie bisher E-Mails.
@@ -204,7 +204,7 @@ Wenn Sie die Bestellung aufgeben, senden wir Ihnen ihre Zahlungsaufforderung per
 
 ## Ihre Daten
 
-Ihr Name, Ihre Firma, Ihre USt-Angaben und Ihre Adresse erscheinen auf Ihren Zahlungsaufforderungen und als Inhaber Ihrer Domains. Sie können in Ihrem Profil eine Änderung beantragen; wir prüfen die Änderung und genehmigen sie. E-Mail und Telefon ändern sich sofort, ebenso die zusätzlichen Angaben, die wir eventuell unter Weitere Angaben erfragen.
+Ihr Name, Ihre Firma, Ihre USt-Angaben und Ihre Adresse erscheinen auf Ihren Zahlungsaufforderungen und als Inhaber Ihrer Domains. Sie können in Ihrem Profil eine Änderung beantragen; wir prüfen die Änderung und genehmigen sie. Ihre Telefonnummer ändert sich sofort, ebenso die zusätzlichen Angaben, die wir eventuell unter Weitere Angaben erfragen.
 
 Unsere Neuigkeiten und Angebote enden mit einem Link zum Abbestellen; E-Mails zu Ihren Diensten, Zahlungsaufforderungen und Erinnerungen kommen weiterhin.
 

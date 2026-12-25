@@ -14,7 +14,7 @@ Al posto della password puoi premere **Inviami un link di accesso**: ti inviamo 
 Le **passkey** ti fanno accedere con impronta, volto o blocco schermo invece della password. Aggiungine una su ogni telefono o computer dal tuo profilo con **Aggiungi una passkey su questo dispositivo**, poi premi **Accedi con una passkey** nella pagina di accesso. La pagina di accesso segna con «Ultimo utilizzo» il modo in cui hai effettuato l'ultimo accesso da questo dispositivo. Se hai effettuato l'accesso più di 10 minuti fa, chiede prima la password, e ti inviamo un'email ogni volta che viene aggiunta una passkey. Reimpostare la password rimuove tutte le tue passkey.
 <!-- endif -->
 
-Il Suo profilo (il menu con il Suo nome, in fondo al menu o in alto a destra) permette di cambiare indirizzo email, numero di telefono, lingua e password, e di attivare l'autenticazione a due fattori per una maggiore sicurezza.
+Il Suo profilo (il menu con il Suo nome, in fondo al menu o in alto a destra) permette di cambiare indirizzo email, numero di telefono, lingua e password, e di attivare l'autenticazione a due fattori per una maggiore sicurezza. Un nuovo indirizzo email chiede la Sua password e vale appena apre il link che gli inviamo; fino ad allora accede con quello vecchio.
 
 <!-- if:notifications -->
 La **campanella** in cima alla pagina Le indica cosa è successo dall'ultima volta che ha guardato: un nuovo avviso di pagamento, un promemoria di pagamento o un avviso di ritardo, un pagamento che abbiamo ricevuto, un servizio pronto, sospeso o terminato, un dominio in rinnovo, un nuovo prezzo, la nostra risposta al Suo ticket o a una richiesta. Un numero indica quante non ha ancora letto; ne prema una per aprirne la pagina. Ne trascini una a sinistra o a destra per rimuoverla, con il dito o con il mouse. Per non riceverle più, disattivi **Notifiche** nel Suo profilo. Continueremo comunque a inviarLe le email come prima.
@@ -204,7 +204,7 @@ Quando effettua l'ordine, Le inviamo via email il relativo avviso di pagamento. 
 
 ## I Suoi dati
 
-Il Suo nome, azienda, dati IVA e indirizzo appaiono sui Suoi avvisi di pagamento e come titolare dei Suoi domini. Può chiedere di modificarli dal Suo profilo; esaminiamo la modifica e la approviamo. Email e telefono cambiano subito, così come i dati aggiuntivi che potremmo chiederLe in Altri dettagli.
+Il Suo nome, azienda, dati IVA e indirizzo appaiono sui Suoi avvisi di pagamento e come titolare dei Suoi domini. Può chiedere di modificarli dal Suo profilo; esaminiamo la modifica e la approviamo. Il telefono cambia subito, così come i dati aggiuntivi che potremmo chiederLe in Altri dettagli.
 
 Le nostre novità e offerte terminano con un link per interromperle; le email sui Suoi servizi, gli avvisi di pagamento e i promemoria continuano ad arrivare.
 

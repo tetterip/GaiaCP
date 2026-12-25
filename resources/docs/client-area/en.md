@@ -14,7 +14,7 @@ Instead of the password, you can press **Email me a sign-in link**: we email you
 **Passkeys** log you in with your fingerprint, face or screen lock instead of your password. Add one on each phone or computer in your profile with **Add a passkey on this device**, then press **Log in with a passkey** on the login page. The login page marks the way you logged in last on this device with "Last used". It asks for your password first if you logged in more than 10 minutes ago, and we email you each time a passkey is added. Resetting your password removes all your passkeys.
 <!-- endif -->
 
-Your profile (the menu with your name, at the bottom of the menu or at the top right) changes your email address, phone number, language and password, and can turn on two-factor authentication for extra safety.
+Your profile (the menu with your name, at the bottom of the menu or at the top right) changes your email address, phone number, language and password, and can turn on two-factor authentication for extra safety. A new email address asks for your password and counts once you open the link we email to it; until then you log in with the old one.
 
 <!-- if:notifications -->
 The **bell** at the top of the page tells you what happened since you last looked: a new payment notice, a payment reminder or overdue notice, a payment we received, a service that is ready, suspended or ended, a domain about to renew, a new price, our answer to your ticket or to a request. A number on it shows how many you haven't read; press one to open its page. Swipe one left or right to remove it, with your finger or by dragging it with the mouse. To stop them, turn off **Notifications** in your profile. We still email you as before.
@@ -204,7 +204,7 @@ When you place the order, we email you its payment notice. We set the services u
 
 ## Your details
 
-Your name, company, VAT details and address appear on your payment notices and as the owner of your domains. You can ask to change them from your profile; we look at the change and approve it. Email and phone change at once, and so do the extra details we may ask for under More details.
+Your name, company, VAT details and address appear on your payment notices and as the owner of your domains. You can ask to change them from your profile; we look at the change and approve it. Your phone changes at once, and so do the extra details we may ask for under More details.
 
 Our news and offers end with a link to stop them; emails about your services, payment notices and reminders keep coming.
 

@@ -325,7 +325,7 @@ Settings → Stripe for the keys and the webhook), PayPal (off by default, Setti
     uninstalling other plugins from a zip; ✅ a signed plugin catalogue to find, install and update plugins from the panel
 12. Client area: ✅ "Show in client area" switch; ✅ payment methods as plugins (Bank transfer); ✅ client logins
     (invite from the client page, own login / forgot password / profile at the site root); ✅ services, domains, payment
-    notices (print / PDF) and payments to view; ✅ profile (email and phone at once, other details approved by you);
+    notices (print / PDF) and payments to view; ✅ profile (phone at once, email once its link is opened, other details approved by you);
     ✅ Devices and sign-ins (signed-in browsers with Log out / Log out other devices, recent sign-ins and wrong
     passwords; the client page's Sign-ins tab shows the same with Log out everywhere);
     ✅ domain self-service (nameservers, EPP code, auto renew; switches under Settings → Client area); ✅ hosting

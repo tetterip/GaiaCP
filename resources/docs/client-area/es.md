@@ -14,7 +14,7 @@ En lugar de la contraseña, puede pulsar **Enviarme un enlace de acceso**: le en
 Las **passkeys** le permiten iniciar sesión con su huella, su rostro o el bloqueo de pantalla en lugar de su contraseña. Añada una en cada teléfono u ordenador desde su perfil con **Añadir una passkey en este dispositivo** y luego pulse **Iniciar sesión con una passkey** en la página de inicio de sesión. La página de inicio de sesión marca con «Último uso» la forma en que entró por última vez desde este dispositivo. Si inició sesión hace más de 10 minutos, primero le pide la contraseña, y le enviamos un correo cada vez que se añade una passkey. Restablecer la contraseña elimina todas sus passkeys.
 <!-- endif -->
 
-Su perfil (el menú con su nombre, al final del menú o arriba a la derecha) cambia su dirección de email, teléfono, idioma y contraseña, y puede activar la verificación en dos pasos para mayor seguridad.
+Su perfil (el menú con su nombre, al final del menú o arriba a la derecha) cambia su dirección de email, teléfono, idioma y contraseña, y puede activar la verificación en dos pasos para mayor seguridad. Una nueva dirección de email pide su contraseña y vale en cuanto abra el enlace que le enviamos; hasta entonces inicia sesión con la anterior.
 
 <!-- if:notifications -->
 La **campana** de la parte superior de la página le indica lo que ha pasado desde la última vez que miró: un aviso de pago nuevo, un recordatorio de pago o aviso de retraso, un pago que recibimos, un servicio listo, suspendido o terminado, un dominio a punto de renovarse, un precio nuevo, nuestra respuesta a su ticket o a una solicitud. Un número sobre ella muestra cuántas no ha leído; pulse una para abrir su página. Deslice una a la izquierda o a la derecha para quitarla, con el dedo o arrastrándola con el ratón. Para dejar de recibirlas, desactive **Notificaciones** en su perfil. Le seguiremos enviando emails como antes.
@@ -204,7 +204,7 @@ Cuando hace el pedido, le enviamos por email su aviso de pago. Configuramos los 
 
 ## Sus datos
 
-Su nombre, empresa, datos de IVA y dirección aparecen en sus avisos de pago y como titular de sus dominios. Puede pedir cambiarlos desde su perfil; revisamos el cambio y lo aprobamos. El email y el teléfono cambian al momento, igual que los datos adicionales que podamos pedirle en Más datos.
+Su nombre, empresa, datos de IVA y dirección aparecen en sus avisos de pago y como titular de sus dominios. Puede pedir cambiarlos desde su perfil; revisamos el cambio y lo aprobamos. El teléfono cambia al momento, igual que los datos adicionales que podamos pedirle en Más datos.
 
 Nuestras noticias y ofertas terminan con un enlace para dejar de recibirlas; los emails sobre sus servicios, avisos de pago y recordatorios siguen llegando.
 

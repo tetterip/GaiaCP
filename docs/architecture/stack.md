@@ -19,7 +19,7 @@ How the admin and client panels, users, access, security, branding, themes and l
   notices (`resources/views/filament/client/payment-notice.blade.php`, printed / saved as PDF by the browser with print
   CSS) and Payments: read-only resources using `ScopedToClient` (only the signed-in client's records, another's id is a
   404; services and domains only `Service::clientVisible()`, cancelled ones left out; notices show every line). The
-  client's Profile (`Client/Pages/Auth/EditProfile`) saves email (current password asked) and phone on the client at once;
+  client's Profile (`Client/Pages/Auth/EditProfile`) saves the phone on the client at once; a new email (current password asked) goes through `ClientEmailChange`: a signed 60-minute link to the new address (`EmailChangeController`, same login only), then the change and an email to the old address; one another client or login has is refused by an email to its owner, the page answering the same;
   `ClientChangeRequests::FIELDS` (name, company, tax details, address) become a pending `client_change_requests` row
   (one per client, `fields` = field => [old, new]) that an admin approves or declines from the client page ("Review
   requested changes"; Clients menu badge), emailed to admins (`ClientChangeRequestMail`, Settings → Automation → Change
@@ -263,7 +263,7 @@ How the admin and client panels, users, access, security, branding, themes and l
   in the cache, 3 per address / 10 per IP in 15 minutes, `App\Notifications\SignInLink`). Google and a link only prove
   the email: `SignIn::begin()` keeps a pending sign-in in the session (tied to the login's email and password hash), the
   login page then asks the 2FA code (Filament's challenge form) or, for a link, a press of Log in (mail scanners open
-  links). `SignIn::complete()` logs in, logs `sign_in.<method>` and sets the `gaiacp_last_sign_in_<panel>` cookie that
+  links). `SignIn::complete()` logs in (Google or a link that confirms a signed-up address for the first time also ends the sign up's password, two-factor, passkeys and sessions), logs `sign_in.<method>` and sets the `gaiacp_last_sign_in_<panel>` cookie that
   marks "Last used" (password logins set it too)
 - Captcha: Settings → General (`GeneralSettings`, super admins) picks `gaiacp.captcha.provider` (a `App\Captcha\CaptchaModule`
   key: captcha plugins `plugins/Recaptcha` (v2 checkbox), `plugins/Turnstile`, each with its keys page) and
@@ -324,7 +324,7 @@ How the admin and client panels, users, access, security, branding, themes and l
   the form refuses a list without the current address, `gaiacp:admin-ips --clear` empties it. Neither applies on the
   demo. `App\Support\ConnectionChanges` (Server / Registrar `saved`): a login added or changed by a signed-in admin
   is logged `server.login_changed` / `registrar.login_changed` and emailed (`ConnectionDetailsChanged`) to super admins
-  with system emails on; replacing a server's token and Terminate on a server ask for the admin's password
+  with system emails on; a new mail server (Settings → Mail) asks for the admin's password, is logged `mail.server_changed` and emailed the same way through the old server; replacing a server's token and Terminate on a server ask for the admin's password
 - Proxies: `App\Http\Middleware\TrustProxies` (replaces Laravel's) trusts `App\Support\Cloudflare::IP_RANGES` unless
   `gaiacp.proxies.cloudflare` is off, plus `gaiacp.proxies.trusted`, so `$request->ip()` is the visitor behind Cloudflare;
   System health warns when Cloudflare is in front but untrusted or on Flexible SSL. From Cloudflare alone only

@@ -57,6 +57,8 @@ final class ActivityText
             ':client (:email) signed up in the client area with :provider',
             ':client (:email) signed up in the client area',
         ],
+        'client.email_changed' => [':client changed their email address from :from to :to'],
+        'client.sign_up_password_ended' => [':email confirmed their address; the password given at sign up no longer works'],
         'service.cancellation_requested' => [
             'Cancellation requested (:type), with its domain: :reason',
             'Cancellation requested (:type), with its domain',
