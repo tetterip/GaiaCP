@@ -4678,5 +4678,9 @@
     "Your email address was asked for by another account": "Otra cuenta pidió usar su dirección de email",
     "the mailer in .env": "el mailer de .env",
     ":client changed their email address from :from to :to": ":client cambió su dirección de email de :from a :to",
-    ":email confirmed their address; the password given at sign up no longer works": ":email confirmó su dirección; la contraseña indicada al registrarse ya no funciona"
+    ":email confirmed their address; the password given at sign up no longer works": ":email confirmó su dirección; la contraseña indicada al registrarse ya no funciona",
+    "A security release: private files stay private, a client's new email address needs confirming, and changing the mail server asks for your password.": "Una versión de seguridad: los archivos privados siguen siendo privados, la nueva dirección de correo de un cliente debe confirmarse y cambiar el servidor de correo pide su contraseña.",
+    "Safer attachments": "Adjuntos más seguros",
+    "Confirmed email changes": "Cambios de correo confirmados",
+    "Safer mail settings": "Ajustes de correo más seguros"
 }

@@ -4678,5 +4678,9 @@
     "Your email address was asked for by another account": "Başka bir hesap e-posta adresinizi istedi",
     "the mailer in .env": ".env içindeki gönderici",
     ":client changed their email address from :from to :to": ":client e-posta adresini :from yerine :to olarak değiştirdi",
-    ":email confirmed their address; the password given at sign up no longer works": ":email adresini onayladı; kayıt sırasında verilen parola artık çalışmıyor"
+    ":email confirmed their address; the password given at sign up no longer works": ":email adresini onayladı; kayıt sırasında verilen parola artık çalışmıyor",
+    "A security release: private files stay private, a client's new email address needs confirming, and changing the mail server asks for your password.": "Bir güvenlik sürümü: özel dosyalar özel kalır, müşterinin yeni e-posta adresi onay ister ve e-posta sunucusunu değiştirmek parolanızı sorar.",
+    "Safer attachments": "Daha güvenli ekler",
+    "Confirmed email changes": "Onaylı e-posta değişiklikleri",
+    "Safer mail settings": "Daha güvenli e-posta ayarları"
 }

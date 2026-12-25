@@ -73,6 +73,14 @@ class WhatsNew
     private static function versions(): array
     {
         return [
+            '1.1.2' => [
+                'summary' => __('A security release: private files stay private, a client\'s new email address needs confirming, and changing the mail server asks for your password.'),
+                'features' => [
+                    self::feature(Heroicon::OutlinedLockClosed, __('Safer attachments')),
+                    self::feature(Heroicon::OutlinedAtSymbol, __('Confirmed email changes')),
+                    self::feature(Heroicon::OutlinedShieldCheck, __('Safer mail settings')),
+                ],
+            ],
             '1.1.1' => [
                 'summary' => __('A security and reliability release: safer file uploads, safer orders, and updates that need far less memory.'),
                 'features' => [

@@ -4678,5 +4678,9 @@
     "Your email address was asked for by another account": "Ζητήθηκε η διεύθυνση email σας για άλλον λογαριασμό",
     "the mailer in .env": "τον mailer του .env",
     ":client changed their email address from :from to :to": "Ο πελάτης :client άλλαξε τη διεύθυνση email του από :from σε :to",
-    ":email confirmed their address; the password given at sign up no longer works": "Επιβεβαιώθηκε η διεύθυνση :email· ο κωδικός που δόθηκε στην εγγραφή δεν ισχύει πια"
+    ":email confirmed their address; the password given at sign up no longer works": "Επιβεβαιώθηκε η διεύθυνση :email· ο κωδικός που δόθηκε στην εγγραφή δεν ισχύει πια",
+    "A security release: private files stay private, a client's new email address needs confirming, and changing the mail server asks for your password.": "Έκδοση ασφάλειας: τα ιδιωτικά αρχεία μένουν ιδιωτικά, το νέο email ενός πελάτη θέλει επιβεβαίωση και η αλλαγή του mail server ζητάει τον κωδικό σας.",
+    "Safer attachments": "Ασφαλέστερα συνημμένα",
+    "Confirmed email changes": "Επιβεβαίωση νέου email",
+    "Safer mail settings": "Ασφαλέστερες ρυθμίσεις email"
 }
