@@ -4678,5 +4678,9 @@
     "Your email address was asked for by another account": "Een ander account vroeg om uw e-mailadres",
     "the mailer in .env": "de mailer in .env",
     ":client changed their email address from :from to :to": ":client heeft het eigen e-mailadres gewijzigd van :from in :to",
-    ":email confirmed their address; the password given at sign up no longer works": ":email heeft het eigen adres bevestigd; het wachtwoord van de registratie werkt niet meer"
+    ":email confirmed their address; the password given at sign up no longer works": ":email heeft het eigen adres bevestigd; het wachtwoord van de registratie werkt niet meer",
+    "A security release: private files stay private, a client's new email address needs confirming, and changing the mail server asks for your password.": "Een beveiligingsversie: privébestanden blijven privé, een nieuw e-mailadres van een klant moet worden bevestigd en het wijzigen van de mailserver vraagt om uw wachtwoord.",
+    "Safer attachments": "Veiligere bijlagen",
+    "Confirmed email changes": "Bevestigde e-mailwijzigingen",
+    "Safer mail settings": "Veiligere e-mailinstellingen"
 }

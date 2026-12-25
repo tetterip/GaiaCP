@@ -5,6 +5,8 @@ Every release of GaiaCP, newest first. The version number is in the `VERSION` fi
 
 ## [Unreleased]
 
+## [1.1.2] - 2026-12-26
+
 - **Attached files:** the Attach files field of tickets and the file field of Downloads link only to their own files.
 - **Product options:** a quantity is at most 1,000,000, also when its Maximum is empty; the Order page and the cart say
   so, and Settings → Product options takes no larger Maximum.
