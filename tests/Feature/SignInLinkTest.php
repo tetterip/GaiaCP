@@ -53,7 +53,7 @@ class SignInLinkTest extends TestCase
 
     public function test_a_client_asks_for_a_link_and_logs_in_after_pressing_log_in(): void
     {
-        $user = $this->clientUser(['email_verified_at' => null]);
+        $user = $this->clientUser(['email_verified_at' => null, 'password' => 'from-the-sign-up']);
 
         Livewire::test(ClientLogin::class)
             ->assertSee(__('Email me a sign-in link'))
@@ -74,6 +74,7 @@ class SignInLinkTest extends TestCase
 
         $this->assertAuthenticatedAs($user, 'client');
         $this->assertTrue($user->fresh()->hasVerifiedEmail());
+        $this->assertFalse(Hash::check('from-the-sign-up', $user->fresh()->password)); // whoever signed up with the address may be someone else
         $this->assertDatabaseHas('activity_logs', ['event' => 'sign_in.email_link']);
 
         // Once only

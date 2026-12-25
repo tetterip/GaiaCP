@@ -2,12 +2,15 @@
 
 namespace Tests\Feature;
 
+use App\Actions\ClientEmailChange;
 use App\Enums\AdminArea;
 use App\Enums\ChangeRequestStatus;
 use App\Enums\UserRole;
 use App\Filament\Client\Pages\Auth\EditProfile;
 use App\Filament\Resources\Clients\Pages\EditClient;
 use App\Mail\ClientChangeRequestMail;
+use App\Mail\PasswordResetMail;
+use App\Mail\SecurityNoticeMail;
 use App\Models\ActivityLog;
 use App\Models\Client;
 use App\Models\User;
@@ -17,9 +20,10 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
+use RuntimeException;
 use Tests\TestCase;
 
-/** Client area: the client edits email and phone at once; name, company, tax details and address need an admin's approval. */
+/** Client area: the client edits the phone at once and the email once its link is opened; name, company, tax details and address need an admin's approval. */
 class ClientProfileTest extends TestCase
 {
     use RefreshDatabase;
@@ -53,19 +57,124 @@ class ClientProfileTest extends TestCase
         return Livewire::test(EditProfile::class);
     }
 
-    public function test_email_and_phone_save_at_once_and_the_login_follows(): void
+    /** Asks for a new email on the profile; the link it emailed, null when none was sent. */
+    private function askForEmail(string $email): ?string
     {
         $this->profile()
-            ->fillForm(['email' => 'maria@new.gr', 'phone' => '+30 6900000000', 'currentPassword' => 'secret-password'])
+            ->fillForm(['email' => $email, 'currentPassword' => 'secret-password'])
             ->call('save')
-            ->assertHasNoFormErrors();
+            ->assertHasNoFormErrors()
+            ->assertNotified(__('Open the link we emailed you'))
+            ->assertFormSet(['email' => $this->client->email]);
 
-        $this->client->refresh();
-        $this->assertSame('maria@new.gr', $this->client->email);
-        $this->assertSame('+30 6900000000', $this->client->phone);
-        $this->assertSame('maria@new.gr', $this->user->refresh()->email);
+        $mail = Mail::sent(PasswordResetMail::class, fn (PasswordResetMail $mail) => $mail->hasTo(strtolower($email)))->last();
+
+        return $mail?->notice()->actionUrl;
+    }
+
+    public function test_the_phone_saves_at_once(): void
+    {
+        $this->profile()->fillForm(['phone' => '+30 6900000000'])->call('save')->assertHasNoFormErrors()->assertNotified();
+
+        $this->assertSame('+30 6900000000', $this->client->refresh()->phone);
         $this->assertSame(0, $this->client->changeRequests()->count());
         Mail::assertNothingSent();
+    }
+
+    public function test_a_new_email_counts_once_its_link_is_opened_and_the_old_address_is_told(): void
+    {
+        $link = $this->askForEmail('Maria@New.gr');
+
+        $this->assertSame('maria@example.gr', $this->client->refresh()->email);
+        $this->assertSame('maria@example.gr', $this->user->refresh()->email);
+        Mail::assertSentCount(1);
+
+        $this->get($link)->assertRedirect(EditProfile::getUrl(panel: 'client'));
+
+        $this->assertSame('maria@new.gr', $this->client->refresh()->email);
+        $this->assertSame('maria@new.gr', $this->user->refresh()->email);
+        Mail::assertSent(SecurityNoticeMail::class, fn (SecurityNoticeMail $mail) => $mail->hasTo('maria@example.gr') && str_contains($mail->render(), 'maria@new.gr'));
+        Mail::assertSentCount(2);
+        $this->assertDatabaseHas('activity_logs', ['event' => 'client.email_changed', 'client_id' => $this->client->id, 'description' => 'Maria Papa changed their email address from maria@example.gr to maria@new.gr']);
+
+        // Used: opening it again changes nothing and tells nobody
+        $this->get($link)->assertRedirect(EditProfile::getUrl(panel: 'client'));
+        Mail::assertSentCount(2);
+    }
+
+    public function test_the_email_link_needs_the_same_login_and_stops_working(): void
+    {
+        $link = $this->askForEmail('maria@new.gr');
+        $this->assertNotNull($link);
+
+        // Logged out: the login page first, so a mail scanner that opens it changes nothing
+        auth('client')->logout();
+        $this->get($link)->assertRedirect(Filament::getPanel('client')->getLoginUrl());
+
+        // Another client's login
+        $nikos = Client::factory()->create(['email' => 'nikos@example.gr']);
+        $this->actingAs(User::factory()->create(['role' => UserRole::Client, 'client_id' => $nikos->id, 'email' => 'nikos@example.gr']), 'client')->get($link);
+        $this->assertSame('nikos@example.gr', $nikos->refresh()->email);
+
+        $this->actingAs($this->user->refresh(), 'client');
+        $this->get(str_replace('new.gr', 'other.gr', $link));   // not the address it was made for
+        $this->travel(61)->minutes();
+        $this->get($link);                                      // too late
+        $this->travelBack();
+        $this->user->forceFill(['password' => 'another-password'])->save();
+        $this->get($link);                                      // the password changed since
+
+        $this->assertSame('maria@example.gr', $this->client->refresh()->email);
+        Mail::assertSentCount(1);
+    }
+
+    public function test_an_address_someone_else_has_is_not_taken_and_not_told(): void
+    {
+        Client::factory()->create(['email' => 'Nikos@example.gr', 'first_name' => 'Nikos']);
+
+        // The page says the same as for a free address; the address itself hears about it
+        $this->assertNull($this->askForEmail('nikos@example.gr'));
+        Mail::assertSent(SecurityNoticeMail::class, fn (SecurityNoticeMail $mail) => $mail->hasTo('nikos@example.gr') && ! str_contains($mail->render(), 'maria'));
+        Mail::assertSentCount(1);
+
+        // An admin's address gets nothing
+        $this->assertNull($this->askForEmail('admin@example.com'));
+        Mail::assertSentCount(1);
+        $this->assertSame('maria@example.gr', $this->client->refresh()->email);
+    }
+
+    public function test_an_address_taken_after_the_link_was_sent_is_refused(): void
+    {
+        $link = $this->askForEmail('maria@new.gr');
+        $this->assertNotNull($link);
+        Client::factory()->create(['email' => 'maria@new.gr']);
+
+        $this->get($link);
+
+        $this->assertSame('maria@example.gr', $this->client->refresh()->email);
+        $this->assertDatabaseMissing('activity_logs', ['event' => 'client.email_changed']);
+    }
+
+    public function test_only_a_few_links_an_hour(): void
+    {
+        foreach (range(1, ClientEmailChange::PER_HOUR) as $i) {
+            $this->travel(2)->minutes();
+            $this->askForEmail("maria{$i}@new.gr");
+        }
+
+        $this->travel(2)->minutes();
+        $this->profile()->fillForm(['email' => 'maria@new.gr', 'currentPassword' => 'secret-password'])->call('save')
+            ->assertNotified(__('Too many requests for a new email address. Try again in an hour.'));
+        Mail::assertSentCount(ClientEmailChange::PER_HOUR);
+    }
+
+    public function test_a_failed_email_is_told_to_the_client(): void
+    {
+        Mail::shouldReceive('to')->andThrow(new RuntimeException('Connection refused'));
+
+        $this->profile()->fillForm(['email' => 'maria@new.gr', 'currentPassword' => 'secret-password'])->call('save')
+            ->assertNotified(__('The email could not be sent. Try again later or contact us.'));
+        $this->assertDatabaseHas('activity_logs', ['event' => 'email.failed', 'client_id' => $this->client->id]);
     }
 
     public function test_a_new_email_needs_the_current_password(): void
@@ -76,6 +185,13 @@ class ClientProfileTest extends TestCase
             ->assertHasFormErrors(['currentPassword' => 'required']);
 
         $this->assertSame('maria@example.gr', $this->client->refresh()->email);
+    }
+
+    public function test_an_unconfirmed_login_can_not_open_the_profile(): void
+    {
+        $this->user->forceFill(['email_verified_at' => null])->save();
+
+        $this->actingAs($this->user, 'client')->get('/profile')->assertRedirect(Filament::getPanel('client')->getEmailVerificationPromptUrl());
     }
 
     public function test_changing_details_asks_the_admins_instead_of_saving(): void

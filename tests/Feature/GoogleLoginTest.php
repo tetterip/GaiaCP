@@ -8,13 +8,16 @@ use App\Filament\Client\Pages\Auth\Login as ClientLogin;
 use App\Filament\Client\Pages\Auth\Register;
 use App\Filament\Pages\Auth\Login as AdminLogin;
 use App\Models\Client;
+use App\Models\ClientSession;
 use App\Models\Setting;
 use App\Models\User;
 use App\Plugins\PluginManager;
 use App\SignIn\SignIn;
 use Filament\Facades\Filament;
+use Filament\Notifications\Notification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Testing\TestResponse;
@@ -109,6 +112,36 @@ class GoogleLoginTest extends TestCase
         $this->assertDatabaseHas('activity_logs', ['event' => 'sign_in.google']);
         Http::assertSent(fn (Request $request) => $request->url() === GoogleOAuth::TOKEN_URL && $request['client_secret'] === 'shh-secret'
             && $request['code'] === 'code-1' && $request['redirect_uri'] === url('/auth/google/callback'));
+    }
+
+    public function test_the_password_of_an_unconfirmed_sign_up_ends_when_google_confirms_the_address(): void
+    {
+        $this->fakeGoogle();
+        $user = $this->clientUser(['email_verified_at' => null, 'password' => 'from-the-sign-up', 'remember_token' => 'remember-me']);
+        ClientSession::query()->create(['user_id' => $user->id, 'token_hash' => hash('sha256', 'other-browser'), 'last_active_at' => now()]);
+
+        $this->signIn()->assertRedirect(Filament::getPanel('client')->getUrl());
+
+        $user->refresh();
+        $this->assertAuthenticatedAs($user, 'client');
+        $this->assertFalse(Hash::check('from-the-sign-up', $user->password));
+        $this->assertNotSame('remember-me', $user->remember_token);
+        $this->assertDatabaseMissing('client_sessions', ['token_hash' => hash('sha256', 'other-browser')]);
+        $this->assertDatabaseHas('activity_logs', ['event' => 'client.sign_up_password_ended', 'client_id' => $user->client_id]);
+        Notification::assertNotified(__('Your email address is confirmed'));
+        $this->get('/services')->assertOk(); // the new login goes on
+    }
+
+    public function test_a_confirmed_login_keeps_its_password(): void
+    {
+        $this->fakeGoogle();
+        $user = $this->clientUser(['password' => 'my-password']);
+
+        $this->signIn();
+
+        $this->assertAuthenticatedAs($user, 'client');
+        $this->assertTrue(Hash::check('my-password', $user->fresh()->password));
+        $this->assertDatabaseMissing('activity_logs', ['event' => 'client.sign_up_password_ended']);
     }
 
     public function test_a_client_without_a_login_gets_one(): void

@@ -3,12 +3,16 @@
 namespace App\SignIn;
 
 use App\Models\ActivityLog;
+use App\Models\ClientSession;
 use App\Models\User;
 use App\SignIn\Passkeys\Passkeys;
 use App\Support\Demo;
 use Filament\Auth\MultiFactor\MultiFactorChallenge;
 use Filament\Facades\Filament;
+use Filament\Notifications\Notification;
 use Illuminate\Support\Facades\Cookie;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 /**
  * The ways in on both logins besides the password: Google (plugin), passkeys (Passkeys) and a link by email
@@ -81,6 +85,11 @@ class SignIn
     public static function complete(User $user, string $panel, string $method): void
     {
         self::forget();
+
+        if (in_array($method, [self::GOOGLE, self::EMAIL_LINK], true) && ! $user->hasVerifiedEmail()) {
+            self::confirmAddress($user);
+        }
+
         Filament::getPanel($panel)->auth()->login($user);
         session()->regenerate();
         self::remember($panel, $method);
@@ -95,6 +104,30 @@ class SignIn
         };
 
         ActivityLog::record("sign_in.{$method}", "{$user->email} logged in to {$where} {$how}", client: $panel === 'client' ? $user->client : null);
+    }
+
+    /**
+     * The owner of the address just proved it is theirs ($method), and whoever signed up with it never did: that may
+     * have been someone else, so the password, two-factor, passkeys and browsers of the sign up stop working.
+     */
+    private static function confirmAddress(User $user): void
+    {
+        DB::transaction(function () use ($user) {
+            $user->passkeys()->delete();
+            ClientSession::query()->where('user_id', $user->id)->delete();
+            $user->forceFill([
+                'password' => Str::password(32),
+                'remember_token' => Str::random(60),
+                'app_authentication_secret' => null,
+                'app_authentication_recovery_codes' => null,
+            ])->markEmailAsVerified();
+
+            ActivityLog::record('client.sign_up_password_ended', "{$user->email} confirmed their address; the password given at sign up no longer works", client: $user->client);
+        });
+
+        Notification::make()->success()->title(__('Your email address is confirmed'))
+            ->body(__('The password given at sign up no longer works, as anyone could have signed up with your address. To log in with a password too, choose one with "Forgot password?" on the login page.'))
+            ->persistent()->send();
     }
 
     /**

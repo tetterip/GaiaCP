@@ -3,6 +3,7 @@
 namespace App\Filament\Client\Pages\Auth;
 
 use App\Actions\ClientChangeRequests;
+use App\Actions\ClientEmailChange;
 use App\Enums\ChangeRequestStatus;
 use App\Filament\Concerns\KeepsDemoLogin;
 use App\Filament\Concerns\ManagesPasskeys;
@@ -10,6 +11,7 @@ use App\Models\Client;
 use App\Models\ClientChangeRequest;
 use App\Models\User;
 use App\Support\ClientFields;
+use App\Support\Demo;
 use App\Support\Locales;
 use App\Support\Region;
 use Filament\Auth\Pages\EditProfile as BaseEditProfile;
@@ -18,6 +20,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Callout;
+use Filament\Schemas\Components\Component;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
@@ -27,9 +30,10 @@ use SensitiveParameter;
 use Symfony\Component\Intl\Countries;
 
 /**
- * The client's profile. Email and phone save at once on the client (their login follows, Client::booted()); name,
- * company, tax details and address go to the admins as a change request (ClientChangeRequests). Language, the bell, password,
- * two-factor authentication (Filament adds it) and passkeys (ManagesPasskeys) are the login's own.
+ * The client's profile. The phone saves at once on the client; a new email counts once the link sent to it is opened
+ * (ClientEmailChange), and their login follows (Client::booted()). Name, company, tax details and address go to the
+ * admins as a change request (ClientChangeRequests). Language, the bell, password, two-factor authentication (Filament
+ * adds it) and passkeys (ManagesPasskeys) are the login's own.
  */
 class EditProfile extends BaseEditProfile
 {
@@ -77,7 +81,7 @@ class EditProfile extends BaseEditProfile
                     ->schema([
                         $this->getEmailFormComponent()
                             ->label('Email address')
-                            ->helperText(__('You log in with it, and our emails go to it.')),
+                            ->helperText(__('You log in with it, and our emails go to it. A new one counts once you open the link we email to it.')),
                         TextInput::make('phone')
                             ->label('Phone number')
                             ->tel()
@@ -184,18 +188,51 @@ class EditProfile extends BaseEditProfile
         $client = $this->client();
         $before = $this->pendingRequest()?->fields;
 
+        $email = $data['email'] ?? $client->email;
         $client->update([
-            'email' => $data['email'],
             'phone' => $data['phone'] ?? null,
-            // Settings → Client fields that clients fill in: saved at once, like email and phone
+            // Settings → Client fields that clients fill in: saved at once, like the phone
             'custom_fields' => array_merge($client->custom_fields ?? [], ClientFields::clean(ClientFields::editable(), $data['custom_fields'] ?? [])) ?: null,
         ]);
         $request = app(ClientChangeRequests::class)->request($client, $data['details'] ?? []);
         $this->requested = $request !== null && ! ClientChangeRequests::same($request->fields, $before);
 
         unset($data['email'], $data['phone'], $data['details'], $data['custom_fields']);
+        $record = parent::handleRecordUpdate($record->refresh(), $data);
+        $this->changeEmail($email);
 
-        return parent::handleRecordUpdate($record->refresh(), $data);
+        return $record;
+    }
+
+    /** The new address waits for its link (sent after the password is saved, which the link holds); the field shows the current one again. */
+    private function changeEmail(string $email): void
+    {
+        /** @var User $user */
+        $user = $this->getUser();
+        $result = app(ClientEmailChange::class)->request($user, $email);
+        $this->data['email'] = $this->client()->email;
+
+        match ($result) {
+            ClientEmailChange::SENT => Notification::make()->info()
+                ->title(__('Open the link we emailed you'))
+                ->body(__('We sent it to :email. Your email address changes once you open it, within :count minutes; until then nothing changes.', ['email' => e($email), 'count' => ClientEmailChange::MINUTES]))
+                ->persistent()->send(),
+            ClientEmailChange::TOO_MANY => Notification::make()->danger()->title(__('Too many requests for a new email address. Try again in an hour.'))->persistent()->send(),
+            ClientEmailChange::FAILED => Notification::make()->danger()->title(__('The email could not be sent. Try again later or contact us.'))->persistent()->send(),
+            default => null,
+        };
+    }
+
+    /** Filament's, without its "already taken" (ClientEmailChange answers the owner of the address instead). */
+    protected function getEmailFormComponent(): Component
+    {
+        return TextInput::make('email')
+            ->email()
+            ->notRegex('/[<>]/')
+            ->required()
+            ->maxLength(255)
+            ->live(debounce: 500)
+            ->disabled(Demo::enabled());
     }
 
     protected function getSavedNotification(): ?Notification
