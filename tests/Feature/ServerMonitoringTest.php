@@ -360,4 +360,29 @@ class ServerMonitoringTest extends TestCase
 
         Http::assertSent(fn (Request $request) => $request->header('Authorization')[0] === 'Basic '.base64_encode(':uk2_new'));
     }
+
+    public function test_another_uptime_kuma_never_gets_the_saved_key(): void
+    {
+        $this->actingAs($this->admin);
+        config(['gaiacp.uptime_kuma.url' => 'https://kuma.example.com', 'gaiacp.uptime_kuma.password' => 'uk1_saved']);
+        Http::fake(['kuma.example.com/metrics' => Http::response($this->metrics(0))]);
+
+        Livewire::test(UptimeKumaSettings::class)
+            ->fillForm(['uptime_kuma' => ['url' => 'https://kuma.other.com', 'password' => '']])
+            ->callAction('testConnection')
+            ->assertNotified('Connection failed')
+            ->call('save')
+            ->assertHasErrors('data.uptime_kuma.password');
+        Http::assertNothingSent();
+        $this->assertSame('https://kuma.example.com', config('gaiacp.uptime_kuma.url'));
+
+        // The same address written another way keeps it, and an emptied one sends it nowhere
+        Livewire::test(UptimeKumaSettings::class)
+            ->fillForm(['uptime_kuma' => ['url' => 'https://Kuma.example.com/', 'password' => '']])
+            ->callAction('testConnection')
+            ->assertNotified('Connected: 2 monitors')
+            ->fillForm(['uptime_kuma' => ['url' => '']])
+            ->call('save')
+            ->assertHasNoErrors();
+    }
 }

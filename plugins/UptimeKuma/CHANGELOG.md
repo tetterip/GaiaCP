@@ -2,6 +2,11 @@
 
 Every version of this plugin, newest first. The version is in `plugin.json`; it ships with GaiaCP.
 
+## [1.1.4] - 2026-12-26
+
+- Another Uptime Kuma address needs its key typed again: the saved one is used only with the address it was saved for,
+  also by Test connection
+
 ## [1.1.3] - 2026-11-07
 
 - Counts read as proper singular or plural ("1 monitor", "3 monitors") in every language, instead of "monitor(s)"

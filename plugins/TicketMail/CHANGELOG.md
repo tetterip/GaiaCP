@@ -2,6 +2,11 @@
 
 Every version of this plugin, newest first. The version is in `plugin.json`; it ships with GaiaCP.
 
+## [1.4.2] - 2026-12-26
+
+- Another IMAP server needs its password typed again: the saved one is used only with the server it was saved for, also
+  by Test connection
+
 ## [1.4.1] - 2026-11-22
 
 - Ships with GaiaCP as a bundled plugin, so it is never uninstalled; it stays off until you switch it on

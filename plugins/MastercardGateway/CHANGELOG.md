@@ -2,6 +2,10 @@
 
 Every version of this plugin, newest first. The version is in `plugin.json`; it ships with GaiaCP.
 
+## [1.0.4] - 2026-12-26
+
+- Another gateway needs its API passwords typed again: the saved ones are used only with the gateway they were saved for
+
 ## [1.0.3] - 2026-12-06
 
 - The hourly check also reads payments marked failed, for a day: a client whose first card was declined can pay with
