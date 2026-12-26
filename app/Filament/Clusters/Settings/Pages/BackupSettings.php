@@ -182,6 +182,11 @@ class BackupSettings extends SettingsFormPage
             ]);
     }
 
+    protected static function secretAddresses(): array
+    {
+        return ['backups.ftp.password' => ['address' => 'backups.ftp.host', 'login' => 'backups.ftp.username']];
+    }
+
     protected function forForm(array $values): array
     {
         $values['backups.enabled'] = (bool) $values['backups.enabled'];
@@ -235,6 +240,13 @@ class BackupSettings extends SettingsFormPage
     {
         // The values on screen, so it can be tried before saving; a blank password means the stored one.
         $ftp = (array) data_get($this->data, 'backups.ftp', []);
+
+        if (blank($ftp['password'] ?? null) && self::savedSecretGoesElsewhere('backups.ftp.password', $this->data)) {
+            Notification::make()->danger()->title(__('FTP connection failed'))->body(self::typeItsPassword())->persistent()->send();
+
+            return;
+        }
+
         $ftp['password'] = ($ftp['password'] ?? null) ?: config('gaiacp.backups.ftp.password');
 
         try {

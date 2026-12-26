@@ -49,6 +49,11 @@ class UptimeKumaSettings extends SettingsFormPage
         return (new UptimeKumaPlugin)->settingKeys();
     }
 
+    protected static function secretAddresses(): array
+    {
+        return ['uptime_kuma.password' => ['address' => 'uptime_kuma.url']];
+    }
+
     protected function forForm(array $values): array
     {
         $values['uptime_kuma.verify_tls'] = (bool) ($values['uptime_kuma.verify_tls'] ?? true);
@@ -71,6 +76,13 @@ class UptimeKumaSettings extends SettingsFormPage
                 ->action(function () {
                     // What is on the form, saved or not (a blank key = the saved one).
                     $form = $this->form->getRawState();
+
+                    if (blank(data_get($form, 'uptime_kuma.password')) && self::savedSecretGoesElsewhere('uptime_kuma.password', $form)) {
+                        Notification::make()->danger()->title(__('Connection failed'))->body(self::typeItsPassword())->persistent()->send();
+
+                        return;
+                    }
+
                     config([
                         'gaiacp.uptime_kuma.url' => data_get($form, 'uptime_kuma.url'),
                         'gaiacp.uptime_kuma.username' => data_get($form, 'uptime_kuma.username'),

@@ -299,7 +299,14 @@ class MastercardPaymentsTest extends TestCase
             ->assertSet('data.mastercard.test_api_password', null)
             ->fillForm(['mastercard' => ['mode' => 'test', 'host' => 'custom', 'custom_host' => 'mybank.gateway.mastercard.com', 'test_merchant_id' => 'TESTGAIA01', 'test_api_password' => '', 'live_merchant_id' => 'GAIA01', 'live_api_password' => 'live-pass']])
             ->call('save')
-            ->assertHasNoFormErrors();
+            ->assertHasErrors('data.mastercard.test_api_password') // the saved one is for the old gateway
+            ->assertHasNoErrors('data.mastercard.live_api_password')
+            ->fillForm(['mastercard' => ['test_api_password' => self::PASSWORD]])
+            ->call('save')
+            ->assertHasNoErrors()
+            ->fillForm(['mastercard' => ['display_name' => 'My bank', 'live_api_password' => '']])
+            ->call('save')
+            ->assertHasNoErrors();
 
         $this->assertNotSame('live-pass', Setting::query()->find('mastercard.live_api_password')->value);
         $this->assertSame('live-pass', config('gaiacp.mastercard.live_api_password'));

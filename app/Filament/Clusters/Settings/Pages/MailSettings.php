@@ -23,7 +23,6 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Str;
 use Throwable;
 use UnitEnum;
 
@@ -157,6 +156,11 @@ class MailSettings extends SettingsFormPage
             ]);
     }
 
+    protected static function secretAddresses(): array
+    {
+        return ['mail.password' => ['address' => 'mail.host', 'login' => 'mail.username']];
+    }
+
     protected function forForm(array $values): array
     {
         $values['mail.smtp'] = (bool) $values['mail.smtp'];
@@ -216,12 +220,11 @@ class MailSettings extends SettingsFormPage
     public function sendTestEmail(string $to): void
     {
         $form = (array) ($this->data['mail'] ?? []);
-        $saved = (array) config('gaiacp.mail');
 
-        // The saved password goes only to the server it was saved for
-        if (($form['smtp'] ?? false) && blank($form['password'] ?? null) && filled($saved['password'] ?? null)
-            && Str::lower(trim((string) ($form['host'] ?? ''))) !== Str::lower(trim((string) ($saved['host'] ?? '')))) {
-            Notification::make()->danger()->title(__('The test email was not sent'))->body(__('This is another server than the saved one: type its password too.'))->persistent()->send();
+        $elsewhere = ($form['smtp'] ?? false) && self::savedSecretGoesElsewhere('mail.password', ['mail' => $form]);
+
+        if ($elsewhere && blank($form['password'] ?? null) && filled($form['username'] ?? null)) {
+            Notification::make()->danger()->title(__('The test email was not sent'))->body(self::typeItsPassword())->persistent()->send();
 
             return;
         }
@@ -232,7 +235,7 @@ class MailSettings extends SettingsFormPage
             'port' => $form['port'] ?? null,
             'encryption' => $form['encryption'] ?? 'tls',
             'username' => trim((string) ($form['username'] ?? '')) ?: null,
-            'password' => filled($form['password'] ?? null) ? $form['password'] : ($saved['password'] ?? null),
+            'password' => filled($form['password'] ?? null) ? $form['password'] : ($elsewhere ? null : config('gaiacp.mail.password')),
         ];
 
         config([

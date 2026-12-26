@@ -179,7 +179,9 @@ A settings page is a Filament page in the Settings cluster. `SettingsFormPage` l
 encrypted ones too) and `PluginSwitch` puts the plugin's On switch on top, so it can be switched on where it is set
 up. `$navigationGroup` is one of the Settings groups (`App\Filament\Clusters\Settings\SettingsCluster::GROUPS`). A
 page without `adminArea()` is for super admins only; return an `App\Enums\AdminArea` to open it to the admins who
-have that area.
+have that area. When the page sets both an address and a secret sent to it, name them in `secretAddresses()`: with
+another address the saved secret is not kept, so the admin types it again. A Test connection button that falls back to
+the saved secret asks `savedSecretGoesElsewhere()` first.
 
 Every text goes through `__()` with the English text as the key, so it can be translated. Field labels are
 translated already.
