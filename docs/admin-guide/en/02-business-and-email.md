@@ -41,7 +41,8 @@ and saves them as uploaded translations; **Stop** ends it, and pressing it again
 Settings → **Mail** sets how emails leave GaiaCP. Turn on **Send through an SMTP server** and fill in your mail
 server (host, port, encryption, username, password), or leave it off to use the mailer in `.env`. **Send test email**
 tries the values before you save them. Changing the mail server asks for your own password, and the super admins get an
-email about it through the old server, since password resets go through it too.
+email about it through the old server, since password resets go through it too. A new host needs its own password: the
+saved one is used only with the server it was saved for.
 
 **Send client emails in the background** (on) lets a page that emails a client, such as Record payment or a ticket
 reply, go on without waiting for the mail server: the email follows within a minute, when cron runs. One the mail

@@ -16,6 +16,8 @@ use Filament\Schemas\Components\Text;
 use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 /**
  * One settings page: a form over some of App\Support\Settings::keys() with its own Save. Saving stores only this
@@ -131,8 +133,10 @@ abstract class SettingsFormPage extends Page implements SettingsCard
             }
         }
 
+        $forget = $this->secretsToForget($values);
+
         foreach (array_intersect(SettingsStore::encrypted(), static::keys()) as $key) {
-            if ($values[$key] === null) {
+            if ($values[$key] === null && ! in_array($key, $forget, true)) {
                 unset($values[$key]); // left blank: keep the stored secret
             }
         }
@@ -179,6 +183,62 @@ abstract class SettingsFormPage extends Page implements SettingsCard
     protected function forStorage(array $values): array
     {
         return $values;
+    }
+
+    /**
+     * The page's secrets that log in to an address it also sets: secret => its address (one or more keys) and, where a
+     * server without a login is possible, the login's key. With another address a blank secret is not kept, as the
+     * saved one would go to a server it was not saved for: the admin types it again.
+     *
+     * @return array<string, array{address: string|list<string>, login?: string}>
+     */
+    protected static function secretAddresses(): array
+    {
+        return [];
+    }
+
+    /**
+     * Whether the form's $values (dotted or nested) name another address than the one the saved $secret is for. For a
+     * "Test connection" too, before it uses the saved secret in place of a blank field.
+     *
+     * @param  array<string, mixed>  $values
+     */
+    protected static function savedSecretGoesElsewhere(string $secret, array $values): bool
+    {
+        if (blank(config("gaiacp.{$secret}"))) {
+            return false;
+        }
+
+        $address = fn (callable $value) => collect((array) static::secretAddresses()[$secret]['address'])
+            ->map(fn (string $key) => Str::lower(trim((string) $value($key), " \n\r\t/")))->implode("\n");
+        $new = $address(fn (string $key) => Arr::get($values, $key));
+
+        return trim($new) !== '' && $new !== $address(fn (string $key) => config("gaiacp.{$key}"));
+    }
+
+    /**
+     * The saved secrets that go with the old address because the new one has no login; a blank one the new address needs
+     * stops the save.
+     *
+     * @param  array<string, mixed>  $values  dotted keys, null = blank
+     * @return list<string>
+     */
+    private function secretsToForget(array $values): array
+    {
+        $left = collect(static::secretAddresses())
+            ->filter(fn (array $goesTo, string $secret) => $values[$secret] === null && static::savedSecretGoesElsewhere($secret, $values));
+        $needed = $left->reject(fn (array $goesTo) => isset($goesTo['login']) && $values[$goesTo['login']] === null);
+
+        if ($needed->isNotEmpty()) {
+            throw ValidationException::withMessages($needed->mapWithKeys(fn (array $goesTo, string $secret) => ["data.{$secret}" => self::typeItsPassword()])->all());
+        }
+
+        return $left->keys()->all();
+    }
+
+    protected static function typeItsPassword(): string
+    {
+        return __('This is another server than the saved one: type its password too.');
     }
 
     /**

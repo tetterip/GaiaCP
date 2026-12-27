@@ -48,6 +48,16 @@ class MastercardSettings extends SettingsFormPage
         return (new MastercardGatewayPlugin)->settingKeys();
     }
 
+    protected static function secretAddresses(): array
+    {
+        $gateway = ['mastercard.host', 'mastercard.custom_host'];
+
+        return [
+            'mastercard.test_api_password' => ['address' => $gateway, 'login' => 'mastercard.test_merchant_id'],
+            'mastercard.live_api_password' => ['address' => $gateway, 'login' => 'mastercard.live_merchant_id'],
+        ];
+    }
+
     protected function getHeaderActions(): array
     {
         return [

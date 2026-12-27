@@ -539,7 +539,9 @@ runs the dump statement by statement on MySQL, writes `files/` only under storag
   `Settings::ENCRYPTED` (FTP and zip passwords) are stored encrypted and never sent back to the form (blank keeps them). New editable setting:
   add a default in `config/gaiacp.php` (a plugin's in its `config.php`), its key to `Settings::KEYS` (a plugin's to its
   `settingKeys()`; `Settings::keys()` has both) and to `keys()` of the `SettingsFormPage` that edits
-  it (one page per area, each with its own Save; a test checks every key is on exactly one page), and a field there
+  it (one page per area, each with its own Save; a test checks every key is on exactly one page), and a field there. A
+  secret that logs in to an address on the same page also goes in the page's `secretAddresses()`, so a new address never
+  gets the saved one
 - `app/Enums/MailTemplate.php` + `app/Support/MailTemplates.php` + `app/Mail/` (`ClientMail`, `RenewalReminderMail`,
   `ClientMailer`): every client email, named as in WHMCS, with built-in subject/body (Markdown/HTML) and WHMCS-style
   `{$placeholders}`, plus an on/off switch (`enabledByDefault()`; only the reminders are on). Edits are rows in

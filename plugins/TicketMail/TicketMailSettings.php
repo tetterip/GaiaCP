@@ -53,6 +53,11 @@ class TicketMailSettings extends SettingsFormPage
         return (new TicketMailPlugin)->settingKeys();
     }
 
+    protected static function secretAddresses(): array
+    {
+        return ['ticket_mail.password' => ['address' => 'ticket_mail.host', 'login' => 'ticket_mail.username']];
+    }
+
     protected function getHeaderActions(): array
     {
         return [
@@ -63,6 +68,13 @@ class TicketMailSettings extends SettingsFormPage
                 ->action(function () {
                     // The form's values, saved or not (a blank password = the saved one)
                     $state = data_get($this->form->getRawState(), 'ticket_mail', []);
+
+                    if (blank($state['password'] ?? null) && self::savedSecretGoesElsewhere('ticket_mail.password', ['ticket_mail' => $state])) {
+                        Notification::make()->danger()->title(__('Connection failed'))->body(self::typeItsPassword())->persistent()->send();
+
+                        return;
+                    }
+
                     foreach (['host', 'port', 'encryption', 'verify_tls', 'username', 'password', 'folder'] as $key) {
                         if (($state[$key] ?? null) !== null && $state[$key] !== '') {
                             config(["gaiacp.ticket_mail.{$key}" => $state[$key]]);

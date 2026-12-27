@@ -341,13 +341,22 @@ class BackupTest extends TestCase
         Livewire::test(SettingsPage::class)
             ->assertSet('data.backups.ftp.password', null)
             ->assertSet('data.backups.ftp.host', 'ftp.example.com')
+            ->fillForm(['backups' => ['ftp' => ['path' => '/other']]])
+            ->call('save')
+            ->assertHasNoErrors()
+            // Another server needs its own password: the saved one does not go there
             ->fillForm(['backups' => ['ftp' => ['host' => 'ftp2.example.com']]])
             ->call('save')
-            ->assertHasNoFormErrors();
+            ->assertHasErrors('data.backups.ftp.password');
 
         Settings::apply();
-        $this->assertSame('ftp-pass', config('gaiacp.backups.ftp.password'));
-        $this->assertSame('ftp2.example.com', config('gaiacp.backups.ftp.host'));
+        $this->assertSame(['ftp.example.com', 'ftp-pass', '/other'], [config('gaiacp.backups.ftp.host'), config('gaiacp.backups.ftp.password'), config('gaiacp.backups.ftp.path')]);
+
+        Livewire::test(SettingsPage::class)
+            ->fillForm(['backups' => ['ftp' => ['host' => 'ftp2.example.com', 'password' => 'ftp2-pass']]])
+            ->call('save')
+            ->assertHasNoErrors();
+        $this->assertSame(['ftp2.example.com', 'ftp2-pass'], [config('gaiacp.backups.ftp.host'), config('gaiacp.backups.ftp.password')]);
     }
 
     public function test_ftp_settings_need_a_host_when_enabled(): void
@@ -363,16 +372,20 @@ class BackupTest extends TestCase
     public function test_back_up_now_and_test_ftp_buttons(): void
     {
         $this->actingAs(User::factory()->create());
-        Settings::save(['backups.ftp.password' => 'stored-pass']);
+        Settings::save(['backups.ftp.host' => 'ftp.example.com', 'backups.ftp.password' => 'stored-pass']);
 
         $this->get(SettingsPage::getUrl())->assertOk()->assertSee('Back up now')->assertSee('No backup yet.');
 
         Livewire::test(SettingsPage::class)
             ->fillForm(['backups' => ['ftp' => ['host' => 'unsaved.example.com', 'username' => 'u', 'password' => '']]])
             ->callAction(TestAction::make('testFtp')->schemaComponent('ftpActions', 'form'))
-            ->assertNotified('FTP connection works');
+            ->assertNotified('FTP connection failed');
+        $this->assertSame([], $this->uploads);
 
-        $this->assertSame('unsaved.example.com', $this->uploads[0]['config']['host']);
-        $this->assertSame('stored-pass', $this->uploads[0]['config']['password']);
+        Livewire::test(SettingsPage::class)
+            ->fillForm(['backups' => ['ftp' => ['username' => 'unsaved', 'password' => '']]])
+            ->callAction(TestAction::make('testFtp')->schemaComponent('ftpActions', 'form'))
+            ->assertNotified('FTP connection works');
+        $this->assertSame(['unsaved', 'stored-pass'], [$this->uploads[0]['config']['username'], $this->uploads[0]['config']['password']]);
     }
 }

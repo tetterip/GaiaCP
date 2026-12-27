@@ -12,6 +12,7 @@ use Filament\Actions\Testing\TestAction;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
 use Livewire\Livewire;
+use Plugins\TicketMail\MailboxConnector;
 use Plugins\TicketMail\TicketMailSettings;
 use Tests\TestCase;
 
@@ -181,6 +182,25 @@ class TicketMailWebhookTest extends TestCase
             ->assertHasNoErrors();
 
         $this->assertSame('mx.gaiacp.test, mx2.gaiacp.test', Setting::query()->where('key', 'ticket_mail.trusted_servers')->value('value'));
+    }
+
+    public function test_another_mail_server_never_gets_the_mailboxs_saved_password(): void
+    {
+        $this->actingAs(User::factory()->create());
+        Settings::save(['ticket_mail.host' => 'mail.gaiacp.test', 'ticket_mail.username' => 'support@gaiacp.test', 'ticket_mail.password' => 'saved-pass']);
+        $this->mock(MailboxConnector::class)->shouldNotReceive('mailbox');
+
+        Livewire::test(TicketMailSettings::class)
+            ->fillForm(['ticket_mail' => ['host' => 'mail.other.test']])
+            ->callAction('testConnection')
+            ->assertNotified('Connection failed')
+            ->call('save')
+            ->assertHasErrors('data.ticket_mail.password')
+            ->fillForm(['ticket_mail' => ['password' => 'other-pass']])
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $this->assertSame(['mail.other.test', 'other-pass'], [config('gaiacp.ticket_mail.host'), config('gaiacp.ticket_mail.password')]);
     }
 
     public function test_a_wrong_token_or_the_plugin_off_finds_nothing(): void

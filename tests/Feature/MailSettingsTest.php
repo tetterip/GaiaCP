@@ -66,7 +66,7 @@ class MailSettingsTest extends TestCase
     public function test_a_blank_password_keeps_the_stored_one_and_is_never_sent_to_the_form(): void
     {
         $this->actingAs(User::factory()->create());
-        Settings::save(['mail.password' => 'old-secret']);
+        Settings::save(['mail.host' => 'mail.acme.gr', 'mail.password' => 'old-secret']);
 
         Livewire::test(SettingsPage::class)
             ->assertSet('data.mail.password', null)
@@ -188,6 +188,44 @@ class MailSettingsTest extends TestCase
             ->callAction($test, data: ['to' => 'me@acme.gr'])
             ->assertNotified('Test email sent to me@acme.gr');
         $this->assertSame('old-secret', config('mail.mailers.smtp.password'));
+    }
+
+    public function test_another_mail_server_is_saved_only_with_its_own_password(): void
+    {
+        Mail::fake();
+        $this->actingAs(User::factory()->create(['password' => 'my-password']));
+        Settings::save(['mail.smtp' => true, 'mail.host' => 'mail.acme.gr', 'mail.port' => 587, 'mail.encryption' => 'tls', 'mail.username' => 'billing@acme.gr', 'mail.password' => 'old-secret']);
+
+        Livewire::test(SettingsPage::class)
+            ->fillForm(['mail.host' => 'mail.other.gr', 'confirm_password' => 'my-password'])
+            ->call('save')
+            ->assertHasErrors('data.mail.password')
+            ->fillForm(['mail.password' => 'new-secret'])
+            ->call('save')
+            ->assertHasNoErrors();
+        $this->assertSame(['mail.other.gr', 'new-secret'], [config('gaiacp.mail.host'), config('gaiacp.mail.password')]);
+
+        // The same server, written another way or on another port, keeps it
+        Livewire::test(SettingsPage::class)
+            ->fillForm(['mail.host' => ' Mail.Other.gr ', 'mail.port' => 465, 'confirm_password' => 'my-password'])
+            ->call('save')
+            ->assertHasNoErrors();
+        $this->assertSame('new-secret', config('gaiacp.mail.password'));
+    }
+
+    public function test_a_mail_server_without_a_login_forgets_the_password_of_the_old_one(): void
+    {
+        Mail::fake();
+        $this->actingAs(User::factory()->create(['password' => 'my-password']));
+        Settings::save(['mail.smtp' => true, 'mail.host' => 'mail.acme.gr', 'mail.port' => 587, 'mail.encryption' => 'tls', 'mail.username' => 'billing@acme.gr', 'mail.password' => 'old-secret']);
+
+        Livewire::test(SettingsPage::class)
+            ->fillForm(['mail.host' => 'relay.other.gr', 'mail.username' => '', 'confirm_password' => 'my-password'])
+            ->call('save')
+            ->assertHasNoErrors();
+        $this->assertSame('relay.other.gr', config('gaiacp.mail.host'));
+        $this->assertNull(config('gaiacp.mail.password'));
+        $this->assertNull(Setting::query()->find('mail.password')->value);
     }
 
     public function test_smtp_on_needs_a_host(): void
