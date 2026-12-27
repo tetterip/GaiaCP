@@ -8,6 +8,8 @@ Every release of GaiaCP, newest first. The version number is in the `VERSION` fi
 - **Another server, its own password:** when you change the address of the mail server, the FTP server of the backups,
   the ticket mailbox, Uptime Kuma or the Mastercard gateway, GaiaCP asks for its password too instead of keeping the
   saved one. Their test buttons do the same.
+- **Security update of a library:** nesbot/carbon 3.17.0, which works with dates (advisories of 26 December; GaiaCP does
+  not use the parts they are about).
 - Email to ticket 1.4.2, Uptime Kuma 1.1.4, Mastercard Gateway 1.0.4.
 - Plugin API: a settings page names the secrets that go with an address in `secretAddresses()`.
 
