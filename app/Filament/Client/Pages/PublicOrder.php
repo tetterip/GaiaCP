@@ -69,6 +69,7 @@ class PublicOrder extends Page
         $this->form->fill([
             'group' => OrderCatalogue::keyFor($product) ?? $group,
             'product' => $product ?? ($group === OrderCatalogue::DOMAINS ? ClientOrder::DOMAIN_ONLY : null),
+            'billing_cycle' => ClientOrder::defaultCycle($product),
             'options' => ClientOrder::optionDefaults($product),
             'domain_option' => $option,
             'domain' => $domain,

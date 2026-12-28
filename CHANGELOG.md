@@ -17,6 +17,8 @@ Every release of GaiaCP, newest first. The version number is in the `VERSION` fi
 - **WHOIS lookup:** a WHOIS server that never finishes its answer is left after 8 seconds, and a failed look for a TLD's
   server is no longer kept for a day.
 - **Domain search:** Suggest other names sends only the name searched to the AI service.
+- **Order from a link:** a product opened from the home page, the menu or a link such as `/cart?product=1` has its
+  billing cycle chosen, so Add to cart works at once.
 - **Security update of a library:** nesbot/carbon 3.17.0, which works with dates (advisories of 26 December; GaiaCP does
   not use the parts they are about).
 - Email to ticket 1.4.2, Uptime Kuma 1.1.4, Mastercard Gateway 1.0.4.

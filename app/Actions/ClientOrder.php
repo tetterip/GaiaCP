@@ -619,6 +619,12 @@ class ClientOrder
         return ProductOptions::defaults(ProductOptions::for(self::products()->firstWhere('id', (int) $product), hiddenToo: false));
     }
 
+    /** The billing cycle a product opened from a link starts on, as when it is chosen on the page; null when it is not offered. */
+    public static function defaultCycle(mixed $product): ?string
+    {
+        return self::products()->firstWhere('id', (int) $product)?->defaultCycle()?->value;
+    }
+
     /**
      * The client's picks of the product's options: only those shown to clients, each a choice it offers.
      *
