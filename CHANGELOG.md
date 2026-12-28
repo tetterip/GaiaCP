@@ -8,6 +8,15 @@ Every release of GaiaCP, newest first. The version number is in the `VERSION` fi
 - **Another server, its own password:** when you change the address of the mail server, the FTP server of the backups,
   the ticket mailbox, Uptime Kuma or the Mastercard gateway, GaiaCP asks for its password too instead of keeping the
   saved one. Their test buttons do the same.
+- **Limits for visitors:** tries, searches, messages and bans are counted per network for IPv6 (/64), since one
+  connection has many addresses; Banned IPs shows the network. After 10 coupon codes that don't exist in an hour, no
+  other code is checked for that client or visitor. Payment and other webhooks take up to 120 calls a minute from one
+  sender.
+- **Error log:** the same error is written at most 10 times a minute, and every night a log file over 20 MB is cut to
+  its newest 10 MB.
+- **WHOIS lookup:** a WHOIS server that never finishes its answer is left after 8 seconds, and a failed look for a TLD's
+  server is no longer kept for a day.
+- **Domain search:** Suggest other names sends only the name searched to the AI service.
 - **Security update of a library:** nesbot/carbon 3.17.0, which works with dates (advisories of 26 December; GaiaCP does
   not use the parts they are about).
 - Email to ticket 1.4.2, Uptime Kuma 1.1.4, Mastercard Gateway 1.0.4.

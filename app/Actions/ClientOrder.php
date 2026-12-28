@@ -676,6 +676,10 @@ class ClientOrder
         $coupon = null;
 
         if (filled($data['coupon'] ?? null)) {
+            if (Coupons::tooManyGuesses($data['coupon'])) {
+                throw ValidationException::withMessages(['coupon' => __('Too many codes tried. Try again in an hour.')]);
+            }
+
             $coupon = Coupons::find($data['coupon']);
             Coupons::check($coupon, $client, $items);
         }

@@ -149,10 +149,10 @@ class DomainSearch
         ];
     }
 
-    /** The rate limiter's key for the client signed in, else the visitor's address. */
+    /** The rate limiter's key for the client signed in, else the visitor's network. */
     public static function limiterKey(): string
     {
-        return 'domain-search:'.(filament()->auth()->id() ?? request()->ip());
+        return 'domain-search:'.(filament()->auth()->id() ?? IpNetwork::of(request()->ip()));
     }
 
     /**

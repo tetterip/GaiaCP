@@ -22,6 +22,7 @@ use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Url;
 
 /**
@@ -70,6 +71,7 @@ class SearchDomains extends Page
     public string $query = '';
 
     /** @var list<array{domain: string, status: string, price: ?string, was: ?string, term: ?string, transfer: bool, with_ssl: ?string, spotlight: bool}> */
+    #[Locked] // suggest() sends the first one's name to the AI service
     public array $results = [];
 
     /** @var list<array{domain: string, status: string, price: ?string, term: ?string, transfer: bool, with_ssl: ?string}> the free names Suggest other names found */

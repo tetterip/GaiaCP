@@ -221,7 +221,8 @@ abstract class Plugin
 
     /**
      * Routes outside services call (payment webhooks), under /webhooks and named webhooks.*: no session, cookies or
-     * CSRF token. Registered whether the plugin is on or off, so its controllers check enabled().
+     * CSRF token. Registered whether the plugin is on or off, so its controllers check enabled(). One sender may call
+     * each route 120 times a minute, then gets a 429.
      */
     public function webhookRoutes(): void {}
 

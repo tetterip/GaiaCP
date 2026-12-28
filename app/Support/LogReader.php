@@ -14,6 +14,11 @@ class LogReader
     /** Bytes read from the end of a file. */
     public const TAIL_BYTES = 2 * 1024 * 1024;
 
+    /** A file larger than this is cut to its newest KEEP_BYTES every night (gaiacp:prune-logs). */
+    public const MAX_BYTES = 20 * 1024 * 1024;
+
+    public const KEEP_BYTES = 10 * 1024 * 1024;
+
     public const LEVELS = ['emergency', 'alert', 'critical', 'error', 'warning', 'notice', 'info', 'debug'];
 
     public function __construct(private ?string $directory = null)
@@ -93,6 +98,34 @@ class LogReader
         $path = $this->path($file);
 
         return $path !== null && file_put_contents($path, '') !== false;
+    }
+
+    /** Cuts every log file over $max bytes to its newest entries, at most $keep bytes; returns how many were cut. */
+    public function trim(int $max = self::MAX_BYTES, int $keep = self::KEEP_BYTES): int
+    {
+        $cut = 0;
+
+        foreach (glob($this->directory.'/*.log') ?: [] as $path) {
+            clearstatcache(true, $path);
+
+            if ((int) filesize($path) <= $max || ! is_writable($path)) {
+                continue;
+            }
+
+            $tail = (string) file_get_contents($path, offset: (int) filesize($path) - $keep);
+
+            // From a whole entry on, else a whole line
+            if (preg_match('/^\[\d{4}-\d{2}-\d{2}[ T]/m', $tail, $entry, PREG_OFFSET_CAPTURE, 1) === 1) {
+                $tail = substr($tail, $entry[0][1]);
+            } else {
+                $tail = substr($tail, (int) strpos($tail, "\n") + 1);
+            }
+
+            // Written in place, so the file keeps its owner and permissions
+            $cut += file_put_contents($path, $tail, LOCK_EX) !== false ? 1 : 0;
+        }
+
+        return $cut;
     }
 
     public static function size(int $bytes): string

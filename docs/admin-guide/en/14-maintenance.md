@@ -159,6 +159,7 @@ Settings → **Logs**:
   problem.
 - **Email log**: every email sent to clients and to you, with its text, and the ones that failed with the reason.
 - **Error log**: Laravel's log of errors and warnings, to read, download or clear. Include it when you report a bug.
+  The same error is written at most 10 times a minute, and every night a file over 20 MB is cut to its newest 10 MB.
 - **Failed jobs**: background jobs that failed every try, with their error, to retry or delete.
 
 **Logging** sets how many days the module log (30) and sent emails (90) are kept, and also the activity log (kept for

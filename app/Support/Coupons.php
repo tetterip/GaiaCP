@@ -8,6 +8,8 @@ use App\Enums\ServiceType;
 use App\Models\Client;
 use App\Models\Coupon;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -20,11 +22,40 @@ class Coupons
     /** The session key of the code a client entered or followed a link with, until the order is placed. */
     public const SESSION = 'client_order.coupon';
 
+    /** How many codes that don't exist a client (or a visitor's network) may try in an hour. */
+    public const GUESSES_PER_HOUR = 10;
+
     public static function find(?string $code): ?Coupon
     {
         $code = Coupon::normalize($code);
 
         return $code === '' ? null : Coupon::query()->where('code', $code)->first();
+    }
+
+    /**
+     * Whether this client or visitor has tried too many codes that don't exist to be told about this one. From then on
+     * the right code gets the same answer as a wrong one; a code tried already is not counted again (the cart shows it
+     * on every update). For what clients type, not for admins and the API.
+     */
+    public static function tooManyGuesses(?string $code): bool
+    {
+        $code = Coupon::normalize($code);
+        $key = 'coupon-guesses:'.(filament()->auth()->id() ?? IpNetwork::of(request()->ip()));
+
+        if ($code === '' || Cache::has($tried = $key.':'.sha1($code))) {
+            return false;
+        }
+
+        if (RateLimiter::tooManyAttempts($key, self::GUESSES_PER_HOUR)) {
+            return true;
+        }
+
+        if (self::find($code) === null) {
+            RateLimiter::hit($key, 3600);
+            Cache::put($tried, true, 3600);
+        }
+
+        return false;
     }
 
     /**

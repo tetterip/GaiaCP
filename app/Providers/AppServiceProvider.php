@@ -18,6 +18,7 @@ use App\Support\ClientFields;
 use App\Support\Currencies;
 use App\Support\DateQueries;
 use App\Support\Demo;
+use App\Support\IpNetwork;
 use App\Support\Locales;
 use App\Support\OrderableProducts;
 use App\Support\Region;
@@ -57,6 +58,9 @@ use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
+    /** Webhook calls one sender may make to one plugin in a minute. */
+    public const WEBHOOKS_PER_MINUTE = 120;
+
     /**
      * How dates are written everywhere: Settings → General → Date format.
      *
@@ -144,7 +148,12 @@ class AppServiceProvider extends ServiceProvider
 
         // REST API: calls per minute for each key (by IP before a key is known)
         RateLimiter::for('gaiacp-api', fn (Request $request) => Limit::perMinute(max(1, (int) config('gaiacp.api.per_minute', 120)))
-            ->by(ApiKey::current() ? 'key:'.ApiKey::current()->id : 'ip:'.$request->ip()));
+            ->by(ApiKey::current() ? 'key:'.ApiKey::current()->id : 'ip:'.IpNetwork::of($request->ip())));
+
+        // Plugins' webhooks (routes/webhooks.php): calls per minute from one sender to one of them; a payment provider
+        // that is told to wait sends the event again later
+        RateLimiter::for('gaiacp-webhooks', fn (Request $request) => Limit::perMinute(self::WEBHOOKS_PER_MINUTE)
+            ->by($request->route()?->uri().'|'.IpNetwork::of($request->ip())));
 
         $plugins = $this->app->make(PluginManager::class);
         $plugins->registerTranslations($this->app->make('translator'));

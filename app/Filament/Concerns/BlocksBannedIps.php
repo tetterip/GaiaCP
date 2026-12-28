@@ -2,6 +2,7 @@
 
 namespace App\Filament\Concerns;
 
+use App\Support\IpNetwork;
 use App\Support\LoginSecurity;
 use Illuminate\Validation\ValidationException;
 
@@ -22,6 +23,12 @@ trait BlocksBannedIps
         $this->redirect($url ?? '/');
 
         return true;
+    }
+
+    /** Filament's own limits on these pages (5 logins, 2 reset emails a minute), per network like the bans. */
+    protected function getRateLimitKey($method, $component = null)
+    {
+        return 'livewire-rate-limiter:'.sha1(($component ?? static::class).'|'.$method.'|'.IpNetwork::of(request()->ip()));
     }
 
     /**

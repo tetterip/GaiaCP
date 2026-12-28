@@ -14,7 +14,8 @@ use Symfony\Component\HttpFoundation\IpUtils;
  * Bans an IP address after too many failed logins, like WHMCS (Settings → Login security, `gaiacp.login_security`):
  * `max_attempts` wrong passwords or two-factor codes on either panel within `ban_minutes` keep that address out of
  * the login, sign up and forgot password pages for `ban_minutes`. Addresses on the allow-list are never counted or
- * banned. The visitor's address is $request->ip(), so behind Cloudflare it is the visitor's (TrustProxies).
+ * banned. An IPv6 address counts, and is banned, with its whole /64 (IpNetwork). The visitor's address is
+ * $request->ip(), so behind Cloudflare it is the visitor's (TrustProxies).
  * Filament's own limits (5 logins / 2 reset emails a minute per form) still apply on top.
  */
 final class LoginSecurity
@@ -101,7 +102,8 @@ final class LoginSecurity
             return null;
         }
 
-        return IpBan::query()->active()->where('ip', self::normalize($ip))->first();
+        // Its network's ban, or one of the address alone from before networks were banned
+        return IpBan::query()->active()->whereIn('ip', [IpNetwork::of($ip), self::normalize($ip)])->first();
     }
 
     /**
@@ -115,7 +117,7 @@ final class LoginSecurity
             return null;
         }
 
-        $ip = self::normalize($ip);
+        $ip = IpNetwork::of($ip);
         $key = 'gaiacp-login-failures:'.$ip;
         $attempts = RateLimiter::hit($key, self::banMinutes() * 60);
 
@@ -138,10 +140,10 @@ final class LoginSecurity
         return $ban;
     }
 
-    /** Ban (or ban again) an address; null $until = until an admin lifts it. */
+    /** Ban (or ban again) an address, an IPv6 one with its whole /64; null $until = until an admin lifts it. */
     public static function ban(string $ip, ?string $reason, ?CarbonInterface $until, ?int $attempts = null): IpBan
     {
-        return IpBan::query()->updateOrCreate(['ip' => self::normalize($ip)], [
+        return IpBan::query()->updateOrCreate(['ip' => IpNetwork::of($ip)], [
             'reason' => $reason,
             'attempts' => $attempts,
             'expires_at' => $until,

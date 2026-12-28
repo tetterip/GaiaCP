@@ -26,6 +26,9 @@ class Whois
     /** The most of a WHOIS server's answer that is kept, in bytes. */
     private const MAX_TEXT = 20000;
 
+    /** How long a WHOIS server may take over its whole answer, in seconds. */
+    private const ANSWER_SECONDS = 8;
+
     private static ?Closure $query = null;
 
     /** Tests: what a WHOIS server answers (fn (string $server, string $query): ?string), in place of port 43. */
@@ -103,12 +106,7 @@ class Whois
     private function fromWhois(string $domain, string $ascii): ?array
     {
         $tld = substr($ascii, strrpos($ascii, '.') + 1);
-        $server = Cache::remember('gaiacp.whois_server.'.$tld, 86400, function () use ($tld) {
-            preg_match('/^whois:\s*(\S+)/mi', (string) $this->ask(self::IANA, $tld), $match);
-
-            return $match[1] ?? '';
-        });
-
+        $server = $this->server($tld);
         $text = $server !== '' ? $this->ask($server, $ascii) : null;
 
         if (blank($text)) {
@@ -118,6 +116,25 @@ class Whois
         return self::result($domain, registered: ! preg_match('/^\s*(no match|not found|no data found|no entries found|status:\s*free|domain not found)/mi', $text), details: [
             'text' => mb_substr(trim($text), 0, self::MAX_TEXT),
         ]);
+    }
+
+    /** The TLD's WHOIS server as IANA names it, kept for a day ('' = it has none); no answer from IANA is not kept. */
+    private function server(string $tld): string
+    {
+        $server = Cache::get($key = 'gaiacp.whois_server.'.$tld);
+
+        if (is_string($server)) {
+            return $server;
+        }
+
+        if (blank($answer = $this->ask(self::IANA, $tld))) {
+            return '';
+        }
+
+        $server = preg_match('/^whois:\s*(\S+)/mi', $answer, $match) === 1 ? $match[1] : '';
+        Cache::put($key, $server, 86400);
+
+        return $server;
     }
 
     /** A WHOIS server's answer to a query (port 43), or null when it can't be reached. */
@@ -136,18 +153,40 @@ class Whois
 
             stream_set_timeout($socket, 5);
             fwrite($socket, $query."\r\n");
-            $text = '';
-
-            while (! feof($socket) && strlen($text) < self::MAX_TEXT * 2) {
-                $text .= (string) fgets($socket, 1024);
-            }
-
+            $text = self::read($socket);
             fclose($socket);
 
             return mb_convert_encoding($text, 'UTF-8', 'UTF-8, ISO-8859-1');
         } catch (Throwable) {
             return null;
         }
+    }
+
+    /**
+     * What a server sends until it closes the connection, for at most $seconds in all and about $bytes: one that keeps
+     * the connection open, or sends a letter now and then, must not hold the page.
+     *
+     * @param  resource  $socket
+     */
+    public static function read($socket, float $seconds = self::ANSWER_SECONDS, int $bytes = self::MAX_TEXT * 2): string
+    {
+        $until = microtime(true) + $seconds;
+        $text = '';
+        stream_set_blocking($socket, false);
+
+        while (strlen($text) < $bytes && ! feof($socket) && ($left = $until - microtime(true)) > 0) {
+            $read = [$socket];
+            $write = $except = null;
+
+            if (! @stream_select($read, $write, $except, (int) $left, (int) (fmod($left, 1) * 1000000))
+                || ($part = fread($socket, 8192)) === false) {
+                break;
+            }
+
+            $text .= $part;
+        }
+
+        return $text;
     }
 
     private static function result(string $domain, bool $registered, array $details = []): array

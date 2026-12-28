@@ -134,6 +134,7 @@ class Assistant
     {
         $language = self::languageName($locale);
         $count = self::DOMAIN_SUGGESTIONS;
+        $name = mb_substr($name, 0, 63); // the longest a name can be
 
         $answer = $this->ask('domains', implode("\n\n", [
             'You suggest domain names to a customer of a web hosting and domain name company whose first choice is taken.',

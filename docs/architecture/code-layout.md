@@ -459,7 +459,8 @@ runs the dump statement by statement on MySQL, writes `files/` only under storag
   thread shows "file deleted"). `app/Support/LogCleanup.php` is Settings → Logging → Clean up (super admins): delete a
   log's rows before a day (the activity log keeps `ACTIVITY_MIN_DAYS`), ticket files, `cache:clear` + `view:clear`;
   each run logged (`log.cleaned`, `ticket.files_deleted`, `cache.cleared`). `app/Support/LogReader.php` reads
-  `storage/logs/*.log` for the Error log page (`Pages/ErrorLog`)
+  `storage/logs/*.log` for the Error log page (`Pages/ErrorLog`) and cuts large ones every night (`trim()`); the same
+  exception from the same place is logged 10 times a minute (`bootstrap/app.php`)
 - `app/Filament/KeyboardShortcuts.php` + `resources/views/filament/keyboard-shortcuts.blade.php` (panel `BODY_END` hook):
   "g" / "n" + letter go to a page / open a new record, "/" and Ctrl/⌘+K search, "?" (or user menu) lists them;
   ignored while typing. A new main page gets a sequence there
@@ -513,7 +514,8 @@ runs the dump statement by statement on MySQL, writes `files/` only under storag
   item's `first_payment_cents` by the discount on its price (a domain's: its registration price; never the setup fee)
   and with `recurring` its `price_cents` too, setting `coupon_id` on it. `PlaceOrder::handle(coupon:)` locks the coupon,
   checks it again, stores `orders.coupon_id` / `discount_cents` and `services.coupon_id`, and records a notice left at
-  0 as paid. The client Cart takes the code (session `client_order.coupon`, also from `?coupon=` on Order, the public
+  0 as paid. What clients and visitors type passes `tooManyGuesses()` first (`GUESSES_PER_HOUR` codes that don't
+  exist, then the right one gets the same answer). The client Cart takes the code (session `client_order.coupon`, also from `?coupon=` on Order, the public
   order page and Cart), New order has a Coupon select, `POST /api/v1/orders` a `coupon`. `GenerateInvoices::describe()`
   adds "Coupon CODE" to the line (first payment, or every one when recurring)
 - Affiliates (`App\Affiliates\Affiliates`, Settings → Affiliates `affiliates.*`, off by default; Billing → Affiliates
