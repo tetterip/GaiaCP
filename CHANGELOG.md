@@ -19,8 +19,10 @@ Every release of GaiaCP, newest first. The version number is in the `VERSION` fi
 - **Domain search:** Suggest other names sends only the name searched to the AI service.
 - **Order from a link:** a product opened from the home page, the menu or a link such as `/cart?product=1` has its
   billing cycle chosen, so Add to cart works at once.
-- **Security update of a library:** nesbot/carbon 3.17.0, which works with dates (advisories of 26 December; GaiaCP does
-  not use the parts they are about).
+- **Security updates of libraries:** livewire/livewire 4.4.14, which runs every page, fixes a critical problem published on
+  29 December that affects GaiaCP 1.0.0 to 1.1.2: please update soon. Also nesbot/carbon 3.17.0,
+  egulias/email-validator 4.0.7, league/commonmark 2.12.1, masterminds/html5 2.15.1, nette/php-generator 4.2.7,
+  nette/utils 4.1.7 and openspout/openspout 4.33.2.
 - Email to ticket 1.4.2, Uptime Kuma 1.1.4, Mastercard Gateway 1.0.4.
 - Plugin API: a settings page names the secrets that go with an address in `secretAddresses()`.
 
