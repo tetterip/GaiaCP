@@ -178,6 +178,10 @@ class Cart extends Page
             return null;
         }
 
+        if (Coupons::tooManyGuesses($code)) {
+            return __('Too many codes tried. Try again in an hour.');
+        }
+
         $coupon = Coupons::find($code);
 
         try {
@@ -205,7 +209,9 @@ class Cart extends Page
 
     private function coupon(): ?Coupon
     {
-        return Coupons::find($this->data['coupon'] ?? null);
+        $code = $this->data['coupon'] ?? null;
+
+        return Coupons::tooManyGuesses($code) ? null : Coupons::find($code);
     }
 
     public function placeOrder(): void

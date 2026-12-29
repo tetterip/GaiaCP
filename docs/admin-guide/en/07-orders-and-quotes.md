@@ -78,7 +78,8 @@ its use back), **Once per client** and **New clients only** limit who can use it
 or domain on sale (see Products → Sale prices) keeps its sale price and the coupon skips it, unless **Also on sale
 prices** is on: then the coupon lowers the sale price.
 
-Clients type the code in the cart, where they see what it saves before they place the order. You can also send a link
+Clients type the code in the cart, where they see what it saves before they place the order. After 10 codes that don't
+exist, no other code is checked for them for an hour, so nobody can guess your codes. You can also send a link
 such as `https://your-site/checkout?coupon=SPRING` (or add `?coupon=SPRING` to the order page): the code is filled in
 for them. On **New order** pick it in **Coupon**; the REST API takes a `coupon` with an order. The order shows the
 coupon and what it took off, and the notice line names it. When a coupon leaves nothing to pay, the order's notice is

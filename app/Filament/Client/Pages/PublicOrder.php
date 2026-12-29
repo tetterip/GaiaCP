@@ -117,8 +117,11 @@ class PublicOrder extends Page
                         ->maxLength(50)
                         ->live(onBlur: true)
                         ->afterStateUpdated(fn (?string $state) => Coupons::remember($state))
-                        ->helperText(fn (?string $state) => blank($state) ? null
-                            : (Coupons::problem(Coupons::find($state), null) ?? __('Applied when you place the order.')))
+                        ->helperText(fn (?string $state) => match (true) {
+                            blank($state) => null,
+                            Coupons::tooManyGuesses($state) => __('Too many codes tried. Try again in an hour.'),
+                            default => Coupons::problem(Coupons::find($state), null) ?? __('Applied when you place the order.'),
+                        })
                         ->dehydrated(false)
                         ->visible(fn () => ClientOrder::cartCount() > 0 && Coupon::query()->current()->exists()),
                     Text::make(ClientSignup::enabled()

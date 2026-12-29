@@ -112,4 +112,41 @@ class WhoisTest extends TestCase
         $client = Client::factory()->create();
         $this->actingAs(User::factory()->create(['role' => UserRole::Client, 'client_id' => $client->id, 'email' => $client->email]), 'client')->get('/services')->assertOk()->assertSee(WhoisLookup::getUrl());
     }
+
+    public function test_a_server_that_never_finishes_its_answer_is_left_after_a_few_seconds(): void
+    {
+        [$ours, $server] = stream_socket_pair(STREAM_PF_UNIX, STREAM_SOCK_STREAM, 0);
+        fwrite($server, "Domain: slow.xyz\r\n"); // and it never closes
+
+        $started = microtime(true);
+        $this->assertSame("Domain: slow.xyz\r\n", Whois::read($ours, 0.3));
+        $this->assertLessThan(2, microtime(true) - $started);
+
+        // One that says nothing at all, and one that says too much
+        $this->assertSame('', Whois::read($ours, 0.1));
+        stream_set_blocking($server, false);
+        fwrite($server, str_repeat('x', 100000));
+        $this->assertLessThanOrEqual(50000, strlen(Whois::read($ours, 1)));
+
+        fwrite($server, 'end');
+        fclose($server);
+        $started = microtime(true);
+        $this->assertStringEndsWith('end', Whois::read($ours, 5, 500000));
+        $this->assertLessThan(2, microtime(true) - $started, 'a closed answer is not waited for');
+    }
+
+    public function test_no_answer_from_iana_is_asked_again_next_time(): void
+    {
+        $down = true;
+        Whois::queryUsing(function (string $server, string $query) use (&$down) {
+            return match (true) {
+                $server === Whois::IANA => $down ? null : "whois: whois.example.xyz\n",
+                default => "Domain: {$query}\nRegistrar: Some registrar\n",
+            };
+        });
+
+        $this->assertNull((new Whois)->lookup('taken.xyz'));
+        $down = false;
+        $this->assertTrue((new Whois)->lookup('taken.xyz')['registered']);
+    }
 }

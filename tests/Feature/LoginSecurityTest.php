@@ -133,6 +133,29 @@ class LoginSecurityTest extends TestCase
         $this->get('/login')->assertOk();
     }
 
+    public function test_an_ipv6_network_is_banned_as_one(): void
+    {
+        config(['gaiacp.login_security.allowed_ips' => '2001:db8:1:2::a110']);
+
+        // Another address of the same connection on every try
+        $this->assertNull(LoginSecurity::recordFailure('2001:db8:1:2::1', 'client'));
+        $this->assertNull(LoginSecurity::recordFailure('2001:db8:1:2:ffff::2', 'admin'));
+        $ban = LoginSecurity::recordFailure('2001:db8:1:2:abcd::3', 'client');
+
+        $this->assertSame('2001:db8:1:2::/64', $ban?->ip);
+        $this->withServerVariables(['REMOTE_ADDR' => '2001:db8:1:2::9999'])->get('/login')->assertForbidden();
+        $this->withServerVariables(['REMOTE_ADDR' => '2001:db8:1:3::1'])->get('/login')->assertOk();
+        $this->assertNull(LoginSecurity::banFor('2001:db8:1:2::a110'), 'an allow-listed address inside it still gets in');
+
+        LoginSecurity::lift($ban);
+        $this->assertNull(LoginSecurity::banFor('2001:db8:1:2::9999'));
+
+        // A ban from before networks were banned still holds its one address
+        IpBan::create(['ip' => '2001:db8:5:5::1', 'expires_at' => now()->addHour()]);
+        $this->assertNotNull(LoginSecurity::banFor('2001:db8:5:5::1'));
+        $this->assertNull(LoginSecurity::banFor('2001:db8:5:5::2'));
+    }
+
     public function test_someone_already_logged_in_is_not_shut_out(): void
     {
         LoginSecurity::ban('127.0.0.1', null, now()->addHour(), 3);
@@ -145,9 +168,10 @@ class LoginSecurityTest extends TestCase
     {
         LoginSecurity::ban('2A02:587:5A0A:B00:0:0:0:1', null, now()->addHour(), 3);
 
-        $this->assertSame('2a02:587:5a0a:b00::1', IpBan::query()->sole()->ip);
+        $this->assertSame('2a02:587:5a0a:b00::/64', IpBan::query()->sole()->ip);
         $this->assertNotNull(LoginSecurity::banFor('2a02:587:5a0a:b00::1'));
-        $this->assertNull(LoginSecurity::banFor('2a02:587:5a0a:b00::2'));
+        $this->assertNotNull(LoginSecurity::banFor('2A02:0587:5A0A:0B00::2'), 'the same connection');
+        $this->assertNull(LoginSecurity::banFor('2a02:587:5a0a:b01::1'));
     }
 
     public function test_an_admin_lifts_a_ban_and_bans_an_address_by_hand(): void

@@ -4,9 +4,11 @@ use App\Http\Middleware\AuthenticateApiKey;
 use App\Http\Middleware\IdempotentApiRequest;
 use App\Http\Middleware\PrepareInstaller;
 use App\Http\Middleware\SecurityHeaders;
+use App\Http\Middleware\ThrottleRequests as ThrottleByNetwork;
 use App\Http\Middleware\TrustHosts;
 use App\Http\Middleware\TrustProxies;
 use App\Support\MissingRecord;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -27,7 +29,8 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         // REST API: the key (and with :<area>.<action> its permission), routes/api.php
-        $middleware->alias(['api.key' => AuthenticateApiKey::class, 'api.idempotent' => IdempotentApiRequest::class]);
+        // `throttle:` counts visitors by network, so a new IPv6 address is not a new count
+        $middleware->alias(['api.key' => AuthenticateApiKey::class, 'api.idempotent' => IdempotentApiRequest::class, 'throttle' => ThrottleByNetwork::class]);
         $middleware->prependToPriorityList(before: ThrottleRequests::class, prepend: AuthenticateApiKey::class); // throttled by key, no 404s before it
         // Before cookies and the session: sends everything to /install until GaiaCP is installed
         $middleware->prependToGroup('web', PrepareInstaller::class);
@@ -42,6 +45,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+        // The same error from the same place at most 10 times a minute, so nobody can fill the disk with it
+        $exceptions->throttle(fn (Throwable $e) => Limit::perMinute(10)->by('gaiacp-error:'.$e::class.'|'.$e->getFile().':'.$e->getLine()));
         // A deleted record's page (Back after Delete, an old link): its list with a notice, not a bare 404
         $exceptions->render(fn (NotFoundHttpException $e, Request $request) => MissingRecord::redirect($e, $request));
     })->create();

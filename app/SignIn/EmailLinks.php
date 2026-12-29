@@ -5,6 +5,7 @@ namespace App\SignIn;
 use App\Models\ActivityLog;
 use App\Models\User;
 use App\Notifications\SignInLink;
+use App\Support\IpNetwork;
 use Filament\Facades\Filament;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\RateLimiter;
@@ -32,7 +33,7 @@ class EmailLinks
 
         if (! SignIn::emailLinks($panel)
             || RateLimiter::tooManyAttempts($addressKey = 'sign-in-link:'.sha1($email), self::PER_ADDRESS)
-            || RateLimiter::tooManyAttempts($ipKey = 'sign-in-link-ip:'.request()->ip(), self::PER_IP)) {
+            || RateLimiter::tooManyAttempts($ipKey = 'sign-in-link-ip:'.IpNetwork::of(request()->ip()), self::PER_IP)) {
             return;
         }
 

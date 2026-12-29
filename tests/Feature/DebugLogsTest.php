@@ -187,6 +187,32 @@ class DebugLogsTest extends TestCase
         File::deleteDirectory($dir);
     }
 
+    public function test_a_log_file_that_grew_large_keeps_its_newest_entries(): void
+    {
+        $dir = storage_path('framework/testing/logs-'.uniqid());
+        File::ensureDirectoryExists($dir);
+        $entry = fn (int $i) => sprintf("[2026-10-09 10:00:00] production.ERROR: Entry %05d\n#0 %s\n", $i, str_repeat('x', 900));
+        File::put("{$dir}/laravel.log", implode('', array_map($entry, range(1, 100))));
+        File::put("{$dir}/small.log", $entry(1));
+        $this->app->instance(LogReader::class, $reader = new LogReader($dir));
+
+        $this->assertSame(1, $reader->trim(max: 50000, keep: 20000));
+        $kept = File::get("{$dir}/laravel.log");
+        $this->assertLessThanOrEqual(20000, strlen($kept));
+        $this->assertGreaterThan(18000, strlen($kept));
+        $this->assertStringStartsWith('[2026-10-09 10:00:00] production.ERROR: Entry 000', $kept, 'from a whole entry on');
+        $this->assertStringEndsWith($entry(100), $kept);
+        $this->assertSame($entry(1), File::get("{$dir}/small.log"));
+        $this->assertSame(0, $reader->trim(max: 50000, keep: 20000));
+
+        // The nightly run does it
+        File::put("{$dir}/laravel.log", str_repeat($entry(1), (int) (LogReader::MAX_BYTES / 900)));
+        $this->artisan('gaiacp:prune-logs')->assertSuccessful();
+        clearstatcache();
+        $this->assertLessThanOrEqual(LogReader::KEEP_BYTES, File::size("{$dir}/laravel.log"));
+        File::deleteDirectory($dir);
+    }
+
     public function test_log_pages_render(): void
     {
         $this->actingAs(User::factory()->create());

@@ -5,6 +5,7 @@ namespace App\Filament\Resources\IpBans\Pages;
 use App\Filament\Clusters\Settings\Pages\LoginSecuritySettings;
 use App\Filament\Resources\IpBans\IpBanResource;
 use App\Models\ActivityLog;
+use App\Support\IpNetwork;
 use App\Support\LoginSecurity;
 use Closure;
 use Filament\Actions\Action;
@@ -38,12 +39,13 @@ class ListIpBans extends ListRecords
                 ->schema([
                     TextInput::make('ip')
                         ->label('IP address')
+                        ->helperText(__('An IPv6 address is banned with its whole network (/64), since one connection has many.'))
                         ->required()
                         ->ip()
                         ->rule(fn () => function (string $attribute, mixed $value, Closure $fail): void {
                             if (LoginSecurity::isAllowListed((string) $value)) {
                                 $fail(__('This address is on the allow-list under Settings → Login security.'));
-                            } elseif (LoginSecurity::normalize((string) $value) === LoginSecurity::normalize((string) request()->ip())) {
+                            } elseif (IpNetwork::of((string) $value) === IpNetwork::of(request()->ip())) {
                                 $fail(__('This is your own address.'));
                             }
                         }),

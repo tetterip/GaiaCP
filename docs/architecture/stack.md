@@ -152,7 +152,8 @@ How the admin and client panels, users, access, security, branding, themes and l
   WHOIS (`Client/Pages/WhoisLookup`, `/whois`, `public_area.whois`, visitors and clients): `App\Support\Whois` asks
   the TLD's RDAP server (`DomainSearch::rdapServers()`), reading only the registrar entity's name, the registration /
   expiration / last changed events, statuses, nameservers and `secureDNS`; a TLD without RDAP gets its WHOIS server
-  from `whois.iana.org` (port 43, kept a day) and its text is shown as is (`Whois::queryUsing()` in tests). The domain
+  from `whois.iana.org` (port 43, kept a day) and its text is shown as is, read for at most `ANSWER_SECONDS`
+  (`Whois::read()`; `Whois::queryUsing()` in tests). The domain
   search's captcha session (`domain_search.verified_until`, partial `filament.client.captcha-box`) and
   `Whois::PER_MINUTE` per client or address.
   Public area (Settings → Public area, `PublicAreaSettings`, `gaiacp.public_area.*`, `App\Support\PublicArea`): the
@@ -316,7 +317,10 @@ How the admin and client panels, users, access, security, branding, themes and l
   row (`IpBan`, logged `ip.banned`). `App\Http\Middleware\BlockBannedIps` (both panels) answers a banned guest with
   `resources/views/auth/ip-banned.blade.php` (403), signed-in users pass; the pages' Livewire submits check again.
   `allowed_ips` (IPs / CIDR) are never banned. Settings → Banned IPs (`IpBanResource`) lifts or adds bans;
-  `gaiacp:prune-logs` deletes bans that ended 30 days ago. Filament's own limits (5 logins, 2 reset emails a minute) stay
+  `gaiacp:prune-logs` deletes bans that ended 30 days ago. Filament's own limits (5 logins, 2 reset emails a minute) stay.
+  Every limit or ban by address uses `App\Support\IpNetwork::of()` (an IPv6 address = its /64, never `$request->ip()`
+  as the key): login failures and bans, API keys, contact form, searches, sign-in links, coupon codes, webhooks, and
+  the `throttle:` middleware (`App\Http\Middleware\ThrottleRequests`)
   Admin panel part of the same page: `require_two_factor` (off / super_admins / admins, `LoginSecurity::requiresTwoFactor()`)
   is read per request by `App\Http\Middleware\RequireAdminTwoFactor`, Filament's MFA-required middleware for /admin
   (`requiresMultiFactorAuthentication()` is always on outside the demo so the routes don't depend on the setting);

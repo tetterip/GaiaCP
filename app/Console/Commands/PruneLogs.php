@@ -11,6 +11,7 @@ use App\Models\ModuleLog;
 use App\Monitoring\ServerLoadCheck;
 use App\Monitoring\UptimeHistory;
 use App\Support\LogCleanup;
+use App\Support\LogReader;
 use App\Support\TemporaryUploads;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
@@ -18,7 +19,7 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 
 #[Signature('gaiacp:prune-logs')]
-#[Description('Delete module, email and activity log rows and bell notifications older than Settings → Logging keeps them, IP bans that ended a month ago, server status checks the uptime bar no longer shows and expired cache rows, the files of tickets closed longer ago than Settings → Support keeps them, temporary uploads older than a day and API idempotency keys older than a day')]
+#[Description('Delete module, email and activity log rows and bell notifications older than Settings → Logging keeps them, IP bans that ended a month ago, server status checks the uptime bar no longer shows and expired cache rows, the files of tickets closed longer ago than Settings → Support keeps them, temporary uploads older than a day and API idempotency keys older than a day, and cut log files over 20 MB (storage/logs) to their newest 10 MB')]
 class PruneLogs extends Command
 {
     public function handle(): int
@@ -56,7 +57,10 @@ class PruneLogs extends Command
         // Temporary uploads whose form was never saved, after a day
         $uploads = TemporaryUploads::prune();
 
-        $this->info("Deleted {$modules} module log, {$emails} email log and {$activity} activity log row(s), {$notifications} bell notification(s), {$cache} expired cache row(s), {$bans} ended IP ban(s), {$checks} old server status check(s), {$signIns} old client sign-in row(s), {$files} file(s) of closed tickets, {$uploads} old temporary upload(s), {$idempotency} old API idempotency key(s).");
+        // Laravel's log files (Settings → Error log), which grow for ever otherwise
+        $cut = app(LogReader::class)->trim();
+
+        $this->info("Deleted {$modules} module log, {$emails} email log and {$activity} activity log row(s), {$notifications} bell notification(s), {$cache} expired cache row(s), {$bans} ended IP ban(s), {$checks} old server status check(s), {$signIns} old client sign-in row(s), {$files} file(s) of closed tickets, {$uploads} old temporary upload(s), {$idempotency} old API idempotency key(s). Cut {$cut} large log file(s).");
 
         return self::SUCCESS;
     }

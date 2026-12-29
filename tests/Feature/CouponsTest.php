@@ -123,6 +123,55 @@ class CouponsTest extends TestCase
         $this->assertSame(0, Order::query()->count());
     }
 
+    public function test_codes_cannot_be_guessed_one_after_the_other(): void
+    {
+        $this->coupon();
+        Filament::setCurrentPanel('client');
+        $this->actingAs($this->user, 'client');
+        app(ClientOrder::class)->addToCart(['product' => (string) $this->hosting->id, 'billing_cycle' => 'annually', 'domain_option' => 'own', 'domain' => 'maria.gr'], $this->client);
+        $cart = Livewire::test(Cart::class);
+
+        foreach (range(1, Coupons::GUESSES_PER_HOUR) as $i) {
+            // Shown again, the same code is one guess
+            $cart->fillForm(['coupon' => "GUESS{$i}"])->assertSee(__('This coupon code is not valid.'))->call('$refresh');
+        }
+
+        // The right code says no more than a wrong one now, in the note, the total and the order
+        foreach (['ONEMORE', 'WELCOME'] as $code) {
+            $cart->fillForm(['coupon' => $code])
+                ->assertSee(__('Too many codes tried. Try again in an hour.'))
+                ->assertDontSee('You save')
+                ->assertSee('First payment: €100.00')
+                ->call('placeOrder')
+                ->assertHasFormErrors(['coupon']);
+        }
+        $this->assertSame(0, Order::query()->count());
+
+        $this->travel(61)->minutes();
+        $cart->fillForm(['coupon' => 'WELCOME'])->assertSee('You save €9.00.')->call('placeOrder')->assertHasNoFormErrors();
+        $this->assertSame('WELCOME', Order::query()->sole()->coupon->code);
+    }
+
+    public function test_a_visitor_guesses_as_little_and_the_right_code_is_never_counted(): void
+    {
+        $this->coupon();
+
+        foreach (range(1, Coupons::GUESSES_PER_HOUR * 2) as $i) {
+            $this->assertFalse(Coupons::tooManyGuesses('welcome'));
+        }
+        foreach (range(1, Coupons::GUESSES_PER_HOUR) as $i) {
+            request()->server->set('REMOTE_ADDR', '2001:db8:1:2::'.dechex($i));
+            $this->assertFalse(Coupons::tooManyGuesses("GUESS{$i}"));
+        }
+
+        $this->assertTrue(Coupons::tooManyGuesses('welcome'));
+        $this->assertFalse(Coupons::tooManyGuesses('GUESS1'), 'a code tried already keeps its answer');
+        $this->assertFalse(Coupons::tooManyGuesses(' '));
+
+        request()->server->set('REMOTE_ADDR', '2001:db8:1:3::1');
+        $this->assertFalse(Coupons::tooManyGuesses('welcome'));
+    }
+
     public function test_a_coupon_link_fills_the_cart(): void
     {
         $this->coupon();

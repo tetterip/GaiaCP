@@ -8,6 +8,7 @@ use App\Filament\Client\Resources\Tickets\TicketResource;
 use App\Filament\Concerns\HasCaptcha;
 use App\Filament\Concerns\TranslatesPageLabels;
 use App\Models\TicketDepartment;
+use App\Support\IpNetwork;
 use App\Support\KnowledgeBase;
 use App\Support\PublicArea;
 use BackedEnum;
@@ -193,7 +194,7 @@ class ContactSupport extends Page
 
         // From one address, and to one address (each ticket emails it), so the form can't flood a mailbox either
         $to = 'contact-form-to:'.sha1(strtolower(trim((string) $data['email'])));
-        if (RateLimiter::tooManyAttempts($to, self::PER_HOUR) || ! RateLimiter::attempt('contact-form:'.request()->ip(), self::PER_HOUR, fn () => true, 3600)) {
+        if (RateLimiter::tooManyAttempts($to, self::PER_HOUR) || ! RateLimiter::attempt('contact-form:'.IpNetwork::of(request()->ip()), self::PER_HOUR, fn () => true, 3600)) {
             throw ValidationException::withMessages(['data.body' => __('Too many messages from here. Please try again later.')]);
         }
 

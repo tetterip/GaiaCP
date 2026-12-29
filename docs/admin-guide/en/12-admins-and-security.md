@@ -73,6 +73,9 @@ minutes. Change both numbers, switch banning off, or list addresses and ranges t
 office. **Banned IPs** lists the bans, lifts one, or bans an address by hand. Wrong REST API keys count as wrong
 passwords, and a banned address gets no API answers either.
 
+One internet connection has a great many IPv6 addresses, so an IPv6 address is counted and banned with its whole
+network: the list shows it as `2001:db8:1:2::/64`. An address you never want banned still gets in.
+
 ## Who can open /admin
 
 Settings → Security → **Login security** → Admin panel → **Admin panel addresses**: when you list addresses or ranges

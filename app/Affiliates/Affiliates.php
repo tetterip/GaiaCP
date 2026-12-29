@@ -13,6 +13,7 @@ use App\Models\ClientLogin;
 use App\Models\InvoiceItem;
 use App\Models\Payment;
 use App\Support\Currencies;
+use App\Support\IpNetwork;
 use App\Support\Money;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
@@ -143,7 +144,7 @@ final class Affiliates
         Cookie::queue(Cookie::make(self::COOKIE, $code, self::cookieDays() * 24 * 60, httpOnly: true, sameSite: 'lax'));
 
         // A browser that keeps no cookies (or a script) counts once a day per address, not on every request
-        if (RateLimiter::attempt('affiliate-visit:'.$affiliate->id.':'.sha1((string) $request->ip()), self::VISITS_PER_DAY, fn () => true, 86400)) {
+        if (RateLimiter::attempt('affiliate-visit:'.$affiliate->id.':'.sha1(IpNetwork::of($request->ip())), self::VISITS_PER_DAY, fn () => true, 86400)) {
             Affiliate::query()->whereKey($affiliate->id)->increment('clicks');
         }
     }

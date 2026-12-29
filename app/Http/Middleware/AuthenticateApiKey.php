@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Install\Installer;
 use App\Models\ApiKey;
+use App\Support\IpNetwork;
 use App\Support\LoginSecurity;
 use Closure;
 use Illuminate\Http\Request;
@@ -34,7 +35,7 @@ class AuthenticateApiKey
         }
 
         // An address banned under Settings → Login security, or that sent too many wrong keys lately
-        $failures = 'gaiacp-api-failures:'.$request->ip();
+        $failures = 'gaiacp-api-failures:'.IpNetwork::of($request->ip());
         if (LoginSecurity::banFor($request->ip()) !== null) {
             return response()->json(['message' => 'This address is banned.'], 403);
         }
