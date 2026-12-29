@@ -4684,5 +4684,8 @@
     "A security release: private files stay private, a client's new email address needs confirming, and changing the mail server asks for your password.": "Έκδοση ασφάλειας: τα ιδιωτικά αρχεία μένουν ιδιωτικά, το νέο email ενός πελάτη θέλει επιβεβαίωση και η αλλαγή του mail server ζητάει τον κωδικό σας.",
     "Safer attachments": "Ασφαλέστερα συνημμένα",
     "Confirmed email changes": "Επιβεβαίωση νέου email",
-    "Safer mail settings": "Ασφαλέστερες ρυθμίσεις email"
+    "Safer mail settings": "Ασφαλέστερες ρυθμίσεις email",
+    "A critical security release: it updates Livewire, the library that runs every page, sets limits for visitors, and asks for a server's password again when you change its address.": "Κρίσιμη έκδοση ασφάλειας: ενημερώνει το Livewire, τη βιβλιοθήκη με την οποία λειτουργεί κάθε σελίδα, βάζει όρια για τους επισκέπτες και ξαναζητάει τον κωδικό ενός server όταν αλλάζετε τη διεύθυνσή του.",
+    "Limits for visitors": "Όρια για τους επισκέπτες",
+    "Safer server passwords": "Ασφαλέστεροι κωδικοί server"
 }

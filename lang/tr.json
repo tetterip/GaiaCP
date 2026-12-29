@@ -4684,5 +4684,8 @@
     "A security release: private files stay private, a client's new email address needs confirming, and changing the mail server asks for your password.": "Bir güvenlik sürümü: özel dosyalar özel kalır, müşterinin yeni e-posta adresi onay ister ve e-posta sunucusunu değiştirmek parolanızı sorar.",
     "Safer attachments": "Daha güvenli ekler",
     "Confirmed email changes": "Onaylı e-posta değişiklikleri",
-    "Safer mail settings": "Daha güvenli e-posta ayarları"
+    "Safer mail settings": "Daha güvenli e-posta ayarları",
+    "A critical security release: it updates Livewire, the library that runs every page, sets limits for visitors, and asks for a server's password again when you change its address.": "Kritik bir güvenlik sürümü: her sayfayı çalıştıran Livewire kitaplığını günceller, ziyaretçiler için sınırlar koyar ve bir sunucunun adresini değiştirdiğinizde parolasını yeniden sorar.",
+    "Limits for visitors": "Ziyaretçiler için sınırlar",
+    "Safer server passwords": "Daha güvenli sunucu parolaları"
 }

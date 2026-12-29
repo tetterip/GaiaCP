@@ -4684,5 +4684,8 @@
     "A security release: private files stay private, a client's new email address needs confirming, and changing the mail server asks for your password.": "Een beveiligingsversie: privébestanden blijven privé, een nieuw e-mailadres van een klant moet worden bevestigd en het wijzigen van de mailserver vraagt om uw wachtwoord.",
     "Safer attachments": "Veiligere bijlagen",
     "Confirmed email changes": "Bevestigde e-mailwijzigingen",
-    "Safer mail settings": "Veiligere e-mailinstellingen"
+    "Safer mail settings": "Veiligere e-mailinstellingen",
+    "A critical security release: it updates Livewire, the library that runs every page, sets limits for visitors, and asks for a server's password again when you change its address.": "Een kritieke beveiligingsversie: deze werkt Livewire bij, de bibliotheek waarop elke pagina draait, stelt limieten voor bezoekers in en vraagt opnieuw om het wachtwoord van een server als u het adres wijzigt.",
+    "Limits for visitors": "Limieten voor bezoekers",
+    "Safer server passwords": "Veiligere serverwachtwoorden"
 }
