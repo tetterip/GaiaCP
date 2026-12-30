@@ -4684,5 +4684,8 @@
     "A security release: private files stay private, a client's new email address needs confirming, and changing the mail server asks for your password.": "Wydanie dotyczące bezpieczeństwa: prywatne pliki pozostają prywatne, nowy adres e-mail klienta wymaga potwierdzenia, a zmiana serwera poczty wymaga podania hasła.",
     "Safer attachments": "Bezpieczniejsze załączniki",
     "Confirmed email changes": "Potwierdzane zmiany adresu e-mail",
-    "Safer mail settings": "Bezpieczniejsze ustawienia poczty"
+    "Safer mail settings": "Bezpieczniejsze ustawienia poczty",
+    "A critical security release: it updates Livewire, the library that runs every page, sets limits for visitors, and asks for a server's password again when you change its address.": "Krytyczne wydanie dotyczące bezpieczeństwa: aktualizuje Livewire, bibliotekę, na której działa każda strona, wprowadza limity dla odwiedzających i ponownie pyta o hasło serwera po zmianie jego adresu.",
+    "Limits for visitors": "Limity dla odwiedzających",
+    "Safer server passwords": "Bezpieczniejsze hasła serwerów"
 }

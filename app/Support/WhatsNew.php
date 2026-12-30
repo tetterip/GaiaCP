@@ -73,6 +73,14 @@ class WhatsNew
     private static function versions(): array
     {
         return [
+            '1.1.3' => [
+                'summary' => __('A critical security release: it updates Livewire, the library that runs every page, sets limits for visitors, and asks for a server\'s password again when you change its address.'),
+                'features' => [
+                    self::feature(Heroicon::OutlinedShieldCheck, __('Security updates')),
+                    self::feature(Heroicon::OutlinedHandRaised, __('Limits for visitors')),
+                    self::feature(Heroicon::OutlinedLockClosed, __('Safer server passwords')),
+                ],
+            ],
             '1.1.2' => [
                 'summary' => __('A security release: private files stay private, a client\'s new email address needs confirming, and changing the mail server asks for your password.'),
                 'features' => [
