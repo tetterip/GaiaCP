@@ -95,6 +95,37 @@ class PublicOrderTest extends TestCase
             ->assertSet('data.product', (string) $this->hosting->id);
     }
 
+    public function test_a_product_opened_from_a_link_goes_in_the_cart_with_the_cycle_shown(): void
+    {
+        $this->hosting->update(['billing_cycle' => 'biennially', 'prices' => [
+            'annually' => ['enabled' => true, 'price_cents' => 9000, 'setup_cents' => 0],
+            'biennially' => ['enabled' => true, 'price_cents' => 16000, 'setup_cents' => 0],
+        ]]);
+        Filament::setCurrentPanel('client');
+        $client = Client::factory()->create();
+
+        foreach ([PublicOrder::class, OrderPage::class] as $page) {
+            if ($page === OrderPage::class) {
+                $this->actingAs(User::factory()->create(['role' => UserRole::Client, 'client_id' => $client->id, 'email' => $client->email]), 'client');
+            }
+
+            Livewire::withQueryParams(['product' => (string) $this->hosting->id])
+                ->test($page)
+                ->assertSet('data.billing_cycle', 'biennially')
+                ->fillForm(['domain_option' => 'own', 'domain' => 'maria.gr'])
+                ->call('addToCart')
+                ->assertHasNoFormErrors();
+
+            $line = array_values(ClientOrder::cart())[0];
+            $this->assertSame('biennially', $line['billing_cycle'], $page);
+            session()->forget('client_order.cart');
+        }
+
+        // A link to a product that is not offered, or none, picks no cycle
+        Livewire::withQueryParams(['product' => '999'])->test(OrderPage::class)->assertSet('data.billing_cycle', null);
+        Livewire::withQueryParams([])->test(OrderPage::class)->assertSet('data.billing_cycle', null);
+    }
+
     public function test_a_visitor_fills_the_cart_signs_up_and_places_the_order(): void
     {
         Filament::setCurrentPanel('client');

@@ -82,7 +82,8 @@ class Order extends Page
         $this->form->fill([
             'group' => OrderCatalogue::keyFor($product) ?? $group,
             'product' => $product ?? ($group === OrderCatalogue::DOMAINS ? ClientOrder::DOMAIN_ONLY : null),
-            'options' => ClientOrder::optionDefaults(request()->query('product')),
+            'billing_cycle' => ClientOrder::defaultCycle($product),
+            'options' => ClientOrder::optionDefaults($product),
             // The domain search opens it on a domain to transfer.
             'domain_option' => $option,
             'domain' => $domain,
