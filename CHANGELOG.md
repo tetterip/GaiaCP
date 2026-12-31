@@ -5,6 +5,9 @@ Every release of GaiaCP, newest first. The version number is in the `VERSION` fi
 
 ## [Unreleased]
 
+- **Notifications close when you open one:** Open on a notification in the bell closes the list, so on a phone you
+  see the page it takes you to (admin panel and client area).
+
 ## [1.1.3] - 2026-12-30
 
 - **Security updates of libraries:** livewire/livewire 4.4.14, which runs every page, fixes a critical problem published on

@@ -117,6 +117,7 @@ class AdminPanelProvider extends PanelProvider
             ->databaseNotificationsPolling('60s')
             // The bell rings once when unread notifications appear: on the first page of the visit, and when more arrive
             ->renderHook(PanelsRenderHook::BODY_END, fn (): string => filament()->auth()->check() ? view('filament.bell-ring')->render() : '')
+            ->renderHook(PanelsRenderHook::BODY_END, fn (): string => filament()->auth()->check() ? view('filament.notification-links')->render() : '')
             // Swipe a notification away, by touch or mouse (the bell's list and pop-ups)
             ->renderHook(PanelsRenderHook::BODY_END, fn (): string => view('filament.notification-swipe')->render())
             // Text in a table row that opens a page can be selected and copied
